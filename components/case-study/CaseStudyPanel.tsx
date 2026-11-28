@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 
 import { Tracklist } from "@/components/case-study/Tracklist";
 import { CaseStudyMarkdown } from "@/components/markdown/CaseStudyMarkdown";
@@ -14,7 +14,18 @@ type CaseStudyPanelProps = {
  * page payload, so the overlay opens without a network wait (ADR-11); the client only picks which to show.
  */
 export function CaseStudyPanel({ project, labels }: CaseStudyPanelProps) {
-  const { slug, study, cover, phone } = project;
+  const { slug, study, cover, phone, video } = project;
+  // The loop's poster is the cover, through the image optimiser (the source JPEG is up to 1.2 MB)
+  const poster =
+    video && cover
+      ? getImageProps({
+          src: cover.image.src,
+          width: cover.image.width,
+          height: cover.image.height,
+          alt: "",
+          sizes: "72rem",
+        }).props.src
+      : undefined;
   // One line of credits under the pictures; the same credit on both is said once
   const credits = [...new Set([cover?.credit, phone?.credit].filter(Boolean))];
   const linerItems = study.liner.split(" · ");
@@ -63,6 +74,30 @@ export function CaseStudyPanel({ project, labels }: CaseStudyPanelProps) {
               {credits.join(" · ")}
             </figcaption>
           )}
+        </figure>
+      )}
+      {/* v5: the product moving. Nothing downloads until the reader presses play (preload none); no
+          autoplay, so reduced motion needs nothing extra. Muted and silent by nature: no captions track
+          is needed, the visible caption says what it shows */}
+      {video && (
+        <figure className="flex flex-col gap-3">
+          <video
+            controls
+            muted
+            loop
+            playsInline
+            preload="none"
+            poster={poster}
+            width={960}
+            height={600}
+            aria-describedby={`${slug}-video-caption`}
+            className="aspect-16/10 w-full rounded-sm border border-line bg-ink"
+          >
+            <source src={video.src} type="video/webm" />
+          </video>
+          <figcaption id={`${slug}-video-caption`} className="font-mono text-label text-ink-muted">
+            {video.label}
+          </figcaption>
         </figure>
       )}
       <div className="grid gap-12 lg:grid-cols-12">

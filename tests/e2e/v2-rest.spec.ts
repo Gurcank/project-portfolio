@@ -106,7 +106,7 @@ test.describe("V6 · About", () => {
     await page.goto("/");
     const about = page.locator("#about");
     await expect(about.getByRole("heading", { name: "Araçlar" })).toBeVisible();
-    const items = about.locator(".tool-desk > li");
+    const items = about.locator(".tool-plate > li");
     await expect(items).toHaveCount(9);
     await expect(items.first()).toHaveText("Jira");
     const logos = items.locator(".tool-logo");
@@ -127,29 +127,35 @@ test.describe("V6 · About", () => {
     await expect(panel.locator("p").nth(1)).toHaveText(/^▶ .+ \(\d{4}(–\d{4})?\) · (film|song)$/);
   });
 
-  test("tool desk (v4): scattered from lg, Tidy up squares the cards and back", async ({
+  test("tool bricks (v5b): drag one, move one with the keyboard, Tidy up puts them back", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
-    const turned = () =>
-      page
-        .locator("#about .tool-desk > li")
-        .evaluateAll(
-          (list) =>
-            list.filter((li) => !["none", "0deg"].includes(getComputedStyle(li).rotate)).length,
-        );
-    await expect.poll(turned).toBeGreaterThan(0);
-    const tidy = page.getByRole("button", { name: "Toparla" });
-    await tidy.click();
-    await expect(tidy).toHaveAttribute("aria-pressed", "true");
-    await expect.poll(turned).toBe(0);
-    await tidy.click();
-    await expect.poll(turned).toBeGreaterThan(0);
-    // Phones get plain rows and no toggle
-    await page.setViewportSize({ width: 375, height: 812 });
-    await expect(tidy).toBeHidden();
-    await expect.poll(turned).toBe(0);
+    // Drag comes with Motion's features, fetched lazily after hydration (LazyMotion): wait for them
+    await page.waitForLoadState("networkidle");
+    const brick = page.locator("#about .tool-plate > li").first();
+    await brick.scrollIntoViewIfNeeded();
+    const start = (await brick.boundingBox())!;
+    await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(start.x + start.width / 2 + 120, start.y + start.height / 2 + 60, {
+      steps: 8,
+    });
+    await page.mouse.up();
+    const dragged = (await brick.boundingBox())!;
+    expect(dragged.x - start.x).toBeGreaterThan(60);
+
+    const second = page.locator("#about .tool-plate > li").nth(1);
+    const before = (await second.boundingBox())!;
+    await second.focus();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(async () => (await second.boundingBox())!.x - before.x).toBeGreaterThan(24);
+
+    await page.getByRole("button", { name: "Toparla" }).click();
+    await expect.poll(async () => Math.round((await brick.boundingBox())!.x - start.x)).toBe(0);
+    await expect.poll(async () => Math.round((await second.boundingBox())!.x - before.x)).toBe(0);
   });
 
   test("About has no serious or critical axe findings", async ({ page }) => {
@@ -174,7 +180,9 @@ test.describe("V7 · cursor", () => {
     await expect(layer(page)).toHaveAttribute("data-trail", "pencil");
     await page.locator("#cassette-atamap").hover();
     await expect(layer(page)).toHaveAttribute("data-cursor", "tape");
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.evaluate(() =>
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+    );
     await page.locator(".nature").hover();
     await expect(layer(page)).toHaveAttribute("data-trail", "leaf");
     await expect(layer(page)).toHaveAttribute("aria-hidden", "true");

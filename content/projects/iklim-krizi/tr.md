@@ -4,7 +4,10 @@ subtitle: "Soyut bir krizi *gündelik* örneklerle anlatmak"
 card:
   problem: "İklim krizi raporlarda soyut kalıyor; okur kendi hayatıyla bağ kuramıyor."
   credits: "PRODUCT + TASARIM + KOD · 2026 · GÖNÜLLÜ EKİP"
-  result: "Dernek sitesi için tek sayfalık belgesel"
+  highlights:
+    hardest: "Raporu belgesel akışına çevirmek"
+    useful: "Build adımı olmadan siteye uyum"
+    learned: "Başkasının sisteminde çalışmak bir beceri"
 liner: "HTML · CSS · JavaScript · Laravel Blade · GSAP · Lenis · Veri: NASA, Türkiye çevre göstergeleri · Ana site: IDD ORG teknoloji ekibi"
 ---
 

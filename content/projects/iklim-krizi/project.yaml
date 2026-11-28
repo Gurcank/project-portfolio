@@ -19,3 +19,9 @@ phone:
   alt:
     tr: "İklim Krizi telefonda: dağ manzarası üstünde “İklim krizi sebebi ne?” başlığı ve belgeselin giriş paragrafı."
     en: "İklim Krizi on a phone: the title asking what causes the climate crisis over a mountain landscape, and the documentary's opening paragraph."
+# v5: an 8-second silent loop of the live site (2026-11-28)
+video:
+  file: ./media/loop.webm
+  label:
+    tr: "İklim Krizi belgeselinde girişten buzul bölümlerine kaydırma; 8 saniye, sessiz."
+    en: "Scrolling the İklim Krizi documentary from its opening to the glacier chapters; 8 seconds, silent."

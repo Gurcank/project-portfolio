@@ -4,7 +4,10 @@ subtitle: "A map so you don't *forget* your Erasmus"
 card:
   problem: "Erasmus cities get forgotten, and the experience never reaches the next student."
   credits: "PRODUCT + DESIGN + CODE · 2026 · SOLO"
-  result: "Live · 1,602 cities · 6 languages"
+  highlights:
+    hardest: "Fitting cities to NUTS 3 regions"
+    useful: "Visits and plans in one account"
+    learned: "Privacy is decided first"
 liner: "Next.js 16 · TypeScript · Tailwind CSS v4 · Mapbox GL · Prisma + Supabase Postgres · NextAuth · Vitest + Playwright · Vercel · Data: GeoNames (CC BY 4.0), Eurostat NUTS 3 + GADM"
 ---
 

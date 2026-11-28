@@ -4,7 +4,10 @@ subtitle: "Choosing *decisions* over code"
 card:
   problem: "A fast-growing site couldn't carry new features on a shaky base."
   credits: "FRONTEND (V1) → PM (V2) · 2026 · TEAM OF 2"
-  result: "Live · v2 · TR/EN"
+  highlights:
+    hardest: "Pausing growth to fix the foundation"
+    useful: "Every task an issue, every change a PR"
+    learned: "Acceptance criteria are a PM's tool"
 liner: "Next.js · TypeScript · Tailwind CSS · next-intl · Zod · NestJS · Prisma · PostgreSQL (Neon) · Vercel + Google Cloud Run · Team: my teammate (full stack)"
 ---
 

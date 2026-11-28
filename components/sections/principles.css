@@ -20,3 +20,51 @@
     }
   }
 }
+
+/*
+ * The rules as a pile of cassette labels (v5b). Each label sticks a little lower than the one before
+ * (--i steps), so the pile shows every catalog number while the newest label lies on top. Paper with
+ * faint ruled lines, like a J-card; the coloured spine is the tape. Sticky positioning, not motion: it
+ * needs no pause control and reads the same with reduced motion.
+ */
+.principle-stack {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 8);
+}
+
+.principle-label {
+  position: sticky;
+  /* Phones: the dock is at the bottom, so the pile starts near the top edge */
+  top: calc(var(--spacing) * 4 + var(--i) * var(--spacing) * 3);
+  display: flex;
+  border: var(--hairline) solid var(--color-line);
+  border-radius: var(--radius-md);
+  background-color: var(--color-paper);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--color-transparent) 0 calc(var(--spacing) * 8),
+    color-mix(in oklab, var(--color-line) 45%, var(--color-transparent)) calc(var(--spacing) * 8)
+      calc(var(--spacing) * 8 + var(--hairline))
+  );
+  box-shadow: var(--shadow-lift);
+}
+
+@media (width >= 48rem) {
+  .principle-label {
+    /* From md the dock sits at the top: the pile starts under it */
+    top: calc(var(--spacing) * 24 + var(--i) * var(--spacing) * 3);
+  }
+}
+
+.principle-spine {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--spacing) * 8);
+  /* Rounded on the right before the half turn, so after it the rounding sits on the label's left edge */
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+}

@@ -8,17 +8,29 @@ const coverTape = (slug: string) => `#cassette-${slug} ~ .shelf-card [data-casse
 // The tape in the deck: 80px on phones (w-20), 112px from md (w-28)
 const DECK_TAPE = { phone: 80, wide: 112 };
 
-/** Width of the player's reels on every frame for `ms` after `action` runs. */
+/**
+ * Width of the player's tape on every frame for `ms` from the moment it first appears (up to 5 s of
+ * waiting for it). v5 root cause of the d3 flakes: the window used to start before the click, and under a
+ * full parallel run Playwright's click (scroll, hover, actionability) could use up most of it, leaving
+ * no samples or a flight cut off mid-air.
+ */
 async function sampleWidths(page: Page, selector: string, ms: number, action: () => Promise<void>) {
   const sampling = page.evaluate(
     ({ selector, ms }) =>
       new Promise<number[]>((resolve) => {
         const widths: number[] = [];
         const start = performance.now();
+        let seen: number | null = null;
         const frame = () => {
+          const now = performance.now();
           const element = document.querySelector(selector);
-          if (element) widths.push(Math.round(element.getBoundingClientRect().width));
-          if (performance.now() - start < ms) requestAnimationFrame(frame);
+          if (element) {
+            seen ??= now;
+            widths.push(Math.round(element.getBoundingClientRect().width));
+          }
+          const waiting = seen === null && now - start < 5000;
+          const sampling = seen !== null && now - seen < ms;
+          if (waiting || sampling) requestAnimationFrame(frame);
           else resolve(widths);
         };
         requestAnimationFrame(frame);
@@ -59,9 +71,13 @@ test.describe("desktop: the tape plays", () => {
 
     const widths = await sampleWidths(page, playerTape, 900, () => tape.click());
     expect(widths.length).toBeGreaterThan(5);
-    // Starts at the cover's size and lands in the deck's slot
+    // Starts at the cover's size and lands in the deck's slot. The landing is polled, not read from the
+    // last sample: the sampling window is fixed, and under a full parallel run the flight can still be in
+    // its last frames when the window closes (v5 root cause of the "117 ≠ 112" flake)
     expect(Math.max(...widths)).toBeGreaterThan(coverWidth * 0.8);
-    expect(widths.at(-1)).toBe(DECK_TAPE.wide);
+    await expect
+      .poll(async () => Math.round((await page.locator(playerTape).boundingBox())?.width ?? 0))
+      .toBe(DECK_TAPE.wide);
   });
 
   test("once it lands, the door shuts, PLAY goes down and the reels turn", async ({ page }) => {

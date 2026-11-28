@@ -61,10 +61,11 @@ about:
     Ben Gürcan. İstanbul Okan Üniversitesi'nde Bilişim Sistemleri ve Teknolojileri son sınıftayım; bu dönem
     Erasmus+ ile Łódź'dayım. Ürün tarafına bir soruyla geldim: hangi rol bana uygun? Cevabı bulmak için yedi
     rolün yolunu çizdim [SeeYourNextStep](#seeyournextstep) ve Product Manager'da karar kıldım. O günden beri
-    dağınık bilgiyi dokunulabilir ürünlere çeviriyorum: Erasmus şehirleri için bir harita
+    dağınık bilgiyi ve ihtiyaçları somut ürünlere çeviriyorum: Erasmus şehirleri için bir harita
     [ErasmusMap](#erasmusmap), Atatürk'ün yolculuğu için bir başkası [ATAMap](#atamap), bir iklim belgeseli
-    [İklim Krizi](#iklim-krizi). Tasarlıyor ve kodluyorum, çünkü bir ürünü uçtan uca anlamanın en kısa yolu
-    bu. Yürüyüşte değilsem muhtemelen film izliyorumdur.
+    [İklim Krizi](#iklim-krizi). Tasarlıyor, kodluyor ve bir ekipte ürünü yönetiyorum
+    [Novera Mobility](#novera-mobility), çünkü bir ürünü uçtan uca anlamanın en kısa yolu bu. Yürüyüşte
+    değilsem muhtemelen film izliyor ya da fantastik bir evrende kayboluyorumdur.
   notes:
     - after: seeyournextstep
       text: ilk kullanıcısı bendim ↑
@@ -72,7 +73,13 @@ about:
       text: 1602 şehir; hepsini gezmedim (henüz)
     - after: end
       text: ikisi aynı anda olmuyor, denedim
-  credentials: OKAN ÜNİVERSİTESİ · BİLİŞİM SİSTEMLERİ VE TEKNOLOJİLERİ · 2023 – HAZİRAN 2027 · ERASMUS+ ŁÓDŹ, EKİM 2026 – ŞUBAT 2027
+  education:
+    heading: Eğitim
+    stops:
+      - name: Okan Üniversitesi, Bilişim Sistemleri ve Teknolojileri
+        dates: 2023 – Haziran 2027
+      - name: Erasmus+ Łódź
+        dates: Ekim 2026 – Şubat 2027
   goalsHeading: Hedeflerim
   goals: >-
     Şubat 2027'den itibaren İstanbul'da tam zamanlı, uzun dönem bir Product stajı arıyorum; yaz boyunca
@@ -94,6 +101,8 @@ about:
   github:
     heading: GitHub
     summary: "Son bir yılda {count} katkı"
+    recent: Son güncellenen depolar
+    updated: "Son güncelleme: {date}"
   tools:
     heading: Araçlar
     items: [Jira, Figma, Miro, React, Next.js, TypeScript, Supabase, Vercel, Claude]
@@ -102,6 +111,10 @@ about:
   flagLabel: Türk bayrağı
 
 microcopy:
+  highlights:
+    hardest: En zor
+    useful: En işe yarar
+    learned: Öğrendiğim
   skipToContent: İçeriğe geç
   languageSwitch:
     label: EN

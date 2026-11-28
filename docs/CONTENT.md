@@ -60,6 +60,8 @@ Sıra mantığı: önce en eksiksiz ürün (öne çıkan), sonra PM kanıtı, ü
 
 ### Kart metinleri
 
+> **v5b (kullanıcı onayı 2026-11-28):** kartın sonuç satırı ("Yayında · 1602 şehir · 6 dil") yerine üç vurgu: **En zor / En işe yarar / Öğrendiğim** (EN: Hardest / Most useful / What I learned), her biri ≤ 50 karakter. Metinler `content/projects/<slug>/{tr,en}.md` → `card.highlights`; TR'leri onaylı tablodaki gibi, EN'leri aynı anlamla.
+
 | No | Problem (TR) | Problem (EN) | Künye | Sonuç (TR / EN) |
 |---|---|---|---|---|
 | GK-01 | Erasmus'ta gezilen şehirler unutuluyor; deneyim sonraki öğrenciye ulaşmıyor. | Erasmus cities get forgotten, and the experience never reaches the next student. | `PRODUCT + TASARIM + KOD · 2026 · SOLO` / `PRODUCT + DESIGN + CODE · 2026 · SOLO` | Yayında · 1602 şehir · 6 dil / Live · 1,602 cities · 6 languages |
@@ -577,6 +579,8 @@ Marka adları yalnız metin olarak yazılır, logo kullanılmaz (ARCHITECTURE AD
 
 ## 5. Bölüm başlıkları ve Ürün ilkelerim
 
+> **v5 (2026-11-28):** geniş ekranda ilkeler bir jukebox'ta çalar (Radix Tabs; seçim tuşu = koşul, pencere = eylem + kaset). Tuş kodları A1–A9 dekordur (`aria-hidden`). Yeni metin yok; telefonda düz liste aynen.
+
 | Bölüm | TR | EN |
 |---|---|---|
 | Seçili işler | Rafımdaki *yedi* kaset | Seven *tapes* on my shelf |
@@ -604,6 +608,8 @@ Marka adları yalnız metin olarak yazılır, logo kullanılmaz (ARCHITECTURE AD
 | 9 | Takım içi uyum | **Bir ekiple aynı ürünü yaptığımızda →** tek bir yazılı kaynaktan çalışırız; kararlar sohbette değil, belgede ve PR'da kalır. | **When a team builds one product together →** We work from one written source. Decisions live in the doc and the PR, not in chat. | GK-02 Novera |
 
 ## 6. Hakkımda ve Hedeflerim
+
+> **v5b (kullanıcı onayı 2026-11-28):** hikâye güncellendi ("dağınık bilgiyi ve ihtiyaçları somut", Novera Mobility chip'i, "film izliyor ya da fantastik bir evrende kayboluyorumdur"; EN aynı anlamla; metin `content/site/{tr,en}.yaml`). Büyük harfli kimlik satırı kalktı; yerine **Eğitim / Education** rotası: "Okan Üniversitesi, Bilişim Sistemleri ve Teknolojileri · 2023 – Haziran 2027", "Erasmus+ Łódź · Ekim 2026 – Şubat 2027". Kenar notları Jorge'deki gibi el yazısı büyük harf + çizilen ok (metinleri aynı; ok glifi gösterilmiyor). Beceriler arma koleksiyonu (metin aynı, virgüllerden ayrılır). GitHub altında yeni iki metin: "Son güncellenen depolar" / "Recently updated repositories", "Son güncelleme: {date}" / "Last updated {date}" (yeni, commit öncesi onaya sunuldu). Araçlar LEGO parçaları; "Toparla" aynı.
 
 **Hakkımda** — [chip] = ilgili case study'yi açan proje chip'i (INS-05).
 

@@ -17,7 +17,7 @@ test.describe("overlay", () => {
   test("every live project opens with its screenshot and a text alternative", async ({ page }) => {
     for (const slug of withScreens) {
       await page.goto(`/#${slug}`);
-      const image = page.getByRole("dialog").locator("figure img").first();
+      const image = page.getByRole("dialog").locator("figure").first().locator("img").first();
       await expect(image, slug).toBeVisible();
       await expect(image, slug).not.toHaveAttribute("alt", "");
       await expect
@@ -33,7 +33,7 @@ test.describe("overlay", () => {
   }) => {
     for (const slug of withScreens) {
       await page.goto(`/#${slug}`);
-      const images = page.getByRole("dialog").locator("figure img");
+      const images = page.getByRole("dialog").locator("figure").first().locator("img");
       await expect(images, slug).toHaveCount(2);
       await expect(images.nth(1), slug).toHaveAttribute("alt", / telefonda: /);
       await expect(images.nth(1), slug).toHaveClass(/phone-shot/);
@@ -47,34 +47,35 @@ test.describe("overlay", () => {
     ] as const) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/#atamap");
-      const [cover, phone] = await page
-        .getByRole("dialog")
-        .locator("figure img")
-        .evaluateAll((list) => list.map((img) => img.getBoundingClientRect().toJSON()));
+      const shots = page.getByRole("dialog").locator("figure").first().locator("img");
+      await expect(shots).toHaveCount(2);
+      const [cover, phone] = await shots.evaluateAll((list) =>
+        list.map((img) => img.getBoundingClientRect().toJSON()),
+      );
       expect(phone!.left >= cover!.right, `width ${width}`).toBe(side);
     }
   });
 
   test("third-party map tiles are credited next to the screenshot", async ({ page }) => {
     await page.goto("/#erasmusmap");
-    await expect(page.getByRole("dialog").locator("figcaption")).toContainText("© Mapbox");
+    await expect(page.getByRole("dialog").locator("figcaption").first()).toContainText("© Mapbox");
   });
 
   test("/en describes the screenshot in English", async ({ page }) => {
     await page.goto("/en#atamap");
-    await expect(page.getByRole("dialog").locator("figure img").first()).toHaveAttribute(
-      "alt",
-      /^ATAMap's opening screen/,
-    );
-    await expect(page.getByRole("dialog").locator("figure img").nth(1)).toHaveAttribute(
-      "alt",
-      /^ATAMap on a phone/,
-    );
+    await expect(
+      page.getByRole("dialog").locator("figure").first().locator("img").first(),
+    ).toHaveAttribute("alt", /^ATAMap's opening screen/);
+    await expect(
+      page.getByRole("dialog").locator("figure").first().locator("img").nth(1),
+    ).toHaveAttribute("alt", /^ATAMap on a phone/);
   });
 
   test("an overlay with a screenshot has no serious or critical axe findings", async ({ page }) => {
     await page.goto("/#erasmusmap");
-    await expect(page.getByRole("dialog").locator("figure img").first()).toBeVisible();
+    await expect(
+      page.getByRole("dialog").locator("figure").first().locator("img").first(),
+    ).toBeVisible();
     const results = await new AxeBuilder({ page }).include('[role="dialog"]').analyze();
     const blocking = results.violations.filter((v) =>
       ["serious", "critical"].includes(v.impact ?? ""),

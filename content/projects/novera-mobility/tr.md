@@ -4,7 +4,10 @@ subtitle: "Kod yazmayı bırakıp *karar* vermeyi seçmek"
 card:
   problem: "Hızla büyüyen bir site, temeli sağlamlaşmadan yeni özellik taşıyamıyordu."
   credits: "FRONTEND (V1) → PM (V2) · 2026 · 2 KİŞİ"
-  result: "Yayında · v2 · TR/EN"
+  highlights:
+    hardest: "Büyürken durup temeli sağlamlaştırmak"
+    useful: "Her iş bir issue, her değişiklik bir PR"
+    learned: "Kabul kriteri PM'in aracıdır"
 liner: "Next.js · TypeScript · Tailwind CSS · next-intl · Zod · NestJS · Prisma · PostgreSQL (Neon) · Vercel + Google Cloud Run · Ekip: ekip arkadaşım (full stack)"
 ---
 

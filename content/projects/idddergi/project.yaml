@@ -26,3 +26,9 @@ phone:
   credit:
     tr: "Dergi kapağı: IDD ORG"
     en: "Magazine cover: IDD ORG"
+# v5: an 8-second silent loop of the live site (2026-11-28)
+video:
+  file: ./media/loop.webm
+  label:
+    tr: "IDDDergi'nin okuma sayfasında sayının tanıtımından alt bilgiye kaydırma; 8 saniye, sessiz."
+    en: "Scrolling IDDDergi's reading page from the issue's introduction to the footer; 8 seconds, silent."

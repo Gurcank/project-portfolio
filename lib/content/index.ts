@@ -33,10 +33,12 @@ export type ProjectCover = {
 };
 
 /** A project with its case study in one language and the tape that follows it on the shelf. */
-export type ProjectView = Omit<Project, "cover" | "phone"> & {
+export type ProjectView = Omit<Project, "cover" | "phone" | "video"> & {
   cover?: ProjectCover;
   /** v4: the site on a phone */
   phone?: ProjectCover;
+  /** v5: a short loop of the live site, with its caption in one language */
+  video?: { src: string; label: string };
   study: CaseStudy;
   next: Project["slug"];
 };
@@ -62,13 +64,14 @@ export function getProjects(locale: Locale): ProjectView[] {
     );
     if (!study) throw new Error(`content/projects/${project.slug}/${locale}.md is missing`);
     const next = ordered[(index + 1) % ordered.length] ?? project;
-    const { cover, phone, ...rest } = project;
+    const { cover, phone, video, ...rest } = project;
     const inLocale = (shot: Project["cover"]): ProjectCover | undefined =>
       shot && { image: shot.image, alt: shot.alt[locale], credit: shot.credit?.[locale] };
     return {
       ...rest,
       cover: inLocale(cover),
       phone: inLocale(phone),
+      video: video && { src: video.file, label: video.label[locale] },
       study,
       next: next.slug,
     };

@@ -4,7 +4,10 @@ subtitle: "Seven roles, one map, your *next* step"
 card:
   problem: "Torn between product roles, you don't know what to learn, or in what order."
   credits: "PRODUCT + DESIGN + CODE · 2026 · SOLO"
-  result: "Live · 7 roles · 335 lessons"
+  highlights:
+    hardest: "Fitting 335 lessons into one knowledge base"
+    useful: "One content set, seven role lenses"
+    learned: "Set the performance budget up front"
 liner: "Astro 7 · MDX · Tailwind CSS 4 · Pagefind · nanostores · Vercel"
 ---
 

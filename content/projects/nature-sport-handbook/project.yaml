@@ -19,3 +19,9 @@ phone:
   alt:
     tr: "Nature & Sport Handbook telefonda: çimen üstünde ahşap masa, kapalı deri kapaklı el kitabı ve solda bölüm sekmeleri."
     en: "Nature & Sport Handbook on a phone: a wooden table on grass, the closed leather-bound handbook and section tabs on the left."
+# v5: an 8-second silent loop of the live site (2026-11-28)
+video:
+  file: ./media/loop.webm
+  label:
+    tr: "Nature & Sport Handbook'ta el kitabının açılıp Kuşlar sayfasına gelinmesi; 8 saniye, sessiz."
+    en: "Opening the Nature & Sport Handbook and turning to the Birds spread; 8 seconds, silent."

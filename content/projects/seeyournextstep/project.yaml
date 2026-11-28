@@ -19,3 +19,9 @@ phone:
   alt:
     tr: "SeeYourNextStep telefonda: “Hangi rolün yolunu görmek istersin?” sorusunun altında rol kartları, en altta gezinme çubuğu."
     en: "SeeYourNextStep on a phone: role cards under the question of which path to see, with a tab bar at the bottom."
+# v5: an 8-second silent loop of the live site (2026-11-28)
+video:
+  file: ./media/loop.webm
+  label:
+    tr: "SeeYourNextStep'te rol kartlarından beceri haritasına kaydırma; 8 saniye, sessiz."
+    en: "Scrolling SeeYourNextStep from the role cards to the skills map; 8 seconds, silent."

@@ -1,48 +1,177 @@
 /*
- * Margin notes (INS-13): a second, quieter voice beside the story. v4: the user found the sticky-paper
- * slips and the handwriting poor, so a note is now plain type in the margin, the way a careful reader
- * pencils beside a paragraph: italic serif, muted, with a short accent rule pointing at the line. They are
- * real text inside the paragraph, right after the chip they talk about, so they read in order for
- * everyone. Below lg each note is its own line under that sentence; from lg it moves into the two left
- * columns, level with the chip's line (an absolutely positioned box keeps the vertical spot it had in the
- * text).
+ * Margin notes (INS-13), v5b: as on the reference site the idea came from: no paper, no tape, just a pen.
+ * Small handwritten capitals with a hand-drawn arrow that draws itself towards what the note is about.
+ * They are real text inside the paragraph, right after the chip they talk about, so they read in order
+ * for everyone. Below lg each note is its own line under that sentence, the arrow pointing up at it; from
+ * lg it moves into the right margin, level with the chip's line, the arrow pointing back at the text.
  */
 .margin-note {
   position: relative;
-  display: block;
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--spacing) * 2);
   max-width: calc(var(--spacing) * 64);
   margin-block: calc(var(--spacing) * 3);
-  padding-left: calc(var(--spacing) * 3);
-  border-left: calc(var(--spacing) * 0.5) solid var(--color-accent);
-  font-family: var(--font-accent);
+  font-family: var(--font-hand);
   font-size: var(--text-body);
-  font-style: italic;
-  line-height: var(--leading-snug);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
   color: var(--color-ink-muted);
+}
+
+.margin-note-text {
+  padding-top: calc(var(--spacing) * 2);
+}
+
+.margin-note-arrow {
+  flex-shrink: 0;
+  width: calc(var(--spacing) * 12);
+  /* On a phone the note sits under its sentence: the arrow points up and back at the chip */
+  rotate: 70deg;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The pen stroke: the line first, then its head */
+.margin-note-arrow path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+@keyframes margin-note-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :root:not([data-motion="paused"]) .margin-note-arrow path {
+      animation: margin-note-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 45%;
+    }
+
+    :root:not([data-motion="paused"]) .margin-note-arrow path + path {
+      animation-range: cover 40% cover 50%;
+    }
+  }
 }
 
 @media (width >= 64rem) {
   .margin-note {
     /* Inline before positioning: the box then keeps the line it sits on, not the line after it */
-    display: inline-block;
+    display: inline-flex;
     position: absolute;
-    right: calc(100% + var(--spacing) * 8);
-    /* Two grid columns wide at 1024 (narrow, so a smaller size), more from xl, never into the left
-       gutter where the walker's trail runs */
-    width: calc(var(--spacing) * 32);
-    font-size: var(--text-small);
+    left: calc(100% + var(--spacing) * 6);
+    width: calc(var(--spacing) * 40);
     margin-block: 0;
-    padding-left: 0;
-    padding-right: calc(var(--spacing) * 3);
-    border-left: 0;
-    border-right: calc(var(--spacing) * 0.5) solid var(--color-accent);
-    text-align: right;
+    /* A size down: two notes a few lines apart must never touch (v3-room test) */
+    font-size: var(--text-small);
+  }
+
+  /* In the margin, the arrow points left, back at the chip's line */
+  .margin-note-arrow {
+    rotate: 0deg;
   }
 }
 
-@media (width >= 80rem) {
-  .margin-note {
-    width: calc(var(--spacing) * 40);
-    font-size: var(--text-body);
-  }
+/*
+ * The portrait and the flag (v5b, user: "çerçeve çiz"): each in a plain wooden frame with a paper mat,
+ * drawn with shadows so the frame takes no layout space of its own. Never animated, never hovered
+ * (SPEC §6): the frame is a still border, nothing more.
+ */
+.respect-frame img,
+.respect-frame svg {
+  margin: calc(var(--spacing) * 3);
+  width: calc(100% - var(--spacing) * 6);
+  box-shadow:
+    0 0 0 calc(var(--spacing) * 1) var(--color-paper),
+    0 0 0 calc(var(--spacing) * 3) var(--color-tape),
+    var(--shadow-note);
+}
+
+.respect-frame figcaption {
+  margin-top: calc(var(--spacing) * 2);
+}
+
+/* Education: two stops on a trail, a dashed line between pine-green pins */
+.education-trail {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 6);
+  padding-left: calc(var(--spacing) * 6);
+  border-left: calc(var(--spacing) * 0.5) dashed var(--color-line);
+}
+
+.education-stop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 1);
+}
+
+.education-stop::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--spacing) * 1.5);
+  left: calc(var(--spacing) * -7.25);
+  width: calc(var(--spacing) * 3);
+  height: calc(var(--spacing) * 3);
+  border-radius: var(--radius-full);
+  background-color: var(--color-pine);
+  box-shadow: 0 0 0 calc(var(--spacing) * 1) var(--color-paper);
+}
+
+/*
+ * Skill patches (v5b): each skill an embroidered trail patch, a coloured cloth with a stitched edge. The
+ * colours are tape pairs that already pass AA; each group has its own, so groups read apart. A small,
+ * regular tilt, like patches sewn by hand, but in neat rows.
+ */
+.skill-patch {
+  --patch: var(--color-cassette-petrol);
+  --on-patch: var(--color-on-cassette-petrol);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  border-radius: calc(var(--radius-lg) * 3);
+  background-color: var(--patch);
+  color: var(--on-patch);
+  font-size: var(--text-small);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-snug);
+  /* The stitches: a dashed line just inside the edge */
+  outline: calc(var(--spacing) * 0.5) dashed var(--on-patch);
+  outline-offset: calc(var(--spacing) * -1.5);
+  box-shadow:
+    0 0 0 calc(var(--spacing) * 0.5) var(--patch),
+    var(--shadow-note);
+}
+
+.skill-patch:nth-child(3n + 1) {
+  rotate: -1.5deg;
+}
+
+.skill-patch:nth-child(3n + 2) {
+  rotate: 1deg;
+}
+
+[data-patch-group="1"] .skill-patch {
+  --patch: var(--color-cassette-olive);
+  --on-patch: var(--color-on-cassette-olive);
+}
+
+[data-patch-group="2"] .skill-patch {
+  --patch: var(--color-cassette-midnight);
+  --on-patch: var(--color-on-cassette-midnight);
+}
+
+[data-patch-group="3"] .skill-patch {
+  --patch: var(--color-cassette-burgundy);
+  --on-patch: var(--color-on-cassette-burgundy);
 }

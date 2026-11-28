@@ -4,12 +4,16 @@ import { useEffect } from "react";
 
 type Time = "morning" | "noon" | "afternoon" | "sunset" | "dusk" | "night";
 
-// smoothstep(t) = t²(3 − 2t) at five points: neither end of a transition shows an edge
-const CURVE = [0, 0.25, 0.5, 0.75, 1].map((t) => [t, t * t * (3 - 2 * t)] as const);
+// v4→v5 (user: "gün döngüsü çok smooth olsun"): smootherstep, 6t⁵ − 15t⁴ + 10t³, at nine points. Its
+// first and second derivatives are zero at both ends, so a blend leaves one ground and reaches the next
+// without a visible start or stop, and nine stops keep the straight pieces between them too short to see
+const CURVE = Array.from({ length: 9 }, (_, i) => i / 8).map(
+  (t) => [t, t * t * t * (t * (t * 6 - 15) + 10)] as const,
+);
 
 const ground = (time: Time) => `var(--color-time-${time})`;
 
-/** Five stops easing from one time's ground to the next between two page offsets (px). */
+/** Nine stops easing from one time's ground to the next between two page offsets (px). */
 function ease(from: Time, to: Time, start: number, end: number): string[] {
   return CURVE.map(([t, mix]) => {
     const colour =
@@ -40,9 +44,10 @@ const box = (element: Element | null) => {
 
 /**
  * The day as one long gradient behind the whole page (v3; replaces the per-section bands of V1, which
- * read as sharp edges). Light-to-light hours blend over most of two sections, from 60% of one to 40% of
- * the next, so the change starts long before the seam. Sunset to dusk is where the text turns light, so
- * that one blend stays in the text-free seam between About's last line and Colophon's first.
+ * read as sharp edges). v5: no flat stretches any more. Light-to-light hours blend from the middle of one
+ * section to the middle of the next, so the page is always on its way to the next hour. Sunset to dusk is
+ * where the text turns light, so that one blend stays in the text-free seam between About's last line
+ * and Colophon's first, which v5 makes tall (the Kuşadası sunset scene lives there).
  *
  * Positions come from the real section boxes and are recomputed when the page resizes. Without script
  * the sections keep their own bands (globals.css), so the day still reads.
@@ -66,11 +71,11 @@ export function DayGradient() {
       const stops = [
         // The first stop sits at the very top of the page
         `${ground("morning")} 0%`,
-        ...ease("morning", "noon", at(hero, 0.6), at(work, 0.15)),
-        ...ease("noon", "afternoon", at(work, 0.6), at(principles, 0.4)),
-        ...ease("afternoon", "sunset", at(principles, 0.6), at(about, 0.3)),
+        ...ease("morning", "noon", at(hero, 0.5), at(work, 0.5)),
+        ...ease("noon", "afternoon", at(work, 0.5), at(principles, 0.5)),
+        ...ease("afternoon", "sunset", at(principles, 0.5), at(about, 0.5)),
         ...ease("sunset", "dusk", about.contentBottom, colophon.contentTop),
-        ...ease("dusk", "night", at(contact, 0.5), at(footer, 0.4)),
+        ...ease("dusk", "night", at(contact, 0.5), at(footer, 0.5)),
       ];
       document.body.style.backgroundImage = `linear-gradient(in oklab to bottom, ${stops.join(", ")})`;
       root.dataset.day = "";

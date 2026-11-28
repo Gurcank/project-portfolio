@@ -1,4 +1,5 @@
 import "@/components/hero/cta.css";
+import { DecorSlot } from "@/components/experience/DecorSlot";
 import { ExperienceBoundary } from "@/components/experience/ExperienceBoundary";
 import { DeskTicket } from "@/components/hero/DeskTicket";
 import { HeroDeskLoader } from "@/components/hero/HeroDeskLoader";
@@ -121,6 +122,7 @@ export function Hero({ name, copy, locale }: HeroProps) {
         </a>
       </div>
 
+      <DecorSlot name="hero-right" side="right" at="middle" />
       {/* Desktop: the pixel desk sits at the foot of the hero, right of the text column (which is held
           narrower at lg to leave it room). Absolutely placed: it adds no height, so its late arrival shifts
           nothing (CLS) */}

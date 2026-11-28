@@ -25,3 +25,9 @@ phone:
   credit:
     tr: "Harita: © Mapbox © OpenStreetMap © Maxar"
     en: "Map: © Mapbox © OpenStreetMap © Maxar"
+# v5: an 8-second silent loop of the live site (2026-11-28)
+video:
+  file: ./media/loop.webm
+  label:
+    tr: "ErasmusMap'te Avrupa haritasından Çekya'daki bir bölgeye yakınlaşma; 8 saniye, sessiz."
+    en: "Zooming in from the map of Europe to a region in Czechia in ErasmusMap; 8 seconds, silent."

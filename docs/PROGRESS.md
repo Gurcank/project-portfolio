@@ -1,9 +1,22 @@
-## Durum: v4 "Koleksiyon" `slice/v4-collection` dalında, commit edilmedi (2026-11-28). Metinler onaylandı, push edildi; kullanıcıda: preview onayı, IDD ORG kapak izni; Umami ID, 30 sn testi, ekran okuyucu turu.
+## Durum: v5 "Raflar" `slice/v5-shelves` dalında, commit edilmedi (2026-11-28). Kullanıcıda: commit + push onayı, IDD ORG kapak izni, Umami ID, 30 sn testi, ekran okuyucu turu. PSI API hâlâ 429.
 
-**Canlı:** https://gurcankaradag.vercel.app (v3.1, commit `f83a8b1`) · **Repo:** https://github.com/Gurcank/project-portfolio (public) · Vercel projesi `project-portfolio` (takım: gurcanks-projects), production branch `main`, Node 24.x.
-**Branch:** `slice/v4-collection` (main `9f3b6be` üstünde, değişiklikler çalışma ağacında).
+**Canlı:** https://gurcankaradag.vercel.app (v4, commit `2acd7cd`) · **Repo:** https://github.com/Gurcank/project-portfolio (public) · Vercel projesi `project-portfolio` (takım: gurcanks-projects), production branch `main`, Node 24.x.
+**Branch:** `main` (slice/v4-collection fast-forward ile merge edildi).
 
-### v4 · Koleksiyon (dalda, preview bekliyor)
+### v5 · Raflar (dalda, commit bekliyor)
+
+- **Kullanıcı istekleri (2026-11-28):** (1) ilkelere farklı bir bileşen, rafları büyüt, eşyaları ilgi alanlarına göre arttır ama düzenli olsun, kıyafetler (şapka, bere, bandana), Kuşadası'nı yansıt, müzik kutusundan notalar çıksın, gün döngüsü çok smooth, istenen her şeyi gözden geçir; (2, araya giren mesaj) kart sonuç satırlarını en zor / en işe yarar / öğretici kısımlarla yeniden yaz, jukebox olmamış, Hakkımda metnini güncelle, notları referans sitedeki gibi yap, büyük harfli kimlik satırını kaldır, Atatürk ve bayrağa çerçeve çiz ve sola sağa koy, pixel mekân çizimlerini dağıt, beceriler için bileşen, GitHub gerçek ve güncel, araçlar sürüklenebilir LEGO. Kararlar AskUserQuestion ile: kaset etiketleri, arma koleksiyonu, üç etiketli kart, GitHub haftada bir.
+- **Gün döngüsü:** platosuz; her açık geçiş bölüm ortasından bölüm ortasına, 9 duraklı smootherstep; gün batımı → akşam uzun dikişte.
+- **Kuşadası:** dikiş h-32/64/96, ≥ 1024'te pixel sahne (tepede beyaz evler, sete bağlı Güvercinada kalesi, Ege, yansıma), güneş kaydırmayla batar (scroll timeline), iki martı süzülür; dekor gibi boşta yüklenir (HTML'e 0). Yin-yang ilkeler rafına taşındı.
+- **Raflar:** `--room-pixel` 3 → 5 px; her raf iki katlı duvar ünitesi (`-top` slotları). Üst katlar: sinema (klaket, makara, mısır, bilet, 3D gözlük, kulaklık), patika (kep, bere, bucket şapka, bandana, flanel, güneş gözlüğü, sırt çantası, matara, fener, taş kule, kozalak, yin-yang), müzik/zihin/fantastik (notaları yükselen müzik kutusu, kulaklık, beyin, Rorschach kartı, kum saati, büyücü şapkası, kristal küre, iksir, ejderha, d20). CD çalar plak rafında. Kitap destekleriyle gruplar.
+- **Videolar:** 7 projeye 8 sn sessiz VP9 döngü (Playwright kareleri + Playwright'ın ffmpeg'i; 31–437 KB), `preload="none"`, poster = optimize kapak, görünür alt yazı.
+- **v5b:** ilkeler üst üste yapışan kaset etiketleri (jukebox kaldırıldı); kart vurguları; Hakkımda yeni metin, çerçeveli portre solda / bayrak sağda, Jorge tarzı notlar (Caveat büyük harf + kendini çizen ok), Eğitim rotası, beceri armaları, GitHub haftalık ISR + son 4 depo, LEGO araçlar (Motion drag, klavyede ok tuşları, "Toparla"); 7 pul sağ kenara dağıtıldı (sabit eğimler).
+- **Kayan testlerin kök nedenleri:** (a) `window.scrollTo(x, y)` sayfanın `scroll-behavior: smooth`'u yüzünden animasyonlu kaydırıyordu → `behavior: "instant"`; (b) d3 örnekleme penceresi tıklamadan önce başlıyordu, yük altında tıklama pencereyi yiyordu → pencere kaset ilk görününce başlıyor, iniş poll ile; (c) 6 worker tek `next start`'ı paylaşıyordu → yerelde 4. Sonuç: tam e2e üç koşu 196/196.
+- **Ağırlık:** ilk yük JS 235,8 → 235,8 KB gzip (LEGO'da `animate()` +18 KB getiriyordu, kaldırıldı); ana sayfa HTML 59,3 → 61,4 KB gzip (+2,1).
+- **Doğrulama (yerel):** `format:check`, `lint`, `typecheck`, `check:tokens` (118), `test` 200/200, `build` (iki sayfa Static · Revalidate 1w), `test:e2e` 196/196 ×3. Axe serious/critical 0 (ilkeler, Hakkımda, dekor, overlay). Ekran görüntüleri `artifacts/v5-*`, `v5b-*`, `home-*`, `en-*`.
+- **Yapılmadı:** PSI (API 429), gerçek ekran okuyucu turu, Vercel preview (commit/push onayı bekleniyor).
+
+### v4 · Koleksiyon (canlıda)
 
 - **Kullanıcı isteği (2026-11-28):** navbar'da yin-yang yerine dünya; hero butonları daha deneysel; rastgele film butonunun görseli değişsin, yüklemede bir öneri, tıkla aç/kapat; proje pencereleri okunabilir ve görsel medyalı; Hakkımda konumları ve post-it notlar kötü; referans sitelere yeniden bak; tipografi; yeşil-mavi; Jira/GitHub/Vercel gibi araçların arayüz dili, biraz dağınık; aksesuar bol ama düzenli, hiçbir şey atılmasın. Kullanıcı "kalan adımları kendince yap" dedi: açık sorular kararla kapatıldı (aşağıda).
 - **Kararlar:** medya canlı sitelerden benim çekimim (telefon 390 px, 2x); "simge özellikleri" = logolar + arayüz öğeleri; film her sayfa yüklemesinde yeniden seçilir (dil değiştirmek de bir yükleme), şarkılar listede kalır; CTA ve palet önerilen yönde.
@@ -18,7 +31,8 @@
 - **Preview (`92c199c`, paylaşım linkiyle, 2026-11-28):** TR/EN × 375/768/1280: 8 karelik küre, dock'ta yin-yang yok, taşma 0, CSP ihlali 0, 3 kenar notu, 9 araç kartı ("Toparla" yalnız 1280'de), TV her yüklemede farklı film, 7 projenin 14 görseli 200 ve çözülmüş, B1'de 3 karar bloğu.
 - **Onaylanan metinler (kullanıcı, 2026-11-28):** TV adı/başlık/boş durum, "Toparla"/"Tidy up", 8 yeni alt metin, IDDDergi kredisi (CONTENT §6, §8, S17 notu).
 - **Doğrulama (yerel):** `lint`, `typecheck`, `format:check`, `check:tokens` (117 dosya), `test` 135/135, `build`, `test:e2e` 187/187 (tam koşu). Axe serious/critical 0 (About, overlay, footer + TV açık). Ağırlık: ana sayfa HTML 57,6 → 59,1 KB gzip (+1,5), ilk yük JS 235,5 → 235,6 KB. Ekran görüntüleri `artifacts/v4-*`, `home-*`, `en-*`.
-- **Yapılmadı:** Vercel preview (commit/push onayı yok), PSI, ekran okuyucuyla gerçek tur, kısa video/GIF (yalnız durağan görüntü).
+- **Production'da doğrulananlar (2026-11-28, `2acd7cd`):** TR/EN × 375/768/1280 aynı kontroller aynı sonuçla (küre 8 kare, taşma 0, CSP 0, 14 görsel, 3 karar bloğu, yeni etiket ve başlık). Merge öncesi tam e2e 185/187; düşen d6 bölüm göstergesi ve d7 kamp avatarı tek başına 3/3 geçti (yük altı zamanlama; d3/d10 ile aynı sınıf).
+- **Yapılmadı:** PSI, ekran okuyucuyla gerçek tur, kısa video/GIF (yalnız durağan görüntü).
 
 ### v3.1 · İlkeler ve IDDDergi (canlıda)
 

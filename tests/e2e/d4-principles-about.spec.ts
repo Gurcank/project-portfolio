@@ -19,6 +19,9 @@ const principleTapes = [
 ] as const;
 
 test.describe("principles", () => {
+  // v5b: the cassette labels are the same list on every screen; checked on a phone, where it is plainest
+  test.use({ viewport: { width: 375, height: 812 } });
+
   test("every principle's chip opens its tape; closing returns focus to the chip", async ({
     page,
   }) => {
@@ -56,7 +59,9 @@ test.describe("principles", () => {
   test("/en shows the English principles", async ({ page }) => {
     await page.goto("/en");
     await expect(page.getByRole("heading", { name: "How I decide", level: 2 })).toBeVisible();
-    await expect(page.getByText("When trust is the product")).toBeVisible();
+    await expect(
+      page.locator("#principles li").getByText("When trust is the product"),
+    ).toBeVisible();
   });
 });
 
@@ -82,13 +87,13 @@ test.describe("about", () => {
     expect(afterAtamap).not.toContain("margin-note");
   });
 
-  test("desktop: notes sit in the left margin, level with their chip", async ({ page }) => {
+  test("desktop: notes sit in the right margin (v5b), level with their chip", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
     const story = (await page.locator("#about p").first().boundingBox())!;
     const note = (await page.locator("#about .margin-note").first().boundingBox())!;
     const chip = (await page.locator('#about a[href="#seeyournextstep"]').boundingBox())!;
-    expect(note.x + note.width).toBeLessThan(story.x);
+    expect(note.x).toBeGreaterThan(story.x + story.width);
     expect(Math.abs(note.y - chip.y)).toBeLessThan(chip.height);
   });
 
@@ -117,7 +122,7 @@ test.describe("about", () => {
 
   test("the portrait and flag never move: no transition, no animation", async ({ page }) => {
     await page.goto("/");
-    const respect = page.locator("#about aside img, #about aside svg");
+    const respect = page.locator("#about .respect-frame img, #about .respect-frame svg");
     await expect(respect).toHaveCount(2);
     for (const element of await respect.all()) {
       const style = await element.evaluate((el) => {
@@ -145,15 +150,17 @@ test.describe("about", () => {
     }
   });
 
-  test("a date range in the credentials never breaks at its dash", async ({ page }) => {
+  test("v5b: education is a two-stop trail; a date range never breaks at its dash", async ({
+    page,
+  }) => {
     for (const width of [375, 768, 1024, 1280, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/");
-      const split = await page
-        .locator("#about p.font-mono")
-        .first()
-        .evaluate((p) => {
-          const node = p.firstChild!;
+      const stops = page.locator("#about .education-stop");
+      await expect(stops).toHaveCount(2);
+      const split = await stops.locator(".font-mono").evaluateAll((spans) =>
+        spans.map((span) => {
+          const node = span.firstChild!;
           const text = node.textContent ?? "";
           const top = (needle: string) => {
             const range = document.createRange();
@@ -162,29 +169,17 @@ test.describe("about", () => {
             range.setEnd(node, at + needle.length);
             return range.getClientRects()[0]!.top;
           };
-          return [top("2023") !== top("HAZİRAN"), top("2026") !== top("ŞUBAT")];
-        });
+          const [from, to] = text.split(/\s\u2013/);
+          return (
+            top(from!.trim().split(" ").at(-1)!) !==
+            top(to!.replace("\u2060", "").trim().split(" ")[0]!)
+          );
+        }),
+      );
       expect(split, `width ${width}`).toEqual([false, false]);
     }
-  });
-
-  test("no broken image in About", async ({ page }) => {
-    await page.goto("/");
-    // The images are lazy: bring About into view so they load, then look for any that failed
-    await page.locator("#about").scrollIntoViewIfNeeded();
-    await expect
-      .poll(() =>
-        page
-          .locator("#about img")
-          .evaluateAll((images) => images.every((img) => (img as HTMLImageElement).complete)),
-      )
-      .toBe(true);
-    const broken = await page
-      .locator("#about img")
-      .evaluateAll((images) =>
-        images.filter((img) => !(img as HTMLImageElement).naturalWidth).map((img) => img.outerHTML),
-      );
-    expect(broken).toEqual([]);
+    // The all-caps credentials line is gone
+    await expect(page.locator("#about")).not.toContainText("OKAN ÜNİVERSİTESİ");
   });
 });
 

@@ -56,7 +56,9 @@ test.describe("section indicator", () => {
     const dockBox = (await page.locator(".dock").boundingBox())!;
     expect(ctaBox.y + ctaBox.height).toBeLessThanOrEqual(dockBox.y);
 
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.evaluate(() =>
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+    );
     await expect(pill(page)).toBeVisible();
     const box = (await pill(page).boundingBox())!;
     const covered = await page.evaluate((p) => {

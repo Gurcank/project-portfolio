@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseContributions } from "@/lib/github";
+import { parseContributions, pickRecentRepos } from "@/lib/github";
 
 // The shape of GitHub's public calendar markup, trimmed to what the parser reads
 const page = `
@@ -22,5 +22,37 @@ describe("parseContributions", () => {
   it("returns null when the page doesn't look like the calendar", () => {
     expect(parseContributions("<html>rate limited</html>")).toBeNull();
     expect(parseContributions(page.replace(/contributions\s+in the last year/, ""))).toBeNull();
+  });
+});
+
+describe("pickRecentRepos (v5b)", () => {
+  const repo = (
+    name: string,
+    pushed: string,
+    extra: Partial<{ fork: boolean; archived: boolean }> = {},
+  ) => ({
+    name,
+    html_url: `https://github.com/u/${name}`,
+    description: null,
+    language: "TypeScript",
+    pushed_at: pushed,
+    fork: false,
+    archived: false,
+    ...extra,
+  });
+
+  it("keeps own, live repositories, newest push first, up to the count", () => {
+    const picked = pickRecentRepos(
+      [
+        repo("old", "2026-01-01T00:00:00Z"),
+        repo("fork", "2026-11-01T00:00:00Z", { fork: true }),
+        repo("new", "2026-11-20T00:00:00Z"),
+        repo("archived", "2026-11-25T00:00:00Z", { archived: true }),
+        repo("mid", "2026-06-01T00:00:00Z"),
+      ],
+      2,
+    );
+    expect(picked.map((r) => r.name)).toEqual(["new", "mid"]);
+    expect(picked[0]).toMatchObject({ url: "https://github.com/u/new", language: "TypeScript" });
   });
 });

@@ -31,6 +31,15 @@ import { cdPlayerFrames, cdPlayerPalette } from "@/components/pixel/sprites/cd-p
 import { globeFrames, globePalette } from "@/components/pixel/sprites/globe";
 import { envelopeClosed, envelopeOpen, envelopePalette } from "@/components/pixel/sprites/symbols";
 import { tvOff, tvOn, tvPalette } from "@/components/pixel/sprites/tv";
+import * as collection from "@/components/pixel/sprites/collection";
+import {
+  gullFrames,
+  gullPalette,
+  kusadasiPalette,
+  kusadasiScene,
+  kusadasiSun,
+  sunPalette,
+} from "@/components/pixel/sprites/kusadasi";
 
 const sprites: [string, PixelGrid, Record<string, string>][] = [
   ["plant base", plantBase, plantPalette],
@@ -55,6 +64,21 @@ const sprites: [string, PixelGrid, Record<string, string>][] = [
   ["tv on", tvOn, tvPalette],
   ["envelope closed", envelopeClosed, envelopePalette],
   ["envelope open", envelopeOpen, envelopePalette],
+  // v5: the collection and Kuşadası
+  ...Object.entries(collection)
+    .filter(([name]) => name !== "collectionPalette")
+    .map(([name, grid]): [string, PixelGrid, Record<string, string>] => [
+      name,
+      grid as PixelGrid,
+      collection.collectionPalette,
+    ]),
+  ["kusadasi scene", kusadasiScene, kusadasiPalette],
+  ["kusadasi sun", kusadasiSun, sunPalette],
+  ...gullFrames.map((frame, i): [string, PixelGrid, Record<string, string>] => [
+    `gull ${i + 1}`,
+    frame,
+    gullPalette,
+  ]),
   ["avatar portrait", avatarPortrait, avatarPalette],
   ["walker stand", walkerStand, walkerPalette],
   ["walker step A", walkerStepA, walkerPalette],

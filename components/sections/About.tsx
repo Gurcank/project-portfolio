@@ -1,5 +1,5 @@
 import { GithubActivity } from "@/components/about/GithubActivity";
-import { ToolDesk } from "@/components/about/ToolDesk";
+import { ToolBricks } from "@/components/about/ToolBricks";
 import "@/components/sections/about.css";
 import { Fragment } from "react";
 
@@ -23,25 +23,30 @@ type AboutProps = {
   projects: ProjectView[];
   openLabel: string;
   portrait?: Portrait;
-  /** The GitHub profile, for the build-time activity grid (v3) */
+  /** The GitHub profile, for the activity grid and recent repositories (v3; v5b refreshed weekly) */
   githubUrl: string;
+  locale: "tr" | "en";
 };
 
 /**
- * Arrows in a note point at the chip; listeners don't need to hear "up arrow". On a phone the note sits
- * under its sentence, so "↑" is right; from lg it sits in the margin level with the chip, so it points
- * across to it instead. Same glyph slot, no change to the words.
+ * v5b: a drawn arrow replaces the arrow glyph in a note's text (the glyph stays in the content, as the
+ * note's own pointer, but is not shown or read). Same words otherwise.
  */
 function NoteText({ text }: { text: string }) {
-  return text.split(/([↑↓←→])/).map((part, index) =>
-    /^[↑↓←→]$/.test(part) ? (
-      <span key={index} aria-hidden="true">
-        <span className="lg:hidden">{part}</span>
-        <span className="hidden lg:inline">{part === "↑" || part === "↓" ? "→" : part}</span>
-      </span>
-    ) : (
-      part
-    ),
+  return text.replace(/\s*[↑↓←→]\s*/g, " ").trim();
+}
+
+/**
+ * A hand-drawn arrow, a single pen stroke with a two-line head (v5b, INS-13 as on the reference site):
+ * it draws itself when the note scrolls into view (about.css). Decoration: the note's place says where
+ * it points.
+ */
+function NoteArrow() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 64 40" className="margin-note-arrow" focusable="false">
+      <path d="M60 30 C 46 34, 22 30, 10 10" pathLength={1} />
+      <path d="M10 10 l 1 11 M10 10 l 10 5" pathLength={1} />
+    </svg>
   );
 }
 
@@ -79,19 +84,37 @@ function withNotes(segments: StorySegment[], notes: SiteCopy["about"]["notes"]):
 function MarginNote({ text }: { text: string }) {
   return (
     <span className="margin-note">
-      <NoteText text={text} />
+      <NoteArrow />
+      <span className="margin-note-text">
+        <NoteText text={text} />
+      </span>
     </span>
   );
 }
 
+/** "Ürün yönetimi, proje yönetimi, Agile" → one patch per skill */
+const patches = (items: string) =>
+  items
+    .split(/,\s*/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+
 /*
- * About (v4 layout; INS-27, after another look at the reference sites: a reading column with a fact table
- * beside it, then a collection below). From lg: margin notes in the left two columns, the story, goals and
- * a skills fact table in the middle seven, and on the right the Atatürk portrait with the flag in their
- * own fixed frame, apart from any decor (SPEC §6). Below the story, the collection: the GitHub year, the tool
- * desk and the record shelf. On a phone it is one column in reading order.
+ * About (v5b). From lg: the Atatürk portrait in its own frame on the left, near the top; the story, goals,
+ * education and the skill patches in the middle; handwritten notes in the right margin beside their
+ * chips; the flag in its own frame on the right, lower down, like two frames hung at different heights.
+ * The portrait and the flag stay apart from any decor (SPEC §6). Below the story, the collection: the
+ * GitHub year, the tool bricks and the record shelf. On a phone it is one column in reading order.
  */
-export function About({ heading, about, projects, openLabel, portrait, githubUrl }: AboutProps) {
+export function About({
+  heading,
+  about,
+  projects,
+  openLabel,
+  portrait,
+  githubUrl,
+  locale,
+}: AboutProps) {
   const items = withNotes(parseStory(about.story), about.notes);
 
   // Where each text piece starts in the story, so the brightening runs through it as one passage
@@ -111,6 +134,8 @@ export function About({ heading, about, projects, openLabel, portrait, githubUrl
     <section id="about" aria-labelledby="about-heading" data-time="sunset">
       <div className="relative mx-auto grid max-w-page gap-12 px-(--gutter) pt-24 pb-32 md:pt-32 md:pb-48 lg:grid-cols-12 lg:gap-8">
         <DecorSlot name="about-right" side="right" />
+        {/* Mid-section: the bottom padding is where the day turns dark, and the stamp's label would fade */}
+        <DecorSlot name="about-low-right" side="right" at="middle" />
         <h2
           id="about-heading"
           className="font-display text-h1 font-black font-stretch-condensed lg:col-span-12"
@@ -118,7 +143,14 @@ export function About({ heading, about, projects, openLabel, portrait, githubUrl
           <WaveText text={heading} />
         </h2>
 
-        <div className="lg:col-span-7 lg:col-start-3">
+        {/* Without a verified portrait there is no frame at all */}
+        {portrait && (
+          <div className="respect-frame max-w-48 lg:col-span-2 lg:col-start-1 lg:row-start-2 lg:max-w-none lg:self-start">
+            <AtaturkPortrait portrait={portrait} caption={about.portraitCaption} />
+          </div>
+        )}
+
+        <div className="lg:col-span-7 lg:col-start-3 lg:row-start-2">
           <p className="relative max-w-prose text-body-lg">
             {items.map((item, index) => {
               if (item.kind === "text") {
@@ -137,7 +169,7 @@ export function About({ heading, about, projects, openLabel, portrait, githubUrl
                   slug={project.slug}
                   color={project.color}
                   // A short name in a sentence stays in one piece; a wrapped chip reads as two
-                  label={item.label.replaceAll(" ", " ")}
+                  label={item.label.replaceAll(" ", "\u00a0")}
                   openLabel={openLabel}
                 />
               ) : (
@@ -146,51 +178,64 @@ export function About({ heading, about, projects, openLabel, portrait, githubUrl
             })}
           </p>
 
-          <p className="mt-8 max-w-prose font-mono text-label tracking-wide text-ink-muted">
-            {/* "2023 –" alone at a line end reads as unfinished. A no-break space alone is not enough:
-                Unicode still allows a break after a dash before one (UAX #14, LB12a), so a word joiner
-                follows the dash */}
-            {about.credentials.replaceAll(" – ", "\u00a0\u2013\u2060\u00a0")}
-          </p>
-
           <h3 className={`mt-16 ${h3}`}>{about.goalsHeading}</h3>
           <p className="mt-4 max-w-prose">{about.goals}</p>
 
-          {/* A fact table, one hairline per row (Kamal-style), not a list of bars: a self-rated
+          {/* v5b: where I study, as two stops on a trail (it was an all-caps line under the story) */}
+          <h3 className={`mt-16 ${h3}`}>{about.education.heading}</h3>
+          <ol className="education-trail mt-6">
+            {about.education.stops.map((stop) => (
+              <li key={stop.name} className="education-stop">
+                <span className="font-bold">{stop.name}</span>
+                <span className="font-mono text-label tracking-wide text-ink-muted">
+                  {/* "2023 –" alone at a line end reads as unfinished: a word joiner after the dash */}
+                  {stop.dates.replaceAll(" – ", "\u00a0\u2013\u2060\u00a0")}
+                </span>
+              </li>
+            ))}
+          </ol>
+
+          {/* v5b: skills as a patch collection, sewn on group by group. No levels or bars: a self-rated
               "80% React" says nothing a reader can check */}
-          <div className="mt-16">
-            <h3 className={h3}>{about.skills.heading}</h3>
-            <dl className="mt-4 flex flex-col">
-              {about.skills.groups.map((group) => (
-                <div
-                  key={group.label}
-                  className="flex flex-col gap-1 border-t border-line py-3 md:grid md:grid-cols-3 md:gap-4"
-                >
-                  <dt className="font-mono text-label tracking-wide text-ink-muted uppercase md:pt-1">
-                    {group.label}
-                  </dt>
-                  <dd className="md:col-span-2">{group.items}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+          <h3 className={`mt-16 ${h3}`}>{about.skills.heading}</h3>
+          <dl className="mt-6 flex flex-col gap-6">
+            {about.skills.groups.map((group, groupIndex) => (
+              <div key={group.label} className="flex flex-col gap-3">
+                <dt className="font-mono text-label tracking-wide text-ink-muted uppercase">
+                  {group.label}
+                </dt>
+                <dd>
+                  <ul className="flex flex-wrap gap-3" data-patch-group={groupIndex % 4}>
+                    {patches(group.items).map((skill) => (
+                      <li key={skill} className="skill-patch">
+                        {skill}
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
 
-        {/* Without a verified portrait there is no right column at all */}
         {portrait && (
-          <aside className="flex max-w-48 flex-col gap-6 lg:col-span-3 lg:col-start-10 lg:max-w-none">
-            <AtaturkPortrait portrait={portrait} caption={about.portraitCaption} />
+          <div className="respect-frame max-w-48 lg:col-span-2 lg:col-start-11 lg:row-start-2 lg:max-w-none lg:self-end">
             <TurkishFlag label={about.flagLabel} className="w-full rounded-sm" />
-          </aside>
+          </div>
         )}
 
         {/* The collection (v4): things gathered over the years, each in its own cell */}
         <div className="grid gap-16 lg:col-span-12 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-6">
-            <GithubActivity profileUrl={githubUrl} copy={about.github} headingClass={h3} />
+            <GithubActivity
+              profileUrl={githubUrl}
+              copy={about.github}
+              headingClass={h3}
+              locale={locale}
+            />
           </div>
           <div className="lg:col-span-5 lg:col-start-8">
-            <ToolDesk
+            <ToolBricks
               heading={about.tools.heading}
               items={about.tools.items}
               tidyLabel={about.tools.tidy}

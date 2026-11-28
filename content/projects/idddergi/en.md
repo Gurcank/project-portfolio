@@ -4,7 +4,10 @@ subtitle: "Giving a PDF the feel of a *magazine*"
 card:
   problem: "The NGO's magazine was stuck in a PDF that nobody read on a phone."
   credits: "PRODUCT + CODE · 2026 · VOLUNTEER TEAM"
-  result: "Live on the NGO's site"
+  highlights:
+    hardest: "Pre-rendering every page as an image"
+    useful: "A magazine you can read on a phone"
+    learned: "A narrow scope brings speed"
 liner: "Next.js · React · TypeScript · Tailwind CSS · react-pageflip · react-zoom-pan-pinch · Magazine content: IDD ORG"
 ---
 

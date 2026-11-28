@@ -1,14 +1,16 @@
 import "@/components/cassette/shelf.css";
-import { RoomShelf } from "@/components/experience/DecorSlot";
+import { DecorSlot, RoomShelf } from "@/components/experience/DecorSlot";
 import { cassetteSurface } from "@/components/cassette/cassette-colors";
 import { CassetteCover } from "@/components/cassette/CassetteCover";
-import type { ProjectView } from "@/lib/content";
+import type { ProjectView, SiteCopy } from "@/lib/content";
 import { WaveText } from "@/components/markdown/WaveText";
 
 type ShelfProps = {
   heading: string;
   projects: ProjectView[];
   openLabel: string;
+  /** v5b: "En zor" / "En işe yarar" / "Öğrendiğim" */
+  highlightLabels: SiteCopy["microcopy"]["highlights"];
 };
 
 /*
@@ -16,13 +18,14 @@ type ShelfProps = {
  * Desktop shows spines + one cover card (hover or keyboard focus picks it, shelf.css);
  * mobile shows the same items as label cards with the card text always visible.
  */
-export function Shelf({ heading, projects, openLabel }: ShelfProps) {
+export function Shelf({ heading, projects, openLabel, highlightLabels }: ShelfProps) {
   // "{project} case study'sini aç" → words around the tape name, read but not shown
   const [labelBefore = "", labelAfter = ""] = openLabel.split("{project}");
 
   return (
     <section id="work" aria-labelledby="work-heading" data-time="noon">
       <div className="relative mx-auto max-w-page px-(--gutter) py-24 md:py-32">
+        <DecorSlot name="work-right" side="right" />
         <h2 id="work-heading" className="font-display text-h1 font-black font-stretch-condensed">
           <WaveText text={heading} />
         </h2>
@@ -65,9 +68,9 @@ export function Shelf({ heading, projects, openLabel }: ShelfProps) {
               </a>
 
               <div className="shelf-card min-w-0 flex-1 py-1">
-                {/* A smaller cover keeps cover + text within the spine height, so the card never runs past the shelf;
-                    the card is narrower between lg and xl, so the cover shrinks more there */}
-                <div className="mb-6 hidden w-3/5 lg:block xl:w-2/3">
+                {/* A smaller cover keeps cover + text within the spine height, so the card never runs past the shelf
+                    (v5b: half the card wide, to leave room for the three highlights) */}
+                <div className="mb-4 hidden w-1/2 lg:block">
                   <CassetteCover
                     slug={project.slug}
                     catalog={project.catalog}
@@ -81,12 +84,20 @@ export function Shelf({ heading, projects, openLabel }: ShelfProps) {
                   {project.study.title}
                 </h3>
                 <p className="mt-2 max-w-prose">{project.study.card.problem}</p>
-                <p className="mt-4 font-mono text-label tracking-wide text-ink-muted">
+                <p className="mt-3 font-mono text-label tracking-wide text-ink-muted">
                   {project.study.card.credits}
                 </p>
-                <p className="mt-1 font-mono text-label tracking-wide">
-                  {project.study.card.result}
-                </p>
+                {/* v5b: the three parts worth remembering, instead of one line of numbers */}
+                <dl className="mt-3 flex flex-col gap-1">
+                  {(["hardest", "useful", "learned"] as const).map((key) => (
+                    <div key={key} className="flex flex-col xl:flex-row xl:items-baseline xl:gap-3">
+                      <dt className="shrink-0 font-mono text-label tracking-wide text-ink-muted uppercase">
+                        {highlightLabels[key]}
+                      </dt>
+                      <dd className="wrap-anywhere">{project.study.card.highlights[key]}</dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
             </li>
           ))}

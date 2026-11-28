@@ -3,8 +3,18 @@
  * reserved, so the objects that land on it after idle (DecorLayer) shift nothing. A frame is the hook a
  * painting hangs from. Both only from lg, where there is room beside the text; never on a phone.
  */
-.room-shelf {
+.room-shelf,
+.room-unit {
   display: none;
+}
+
+/* v5: two planks, one above the other, like a wall unit */
+@media (width >= 64rem) {
+  .room-unit {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 6);
+  }
 }
 
 @media (width >= 64rem) {
@@ -13,7 +23,8 @@
     display: flex;
     align-items: flex-end;
     gap: calc(var(--spacing) * 2);
-    height: calc(var(--spacing) * 24);
+    /* v5: room for the bigger objects (a larger --room-pixel) and the VHS spines */
+    height: calc(var(--spacing) * 32);
     padding-inline: calc(var(--spacing) * 4);
     /* The plank: a dark board with a lit top edge, standing on the shelf's own bottom */
     border-bottom: calc(var(--spacing) * 3) solid var(--color-tape);

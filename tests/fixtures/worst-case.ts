@@ -25,7 +25,11 @@ export function worstProjects(base: ProjectView[]): ProjectView[] {
               problem:
                 "Erasmus'ta gezilen onlarca şehir birkaç ay içinde unutuluyor; deneyim kimseye ulaşmıyor.",
               credits: "PRODUCT + TASARIM + KOD + ARAŞTIRMA · 2026 · GÖNÜLLÜ EKİP",
-              result: "Yayında · 1602 şehir · 6 dil · 142 commit · 1 yıl bakım",
+              highlights: {
+                hardest: "Şehirleri NUTS 3 bölgelerine oturtmak ve adlandırmak",
+                useful: "Kayıt, plan ve yorum aynı hesapta, tek ekranda",
+                learned: "Gizlilik kararı en başta, ilk satırdan önce alınır",
+              },
             },
           },
         };
@@ -127,8 +131,16 @@ export const worstCopy: SiteCopy = {
       { after: "end", text: "ikisi aynı anda olmuyor, denedim; yokuşta film izlenmiyor :)" },
     ],
     // 158 characters, limit 160; one unbreakable segment
-    credentials:
-      "OKAN ÜNİVERSİTESİ · BİLİŞİM SİSTEMLERİ VE TEKNOLOJİLERİ · MEZUNİYET HAZİRAN 2027 · ERASMUS+ ŁÓDŹ, EKİM 2026 – ŞUBAT 2027 · GÜZ DÖNEMİ",
+    education: {
+      heading: "Eğitim ve değişim",
+      stops: [
+        {
+          name: "İstanbul Okan Üniversitesi, Bilişim Sistemleri ve Teknolojileri",
+          dates: "Eylül 2023 – Haziran 2027",
+        },
+        { name: "Erasmus+ Łódź Teknik Üniversitesi", dates: "Ekim 2026 – Şubat 2027" },
+      ],
+    },
     goalsHeading: "Kısaca hedeflerim",
     // 59 words, limit 60
     goals:
@@ -148,6 +160,8 @@ export const worstCopy: SiteCopy = {
     github: {
       heading: "GitHub hareketlerim",
       summary: "Son on iki ayda GitHub'da toplam {count} katkı yaptım",
+      recent: "Son zamanlarda güncellenen depolarım",
+      updated: "En son güncelleme tarihi: {date}",
     },
     // 12 tools, the limit
     tools: {
@@ -175,6 +189,7 @@ export const worstCopy: SiteCopy = {
   },
   microcopy: {
     // buttons and labels: ≤ 3 words each
+    highlights: { hardest: "En zor kısım", useful: "En işe yarayan", learned: "Öğrendiğim" },
     skipToContent: "Ana içeriğe geç",
     languageSwitch: { label: "EN", accessibleName: "Switch to English" },
     contact: {

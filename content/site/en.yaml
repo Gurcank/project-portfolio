@@ -62,10 +62,11 @@ about:
     I'm Gürcan, a final-year Information Systems student at Istanbul Okan University, currently on Erasmus+
     in Łódź. I came to product with a question: which role fits me? To answer it, I mapped the path of seven
     roles [SeeYourNextStep](#seeyournextstep) and landed on Product Manager. Since then I've been turning
-    scattered information into tangible products: a map for Erasmus cities [ErasmusMap](#erasmusmap), another
-    for Atatürk's journeys [ATAMap](#atamap), a climate documentary [İklim Krizi](#iklim-krizi). I design and
-    code because it's the shortest way to understand a product end to end. If I'm not hiking, I'm probably
-    watching a film.
+    scattered information and real needs into tangible products: a map for Erasmus cities
+    [ErasmusMap](#erasmusmap), another for Atatürk's journeys [ATAMap](#atamap), a climate documentary
+    [İklim Krizi](#iklim-krizi). I design, code and manage the product in a team
+    [Novera Mobility](#novera-mobility), because it's the shortest way to understand a product end to end.
+    If I'm not hiking, I'm probably watching a film or lost in a fantasy world.
   notes:
     - after: seeyournextstep
       text: I was its first user ↑
@@ -73,7 +74,13 @@ about:
       text: 1,602 cities. Haven't visited them all (yet)
     - after: end
       text: Can't do both at once. I tried.
-  credentials: OKAN UNIVERSITY · INFORMATION SYSTEMS · 2023 – JUNE 2027 · ERASMUS+ ŁÓDŹ, OCT 2026 – FEB 2027
+  education:
+    heading: Education
+    stops:
+      - name: Okan University, Information Systems and Technologies
+        dates: 2023 – June 2027
+      - name: Erasmus+ Łódź
+        dates: Oct 2026 – Feb 2027
   goalsHeading: Goals
   goals: >-
     From February 2027 I'm looking for a full-time, long-term product internship in Istanbul, and I can
@@ -95,6 +102,8 @@ about:
   github:
     heading: GitHub
     summary: "{count} contributions in the last year"
+    recent: Recently updated repositories
+    updated: "Last updated {date}"
   tools:
     heading: Tools
     items: [Jira, Figma, Miro, React, Next.js, TypeScript, Supabase, Vercel, Claude]
@@ -103,6 +112,10 @@ about:
   flagLabel: Turkish flag
 
 microcopy:
+  highlights:
+    hardest: Hardest
+    useful: Most useful
+    learned: What I learned
   skipToContent: Skip to content
   languageSwitch:
     label: TR

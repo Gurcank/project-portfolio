@@ -200,7 +200,9 @@
   /* One step of a walking pixel figure (crowd, footer): two frames per step */
   --crowd-step: 600ms;
   /* The room (v3): one pixel size for shelf objects, a larger one for paintings, so all of them share a grid */
-  --room-pixel: calc(var(--spacing) * 0.75);
+  --room-pixel: calc(
+    var(--spacing) * 1.25
+  ); /* v5: one and a quarter steps (was three quarters): the collection grows */
   --painting-pixel: calc(var(--spacing) * 1.5);
 
   --gutter: 1rem; /* 375: 16px */

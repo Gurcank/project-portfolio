@@ -88,6 +88,8 @@ Site, sıcak kâğıt renginde bir duvar. İçerik ortada; odamdan pixel nesnele
 ### Gün → gece (v2)
 Sayfa bir gün gibi akar; her bölüm günün bir saati. Bölüm kendi zeminini boyar ve çalışma renklerini (kâğıt, mürekkep, ikincil, çizgi, vurgu) yeniden tanımlar, böylece zemin ve metin birlikte değişir. JavaScript gerekmez. Geçişler dikişin iki yanına yayılan bir bantla olur: önceki bölüm alt boşluğunda orta tona iner, sonraki üst boşluğunda oradan devam eder. Bant 192 px (md'den itibaren 256 px), gün batımı → akşam 256/384 px; hiçbir zaman metnin altına girmez. Renk smoothstep eğrisiyle ve OKLab'ta karışır, uçlarda kenar görünmez. Gün batımı ile akşam arasındaki dikişte yin-yang durur (gün ve gecenin buluşması).
 
+> **v5 (kullanıcı isteği 2026-11-28: "gün döngüsü çok smooth"; Kuşadalı):** script varken gün tek gradyandır ve artık düz renkli plato yok: her açık saat geçişi bir bölümün ortasından sonrakinin ortasına uzanır, 9 duraklı smootherstep (6t⁵ − 15t⁴ + 10t³) eğrisiyle. Gün batımı → akşam dikişi büyüdü (h-32 / md:h-64 / lg:h-96) ve ≥ 1024 px'te Kuşadası gün batımı sahnesini taşır: tepede beyaz evler, sete bağlı Güvercinada kalesi, Ege, kaydırdıkça denize batan güneş (CSS scroll timeline), süzülen iki martı (hareketi durdur / reduced motion'da durur). Yin-yang buradan ilkeler rafına taşındı.
+
 | Saat | Bölüm | Zemin | Mürekkep / ikincil / vurgu kontrastı |
 |---|---|---|---|
 | sabah | hero | `#EEE8DA` | 13,1 / 5,5 / 5,1 |

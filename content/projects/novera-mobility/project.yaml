@@ -19,3 +19,9 @@ phone:
   alt:
     tr: "Novera Mobility telefonda: “Hafta sonu yola çıkın” kampanya kartı, Araç Ara düğmesi ve altında Araç Kirala başlığı."
     en: "Novera Mobility on a phone: the weekend campaign card with a car search button, and the car rental heading below it."
+# v5: an 8-second silent loop of the live site (2026-11-28)
+video:
+  file: ./media/loop.webm
+  label:
+    tr: "Novera Mobility'nin ana sayfasında araç listesinden iş birliklerine kaydırma; 8 saniye, sessiz."
+    en: "Scrolling Novera Mobility's home page from the car list to its partners; 8 seconds, silent."

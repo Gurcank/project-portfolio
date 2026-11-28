@@ -62,6 +62,8 @@ Her karar: **Bağlam / Alternatifler / Sonuç / Ödünleşim / Kaynak.**
 
 **Sonuç.** (a). Her route build'de HTML olur, CDN'den sunulur. Gerekirse yönlendirme `next.config` seviyesinde kalır.
 
+**v5 güncellemesi (kullanıcı kararı 2026-11-28: "haftada 1").** İki ana sayfa `export const revalidate = 604800` ile ISR: build'de statik üretilir, CDN'den sunulur, Vercel en fazla haftada bir yeniden üretir. Tek amaç GitHub katkı ızgarasının ve son güncellenen depoların (GitHub REST API, token'sız) deploy olmadan güncel kalması. Proxy yine yok; build çıktısında iki sayfa "○ Static · Revalidate 1w". Kaynak: kurulu `node_modules/next/dist/docs/01-app/02-guides/incremental-static-regeneration.md` (Cache Components kapalıyken route segment `revalidate`).
+
 **Ödünleşim.** Sunucuda dil algılama (Accept-Language) yok. Bu zaten istenmiyor: TR varsayılan ve İngilizce tarayıcı kullanan Türk İK EN sürüme atılmamalı.
 
 **Kaynak.** [Next 16: middleware → proxy, edge desteklenmiyor](https://github.com/vercel/next.js/blob/v16.4.5/docs/01-app/02-guides/upgrading/version-16.mdx) · [proxy.js](https://github.com/vercel/next.js/blob/v16.4.5/docs/01-app/03-api-reference/03-file-conventions/proxy.mdx)

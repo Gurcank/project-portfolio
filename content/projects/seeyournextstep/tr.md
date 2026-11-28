@@ -4,7 +4,10 @@ subtitle: "Yedi rol, tek harita, *sıradaki* adım"
 card:
   problem: "Ürün rolleri arasında kararsız biri neyi, hangi sırayla öğreneceğini bilmiyor."
   credits: "PRODUCT + TASARIM + KOD · 2026 · SOLO"
-  result: "Yayında · 7 rol · 335 ders"
+  highlights:
+    hardest: "335 dersi tek bilgi tabanında toplamak"
+    useful: "Aynı içerik, yedi rol merceği"
+    learned: "Performans bütçesi baştan konur"
 liner: "Astro 7 · MDX · Tailwind CSS 4 · Pagefind · nanostores · Vercel"
 ---
 

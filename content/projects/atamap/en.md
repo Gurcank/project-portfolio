@@ -4,7 +4,10 @@ subtitle: "1881–1938, one map, *step* by step"
 card:
   problem: "Atatürk's life lives in fragmented timelines; his journey can't be followed as a whole."
   credits: "PRODUCT + DESIGN + CODE · 2026 · SOLO"
-  result: "Live · 721 events · 398 sources"
+  highlights:
+    hardest: "Checking every event against two sources"
+    useful: "721 events on a one-screen map"
+    learned: "Data takes longer than the interface"
 liner: "Preact + TypeScript + Vite · d3-geo + SVG · Vercel · Data: Natural Earth (public domain), CShapes 2.0 (CC BY-NC-SA 4.0), TBMM, MSB, ATAM"
 ---
 

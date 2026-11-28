@@ -4,7 +4,10 @@ subtitle: "Bir PDF'e *dergi* hissi vermek"
 card:
   problem: "Derneğin dergisi bir PDF dosyasında kalıyordu; telefonda okunmuyordu."
   credits: "PRODUCT + KOD · 2026 · GÖNÜLLÜ EKİP"
-  result: "Dernek sitesinde canlı"
+  highlights:
+    hardest: "Sayfaları önceden görsele çevirmek"
+    useful: "PDF yerine telefonda okunan dergi"
+    learned: "Dar kapsam hız getirir"
 liner: "Next.js · React · TypeScript · Tailwind CSS · react-pageflip · react-zoom-pan-pinch · Dergi içeriği: IDD ORG"
 ---
 

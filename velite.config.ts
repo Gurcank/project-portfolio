@@ -128,7 +128,14 @@ const site = defineCollection({
         // A handwritten aside after a chip (its slug) or after the last sentence ("end");
         // which slugs are allowed is a cross-file rule, checked in prepare
         notes: s.array(s.object({ after: s.string(), text: s.string().max(60) })).max(3),
-        credentials: s.string().max(160),
+        // v5b: where I study, as a two-stop trail (the all-caps credentials line before it)
+        education: s.object({
+          heading: button,
+          stops: s
+            .array(s.object({ name: s.string().max(70), dates: s.string().max(30) }))
+            .min(1)
+            .max(4),
+        }),
         goalsHeading: button,
         goals: words(60),
         // From the CV (user decision, 2026-11-27): one row per group, the items as one written list
@@ -146,6 +153,9 @@ const site = defineCollection({
             .string()
             .max(60)
             .refine((value) => value.includes("{count}"), "summary needs {count}"),
+          // v5b: the recently pushed repositories under the grid
+          recent: s.string().max(40),
+          updated: withPlaceholder("date"),
         }),
         // V6: tool names; each must have a logo in public/tools (unit test)
         tools: s.object({
@@ -169,6 +179,8 @@ const site = defineCollection({
         }),
         // pill: the cursor's decorative "▶ Open" over a tape (CONTENT §8); the link keeps the real name
         cassette: s.object({ open: withPlaceholder("project"), pill: button }),
+        // v5b: the three highlight labels on each shelf card
+        highlights: s.object({ hardest: button, useful: button, learned: button }),
         // INS-07 section indicator and its J-card contents (CONTENT §8)
         indicator: s.object({ current: withPlaceholder("section"), contents: button }),
         // V2 dock: its name for screen readers, the yin-yang's "back to top", and the two-city clock
@@ -288,6 +300,9 @@ const projects = defineCollection({
       cover: screenshot.optional(),
       // v4: the same site on a phone, beside the cover in the case study
       phone: screenshot.optional(),
+      // v5: an 8-second silent loop of the live site (VP9 WebM), played on request; the label describes
+      // what it shows and is its visible caption
+      video: s.object({ file: s.file(), label: l10n(140) }).optional(),
     })
     .transform(({ path, ...rest }, { addIssue }) => {
       const slug = path.split("/")[1] ?? "";
@@ -312,7 +327,12 @@ const caseStudies = defineCollection({
           .string()
           .max(60)
           .refine((value) => value.split(" · ").length === 3, "credits need ROLE · YEAR · TEAM"),
-        result: s.string().max(60),
+        // v5b: the hardest part, the most useful part, and what it taught me (labels in site copy)
+        highlights: s.object({
+          hardest: s.string().max(50),
+          useful: s.string().max(50),
+          learned: s.string().max(50),
+        }),
       }),
       liner: s.string().max(300),
       body: s.raw(),

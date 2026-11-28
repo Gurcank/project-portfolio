@@ -122,6 +122,7 @@ export function HomeView({
       <main id="main" tabIndex={-1} className="overflow-x-clip focus:outline-none">
         <Hero name={profile.name} copy={copy.hero} locale={locale} />
         <Shelf
+          highlightLabels={copy.microcopy.highlights}
           heading={copy.sections.work}
           projects={projects}
           openLabel={copy.microcopy.cassette.open}
@@ -139,6 +140,7 @@ export function HomeView({
           openLabel={copy.microcopy.cassette.open}
           portrait={portrait}
           githubUrl={profile.github}
+          locale={locale}
         />
         <DayNightSeam />
         <Colophon

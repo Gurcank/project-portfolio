@@ -160,7 +160,9 @@ test.describe("mascot: the walker", () => {
     await page.goto("/");
     await scrollTo(page, "about");
     await expect(walker(page)).toBeVisible();
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.evaluate(() =>
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+    );
     await expect(walker(page)).toHaveCount(0);
     await expect(page.locator(".camp-avatar")).toBeVisible();
   });
@@ -192,7 +194,9 @@ test.describe("mascot: the walker", () => {
     const phone = await browser.newPage({ viewport: { width: 375, height: 812 } });
     const phoneBodies = await scriptBodies(phone, async () => {
       await phone.goto("/");
-      await phone.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      await phone.evaluate(() =>
+        window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+      );
       await phone.waitForLoadState("networkidle");
     });
     expect(phoneBodies.some((body) => body.includes("mascot-trail"))).toBe(false);

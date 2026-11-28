@@ -4,7 +4,10 @@ subtitle: "Bir Erasmus dönemini *unutmamak* için harita"
 card:
   problem: "Erasmus'ta gezilen şehirler unutuluyor; deneyim sonraki öğrenciye ulaşmıyor."
   credits: "PRODUCT + TASARIM + KOD · 2026 · SOLO"
-  result: "Yayında · 1602 şehir · 6 dil"
+  highlights:
+    hardest: "Şehirleri NUTS 3 bölgelerine oturtmak"
+    useful: "Kayıt ve plan aynı hesapta"
+    learned: "Gizlilik kararı en başta alınır"
 liner: "Next.js 16 · TypeScript · Tailwind CSS v4 · Mapbox GL · Prisma + Supabase Postgres · NextAuth · Vitest + Playwright · Vercel · Veri: GeoNames (CC BY 4.0), Eurostat NUTS 3 + GADM"
 ---
 

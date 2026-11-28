@@ -4,7 +4,10 @@ subtitle: "1881–1938, bir haritada *adım adım*"
 card:
   problem: "Atatürk'ün hayatı kronolojilerde parça parça; yolculuğu bir bütün olarak izlenemiyor."
   credits: "PRODUCT + TASARIM + KOD · 2026 · SOLO"
-  result: "Yayında · 721 olay · 398 kaynak"
+  highlights:
+    hardest: "Her olayı iki kaynakla doğrulamak"
+    useful: "721 olay tek ekranlık haritada"
+    learned: "Veri, arayüzden uzun sürer"
 liner: "Preact + TypeScript + Vite · d3-geo + SVG · Vercel · Veri: Natural Earth (kamu malı), CShapes 2.0 (CC BY-NC-SA 4.0), TBMM, MSB, ATAM"
 ---
 

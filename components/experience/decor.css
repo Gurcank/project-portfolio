@@ -28,3 +28,49 @@
 .decor-behind {
   z-index: var(--z-behind);
 }
+
+/*
+ * The music box (v5): three notes rise from the open lid one after another and fade. It plays, so it
+ * moves; the pause control and reduced motion leave the notes hidden and the box still.
+ */
+.music-note {
+  position: absolute;
+  bottom: 70%;
+  width: calc(var(--room-pixel) * 3);
+  opacity: 0;
+}
+
+.music-note-0 {
+  left: 20%;
+}
+
+.music-note-1 {
+  left: 45%;
+  --note-delay: calc(var(--duration-slow) * 2);
+}
+
+.music-note-2 {
+  left: 70%;
+  --note-delay: calc(var(--duration-slow) * 4);
+}
+
+@keyframes music-note-rise {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: calc(var(--spacing) * 2) calc(var(--spacing) * -12);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="paused"]) .music-note {
+    animation: music-note-rise calc(var(--duration-slow) * 6) var(--ease-out) infinite;
+    animation-delay: var(--note-delay, calc(var(--duration-slow) * 0));
+  }
+}

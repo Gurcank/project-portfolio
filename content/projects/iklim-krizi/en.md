@@ -4,7 +4,10 @@ subtitle: "Explaining an abstract crisis through *everyday* examples"
 card:
   problem: "In reports, the climate crisis stays abstract; readers can't link it to their lives."
   credits: "PRODUCT + DESIGN + CODE · 2026 · VOLUNTEER TEAM"
-  result: "A one-page documentary for an NGO"
+  highlights:
+    hardest: "Turning a report into a documentary"
+    useful: "Fits the site with no build step"
+    learned: "Working in someone else's system is a skill"
 liner: "HTML · CSS · JavaScript · Laravel Blade · GSAP · Lenis · Data: NASA, Turkish environmental indicators · Main site: IDD ORG tech team"
 ---
 

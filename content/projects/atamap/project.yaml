@@ -20,3 +20,9 @@ phone:
   alt:
     tr: "ATAMap telefonda: eski harita dokusunda Selanik; altta 1881, Selanik'te doğdu kartı, kaynak bağlantısı ve oynatma düğmeli zaman çizelgesi."
     en: "ATAMap on a phone: Thessaloniki on an old map texture; below, the 1881 card for his birth there, a sources link and a timeline with play controls."
+# v5: an 8-second silent loop of the live site (2026-11-28)
+video:
+  file: ./media/loop.webm
+  label:
+    tr: "ATAMap'te zaman çizelgesinde 1881'den 1902'ye adım adım ilerleme; 8 saniye, sessiz."
+    en: "Stepping along ATAMap's timeline from 1881 to 1902; 8 seconds, silent."

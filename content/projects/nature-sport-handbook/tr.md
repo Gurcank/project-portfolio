@@ -4,7 +4,10 @@ subtitle: "Ekranda bir *saha defteri*"
 card:
   problem: "Doğada gördüğünü tanımak isteyen biri kısa ve güvenilir bir rehber bulamıyor."
   credits: "PRODUCT + TASARIM + KOD · 2026 · SOLO"
-  result: "Yayında · TR/EN · 558 kredili görsel"
+  highlights:
+    hardest: "558 görselin lisansını tek tek bulmak"
+    useful: "Sahada açılan gerçekçi el kitabı"
+    learned: "Estetik hedef de ölçülebilir olmalı"
 liner: "Next.js · TypeScript · Vitest · Vercel · Görseller: açık lisanslı ve kamu malı kaynaklar (558, kredi listesi sitede)"
 ---
 

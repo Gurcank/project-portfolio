@@ -45,7 +45,7 @@ test.describe("colophon and credits", () => {
       await expect(credits.getByRole("link", { name: font })).toBeVisible();
     }
     // The portrait shown in About and its credit point at the same archive record
-    await expect(page.locator("#about aside img")).toHaveCount(1);
+    await expect(page.locator("#about .respect-frame img")).toHaveCount(1);
     await expect(
       credits.getByRole("link", { name: /Mustafa Kemal Atatürk, 1922/ }),
     ).toHaveAttribute("href", "https://gallica.bnf.fr/ark:/12148/btv1b9053984d");

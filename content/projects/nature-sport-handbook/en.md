@@ -4,7 +4,10 @@ subtitle: "A field *notebook* on screen"
 card:
   problem: "Anyone trying to name what they see outdoors can't find a short, reliable guide."
   credits: "PRODUCT + DESIGN + CODE · 2026 · SOLO"
-  result: "Live · TR/EN · 558 credited images"
+  highlights:
+    hardest: "Tracing the licence of 558 images"
+    useful: "A realistic handbook for the outdoors"
+    learned: "An aesthetic goal must be measurable too"
 liner: "Next.js · TypeScript · Vitest · Vercel · Images: openly licensed and public-domain sources (558, credits on the site)"
 ---
 
