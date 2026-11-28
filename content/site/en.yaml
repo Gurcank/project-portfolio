@@ -1,7 +1,7 @@
 # UI copy, English. Source of truth: docs/CONTENT.md (§4, §5, §6, §7, §8). Wording changes need approval.
 meta:
-  title: Gürcan Karadağ · Aspiring Product Manager
-  description: Gürcan Karadağ, aspiring Product Manager. I turn scattered information into tangible products. Available in Istanbul from Feb 2027.
+  title: Gürcan Karadağ · Product intern candidate
+  description: Gürcan Karadağ, product intern candidate. I turn messy information and needs into tangible products. Available in Istanbul from Feb 2027.
 
 nav:
   work: Work
@@ -11,14 +11,14 @@ nav:
   contact: Contact
 
 hero:
-  role: I turn scattered information into *tangible* products.
-  label: ASPIRING PRODUCT MANAGER · ISTANBUL · ● AVAILABLE FROM FEB 2027
+  role: I turn messy information and needs into *tangible* products.
+  label: PRODUCT INTERN CANDIDATE · ISTANBUL · ● AVAILABLE FROM FEB 2027
   primaryCta: Get in touch
   secondaryCta: See the work
   # V3 (CONTENT §4): beside the pixel avatar
   whoami:
-    - "I'm Gürcan. I'm in Łódź on Erasmus+ until February 2027, then back in Istanbul to work in product management."
-    - "Hiking, psychology, film and music: that's where my eye for products comes from."
+    - "I'm Gürcan. I'm in Łódź on Erasmus+ until February 2027, then back in Istanbul to work in product development."
+    - "Hiking, nature, film, music, psychology and fantasy worlds: that's where my eye for products comes from."
   intro:
     words: [A map., A documentary., A handbook.]
     closing: Each one a product.

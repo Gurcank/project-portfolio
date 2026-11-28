@@ -120,7 +120,7 @@ export function HomeView({
           raised a horizontal scrollbar for ~2 s (the page jumped). clip, not hidden: no scroll container,
           so vertical scrolling and sticky children are untouched */}
       <main id="main" tabIndex={-1} className="overflow-x-clip focus:outline-none">
-        <Hero name={profile.name} copy={copy.hero} />
+        <Hero name={profile.name} copy={copy.hero} locale={locale} />
         <Shelf
           heading={copy.sections.work}
           projects={projects}

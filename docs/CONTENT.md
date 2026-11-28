@@ -9,7 +9,7 @@
 | Alan | Bütçe |
 |---|---|
 | Hero rol cümlesi | ≤ 60 karakter |
-| Mono etiket | tek satır; 375 px'te iki satıra kırılabilir |
+| Mono etiket (v4, kullanıcı seçimi 2026-11-28; üç etiket kartı olarak çizilir, TR'de "PRODUCT INTERN" `lang="en"`) | `PRODUCT INTERN ADAYI · İSTANBUL · ● ŞUBAT 2027'DEN İTİBAREN MÜSAİT` | `PRODUCT INTERN CANDIDATE · ISTANBUL · ● AVAILABLE FROM FEB 2027` |
 | Kaset kartı | problem ≤ 90 karakter · tek sonuç ≤ 60 karakter · künye tek satır |
 | Case study | TR 300–420 kelime · EN 370–530 kelime; ~2–2,5 dk (Türkçe eklemeli dil, aynı içerik ~%25 daha az kelime). Kısa projelerde (IDDDergi) alt sınırın altı kabul. S3 şablonundaki 390–610 hedefi TR'de fazla çıktı; gerçekleşen değer budur. |
 | Ürün ilkesi | koşul ≤ 70 karakter + eylem ≤ 120 karakter + bağlı kaset |
@@ -560,12 +560,12 @@ The viewer is live on the NGO's site. It took 4 days and 4 commits in August 202
 | | TR | EN |
 |---|---|---|
 | İsim | Gürcan Karadağ | Gürcan Karadağ |
-| Rol cümlesi | Dağınık bilgiyi *dokunulabilir* ürünlere çeviriyorum. | I turn scattered information into *tangible* products. |
+| Rol cümlesi (v4, kullanıcı seçimi 2026-11-28) | Dağınık bilgiyi ve ihtiyaçları *somut* ürünlere çeviriyorum. | I turn messy information and needs into *tangible* products. |
 | Mono etiket | `PRODUCT MANAGER ADAYI · İSTANBUL · ● ŞUBAT 2027'DEN İTİBAREN MÜSAİT` | `ASPIRING PRODUCT MANAGER · ISTANBUL · ● AVAILABLE FROM FEB 2027` |
 | Birincil CTA | Bana yaz | Get in touch |
 | İkincil CTA | İşlere bak | See the work |
-| Ben kimim, 1 (V3, avatarın yanında; kullanıcı onayı 2026-11-27) | Ben Gürcan. Şu an Erasmus+ ile Łódź'dayım; Şubat 2027'de İstanbul'a dönüp ürün yönetiminde çalışmak istiyorum. | I'm Gürcan. I'm in Łódź on Erasmus+ until February 2027, then back in Istanbul to work in product management. |
-| Ben kimim, 2 | Doğa yürüyüşleri, psikoloji, sinema ve müzik: ürünlere bakışım buradan geliyor. | Hiking, psychology, film and music: that's where my eye for products comes from. |
+| Ben kimim, 1 (V3, avatarın yanında; v4, kullanıcı seçimi 2026-11-28) | Ben Gürcan. Şu an Erasmus+ ile Łódź'dayım; Şubat 2027'de İstanbul'a dönüp ürün geliştirme sürecinde çalışmak istiyorum. | I'm Gürcan. I'm in Łódź on Erasmus+ until February 2027, then back in Istanbul to work in product development. |
+| Ben kimim, 2 (v4, kullanıcı seçimi 2026-11-28) | Yürüyüş, doğa, sinema, müzik, psikoloji ve fantastik evrenler: ürünlere bakışım buradan geliyor. | Hiking, nature, film, music, psychology and fantasy worlds: that's where my eye for products comes from. |
 | Çalışma masası: ticket | GRCN-1 · Product stajyeri bul · In review | GRCN-1 · Find a product intern · In review |
 | Çalışma masası: bildirim | Vercel · Deployment ready | Vercel · Deployment ready |
 | Çalışma masası: imleç etiketi | Claude | Claude |
@@ -687,8 +687,8 @@ EN (~140 words):
 | İçeriğe geç linki (D1'de onaylandı) | İçeriğe geç | Skip to content |
 | Pano reddi (D1'de onaylandı) | Kopyalanamadı; adresi seçip kopyala. | Couldn't copy; select the address instead. |
 | Dil düğmesi erişilebilir adı (D1'de onaylandı; hedef dilde yazılır) | Switch to English | Türkçeye geç |
-| Meta açıklama (D1'de onaylandı) | Gürcan Karadağ, Product Manager adayı. Dağınık bilgiyi dokunulabilir ürünlere çeviriyorum. Şubat 2027'den itibaren İstanbul'da müsait. | Gürcan Karadağ, aspiring Product Manager. I turn scattered information into tangible products. Available in Istanbul from Feb 2027. |
-| Sayfa başlığı (D1; isim + §4 mono etiketindeki rol) | Gürcan Karadağ · Product Manager adayı | Gürcan Karadağ · Aspiring Product Manager |
+| Meta açıklama (D1; v4'te etiket ve rol cümlesiyle birlikte güncellendi) | Gürcan Karadağ, Product intern adayı. Dağınık bilgiyi ve ihtiyaçları somut ürünlere çeviriyorum. Şubat 2027'den itibaren İstanbul'da müsait. | Gürcan Karadağ, product intern candidate. I turn messy information and needs into tangible products. Available in Istanbul from Feb 2027. |
+| Sayfa başlığı (D1; isim + §4 mono etiketindeki rol) | Gürcan Karadağ · Product intern adayı | Gürcan Karadağ · Product intern candidate |
 | Overlay künye etiketleri (D2'de onaylandı) | Rol · Yıl · Ekip | Role · Year · Team |
 | Tracklist adı, ekran okuyucu (D2'de onaylandı) | Parça listesi | Tracklist |
 | Liner notes başlığı (D2'de onaylandı; TR sayfada `lang="en"`) | Liner notes | Liner notes |

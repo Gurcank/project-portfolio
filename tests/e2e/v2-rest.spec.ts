@@ -41,7 +41,7 @@ test.describe("V3 · who am I", () => {
   test("the role line is still one sentence for copy and for screen readers", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("#top p.text-lead")).toHaveText(
-      "Dağınık bilgiyi dokunulabilir ürünlere çeviriyorum.",
+      "Dağınık bilgiyi ve ihtiyaçları somut ürünlere çeviriyorum.",
     );
   });
 });

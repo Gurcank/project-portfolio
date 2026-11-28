@@ -7,18 +7,35 @@ import { PixelSprite } from "@/components/pixel/PixelSprite";
 import { avatarPalette, avatarPortrait } from "@/components/pixel/sprites/avatar";
 import { envelopeClosed, envelopeOpen, envelopePalette } from "@/components/pixel/sprites/symbols";
 import type { SiteCopy } from "@/lib/content";
+import type { Locale } from "@/lib/i18n";
 import { splitLabel } from "@/lib/text";
 
 type HeroProps = {
   name: string;
   copy: SiteCopy["hero"];
+  locale: Locale;
 };
+
+/**
+ * "PRODUCT INTERN ADAYI": the English job title inside the Turkish label is read with an English voice
+ * (project rule: English identifiers on TR pages get lang="en"). On /en the whole label is English.
+ */
+function RoleText({ text, locale }: { text: string; locale: Locale }) {
+  const match = locale === "tr" ? /^(PRODUCT \S+)(.*)$/.exec(text) : null;
+  if (!match) return text;
+  return (
+    <>
+      <span lang="en">{match[1]}</span>
+      {match[2]}
+    </>
+  );
+}
 
 /*
  * The 30-second test is won here: role, city and availability sit in the first line,
  * plain mono, never behind decor (INS-17). The name is the LCP element, so it is text, not an image.
  */
-export function Hero({ name, copy }: HeroProps) {
+export function Hero({ name, copy, locale }: HeroProps) {
   const labelParts = splitLabel(copy.label);
 
   return (
@@ -27,19 +44,24 @@ export function Hero({ name, copy }: HeroProps) {
       aria-labelledby="hero-name"
       className="relative mx-auto max-w-page px-(--gutter) pt-12 pb-24 md:pt-24 md:pb-32 lg:pb-48 xl:pt-32"
     >
-      <p className="flex items-start gap-3 font-mono text-label tracking-wide text-ink uppercase">
-        <span aria-hidden="true" className="mt-2 h-px w-8 shrink-0 bg-ink md:w-16" />
-        <span className="flex flex-wrap gap-x-3 gap-y-1">
-          {/* Separator trails its part, so a wrapped line never starts with a stray "·" */}
-          {labelParts.map((part, index) => (
-            <span key={part.text} className="inline-flex items-center gap-3">
-              {/* v4: available is pine green, the colour of "go" */}
+      {/* v4 (user: "o kısmı görsel olarak yeniden düzelt"): three tags instead of one dotted line, so a
+          narrow screen wraps whole tags, never "İSTANBUL ·" on a line of its own. The role is the filled
+          one (it answers "who is this?" first), the city is outlined, availability carries the pine dot.
+          Listeners hear the parts with the same " · " the line used to show */}
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-3 font-mono text-label tracking-wide text-ink uppercase">
+        {labelParts.map((part, index) => (
+          <span key={part.text} className="contents">
+            <span
+              className={`hero-tag ${
+                index === 0 ? "hero-tag-role" : part.status ? "hero-tag-status" : "hero-tag-plain"
+              }`}
+            >
               {part.status && <span aria-hidden="true" className="size-2 rounded-full bg-pine" />}
-              {part.text}
-              {index < labelParts.length - 1 && <span aria-hidden="true">·</span>}
+              {index === 0 ? <RoleText text={part.text} locale={locale} /> : part.text}
             </span>
-          ))}
-        </span>
+            {index < labelParts.length - 1 && <span className="sr-only"> · </span>}
+          </span>
+        ))}
       </p>
 
       <h1

@@ -95,3 +95,42 @@
     animation: cta-reel-turn calc(var(--duration-slow) * 2) linear infinite;
   }
 }
+
+/*
+ * The hero label as three tags (v4). Same pixel-cornered language as the CTAs below, quieter: the role
+ * is ink-filled, the city and the availability are outlined (availability in pine, its dot says "go").
+ */
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  min-height: calc(var(--spacing) * 8);
+  padding-inline: calc(var(--spacing) * 3);
+}
+
+.hero-tag-role {
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+  box-shadow:
+    0 calc(var(--spacing) * -0.5) 0 0 var(--color-ink),
+    0 calc(var(--spacing) * 0.5) 0 0 var(--color-ink),
+    calc(var(--spacing) * -0.5) 0 0 0 var(--color-ink),
+    calc(var(--spacing) * 0.5) 0 0 0 var(--color-ink);
+}
+
+.hero-tag-plain,
+.hero-tag-status {
+  box-shadow:
+    0 calc(var(--spacing) * -0.25) 0 0 currentColor,
+    0 calc(var(--spacing) * 0.25) 0 0 currentColor,
+    calc(var(--spacing) * -0.25) 0 0 0 currentColor,
+    calc(var(--spacing) * 0.25) 0 0 0 currentColor;
+}
+
+.hero-tag-status {
+  box-shadow:
+    0 calc(var(--spacing) * -0.25) 0 0 var(--color-pine),
+    0 calc(var(--spacing) * 0.25) 0 0 var(--color-pine),
+    calc(var(--spacing) * -0.25) 0 0 0 var(--color-pine),
+    calc(var(--spacing) * 0.25) 0 0 0 var(--color-pine);
+}
