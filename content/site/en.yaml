@@ -14,7 +14,6 @@ hero:
   role: I turn messy information and needs into *tangible* products.
   label: PRODUCT INTERN CANDIDATE · ISTANBUL · ● AVAILABLE FROM FEB 2027
   primaryCta: Get in touch
-  secondaryCta: See the work
   # V3 (CONTENT §4): beside the pixel avatar
   whoami:
     - "I'm Gürcan. I'm in Łódź on Erasmus+ until February 2027, then back in Istanbul to work in product development."
@@ -24,9 +23,22 @@ hero:
     closing: Each one a product.
     skip: Click anywhere to skip
   desk:
-    ticket: GRCN-1 · Find a product intern · In review
     notification: Vercel · Deployment ready
     cursor: Claude
+    board:
+      - "Problem first"
+      - "No source, no ship"
+      - "Feb 2027 → Istanbul"
+      - "Today: 1 PR"
+    terminal:
+      - "$ claude"
+      - "> update the portfolio"
+      - "✓ 196 tests passed"
+    egg: "hire gurcan ✓"
+  dossier:
+    tab: FILE
+    stamp: CLASSIFIED
+    fields: [ROLE, LOCATION, STATUS]
 
 sections:
   work: Seven *tapes* on my shelf
@@ -77,9 +89,9 @@ about:
   education:
     heading: Education
     stops:
-      - name: Okan University, Information Systems and Technologies
-        dates: 2023 – June 2027
-      - name: Erasmus+ Łódź
+      - name: Istanbul Okan University, Information Systems and Technologies
+        dates: 2023 – 2027
+      - name: University of Lodz, Erasmus+ study mobility
         dates: Oct 2026 – Feb 2027
   goalsHeading: Goals
   goals: >-
@@ -89,14 +101,14 @@ about:
   skills:
     heading: Skills
     groups:
-      - label: Product & design
-        items: Product design, UX/UI design, responsive web design, requirements analysis, technical documentation
-      - label: Product & project management
-        items: Product management, project management, Agile, Scrum, Jira
+      - label: Product management
+        items: Requirements Analysis, Scope and Acceptance Criteria, Technical Documentation, Agile, Scrum, Jira
+      - label: Design
+        items: Product Design, UX/UI Design, Responsive and Mobile-First Design, Accessibility
       - label: Software
-        items: HTML, CSS, JavaScript, TypeScript, React, Next.js, SQL, database design
-      - label: Language
-        items: English (B2)
+        items: HTML, CSS, JavaScript, TypeScript, React, Next.js, Astro, Tailwind CSS, SQL, PostgreSQL, Prisma, Git, Vercel
+      - label: Languages
+        items: Turkish (native), English (B2)
   # V6 (CONTENT §6): logos from Simple Icons, keyed by these names (components/about/tool-icons.ts)
   # v3 (R6): build-time GitHub calendar; {count} is filled in. Shown only if GitHub answers at build
   github:

@@ -37,46 +37,6 @@
   opacity: 0;
 }
 
-/* Work: tiny tape reels */
-[data-trail="reel"] .cursor-mark {
-  width: calc(var(--spacing) * 3);
-  height: calc(var(--spacing) * 3);
-  border: calc(var(--spacing) * 0.75) solid var(--color-tape);
-  border-radius: var(--radius-full);
-  background-color: var(--color-tape-window);
-}
-
-/* Principles: footprints, left and right */
-[data-trail="step"] .cursor-mark {
-  width: calc(var(--spacing) * 1.5);
-  height: calc(var(--spacing) * 2.5);
-  border-radius: var(--radius-full);
-  background-color: var(--color-ink-muted);
-}
-
-[data-trail="step"] .cursor-mark:nth-child(odd) {
-  margin-left: calc(var(--spacing) * 1);
-}
-
-/* About: a pencil line, dense small dots */
-[data-trail="pencil"] .cursor-mark {
-  width: calc(var(--spacing) * 1);
-  height: calc(var(--spacing) * 1);
-  margin: 0;
-  background-color: var(--color-accent);
-}
-
-/* Dusk: star dust */
-[data-trail="star"] .cursor-mark {
-  width: calc(var(--spacing) * 1);
-  height: calc(var(--spacing) * 1);
-  background-color: var(--color-accent-night);
-}
-
-[data-trail="star"] .cursor-mark:nth-child(3n) {
-  background-color: var(--color-ink-night);
-}
-
 /* Footer: leaves */
 [data-trail="leaf"] .cursor-mark {
   background-color: var(--color-cassette-olive);

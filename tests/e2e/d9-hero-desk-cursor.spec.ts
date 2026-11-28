@@ -3,13 +3,7 @@ import { expect, test, type Browser, type Page } from "./fixtures";
 
 // ROADMAP → S14 · D9 acceptance tests
 
-const heroInfo = [
-  "#top h1",
-  "#top > p",
-  "#top p.text-lead",
-  "#top a[href='#contact']",
-  "#top a[href='#work']",
-];
+const heroInfo = ["#top h1", "#top > p", "#top p.text-lead", "#top a[href='#contact']"];
 const desk = (page: Page) => page.locator("#top .desk-scene");
 
 async function jsBodies(browser: Browser, width: number) {
@@ -32,7 +26,7 @@ test.describe("hero desk", () => {
     [768, 1024],
     [1280, 800],
   ] as const) {
-    test(`${width}px: role, date, city and CTAs are on the first screen`, async ({ page }) => {
+    test(`${width}px: role, date, city and the CTA are on the first screen`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.goto("/");
       for (const selector of heroInfo) {
@@ -86,7 +80,8 @@ test.describe("hero desk", () => {
     expect(opacity).toBe("1");
   });
 
-  test("phones get the still ticket, never the moving desk's code", async ({ browser }) => {
+  // v7: the ticket is gone everywhere (user: "product stajyeri bul notunu kaldır")
+  test("phones never download the desk's code, and no ticket is left", async ({ browser }) => {
     const wide = await jsBodies(browser, 1280);
     expect(wide.some((body) => body.includes("desk-notification"))).toBe(true); // positive control
     const phone = await jsBodies(browser, 375);
@@ -94,7 +89,7 @@ test.describe("hero desk", () => {
 
     const page = await browser.newPage({ viewport: { width: 375, height: 812 } });
     await page.goto("/");
-    await expect(page.locator("#top").getByText("GRCN-1")).toBeVisible();
+    await expect(page.locator("#top").getByText("GRCN-1")).toHaveCount(0);
     await page.close();
   });
 

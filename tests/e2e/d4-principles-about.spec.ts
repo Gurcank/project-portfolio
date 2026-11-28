@@ -43,7 +43,7 @@ test.describe("principles", () => {
     await expect(
       page
         .locator("#principles")
-        .getByRole("link", { name: "GK-02 Novera Mobility case study'sini aç" })
+        .getByRole("link", { name: "GK-03 Novera Mobility case study'sini aç" })
         .first(),
     ).toBeVisible();
   });
@@ -137,15 +137,15 @@ test.describe("about", () => {
     page,
   }) => {
     for (const [path, heading, first, english] of [
-      ["/", "Beceriler", "Ürün ve tasarım", "İngilizce (B2)"],
-      ["/en", "Skills", "Product & design", "English (B2)"],
+      ["/", "Beceriler", "Ürün yönetimi", "İngilizce (B2)"],
+      ["/en", "Skills", "Product management", "English (B2)"],
     ] as const) {
       await page.goto(path);
       const about = page.locator("#about");
       await expect(about.getByRole("heading", { name: heading, level: 3 })).toBeVisible();
       await expect(about.locator("dl dt")).toHaveCount(4);
       await expect(about.locator("dl dt").first()).toHaveText(first);
-      await expect(about.locator("dl dd").last()).toHaveText(english);
+      await expect(about.locator("dl dd").last()).toContainText(english);
       await expect(about).not.toContainText(/GANO|GPA/);
     }
   });

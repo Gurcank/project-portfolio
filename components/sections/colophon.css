@@ -1,0 +1,24 @@
+/*
+ * The credits disclosure (v6). The browser's own marker is replaced by a small chevron that turns when
+ * the credits are open; the turn follows the duration tokens (instant with reduced or paused motion).
+ */
+.credits-toggle {
+  list-style: none;
+}
+
+.credits-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.credits-toggle:hover {
+  border-color: currentColor;
+}
+
+.credits-chevron {
+  display: inline-block;
+  transition: rotate var(--duration-fast) var(--ease-out);
+}
+
+.credits[open] .credits-chevron {
+  rotate: 90deg;
+}

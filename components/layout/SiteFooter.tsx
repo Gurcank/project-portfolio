@@ -20,12 +20,7 @@ export function SiteFooter({ copy, extras }: SiteFooterProps) {
             ·
           </span>
           <span>{copy.madeIn}</span>
-          <span aria-hidden="true" className="hidden md:inline">
-            ·
-          </span>
-          <a href="#credits" className="self-start underline underline-offset-4 hover:no-underline">
-            {copy.credits}
-          </a>
+          {/* v6: no credits link here any more; the credits open from their own button in Colophon */}
         </p>
       </div>
       {/* V8: the night landscape closes the page, full width under the text */}

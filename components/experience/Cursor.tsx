@@ -7,33 +7,25 @@ import { useMotionPaused } from "@/lib/experience-store";
 import { useMediaQuery } from "@/lib/use-media-query";
 
 /** What the pointer leaves behind, by where it is on the page. */
-type Trail = "none" | "reel" | "step" | "pencil" | "star" | "leaf";
+type Trail = "none" | "leaf";
 
-// Over a tape the pill says "▶ Open"; everywhere else the section decides the trail
+// Over a tape the pill says "▶ Open"
 const TAPE = ".shelf-spine";
-const BY_SECTION: Record<string, Trail> = {
-  work: "reel",
-  principles: "step",
-  about: "pencil",
-  colophon: "star",
-  contact: "star",
-};
 
 const TRAIL = 8;
 const DROP_MS = 45;
 
+// v6 (user: "imleci takip eden efekt gereksiz, sadece footerda olsun"): only the footer leaves a trail
 function trailAt(target: Element | null): Trail {
   if (!target?.closest) return "none";
-  if (target.closest("footer")) return "leaf";
-  const section = target.closest("section[id]");
-  return (section && BY_SECTION[section.id]) || "none";
+  return target.closest("footer") ? "leaf" : "none";
 }
 
 /**
  * The cursor system (v3; grew out of the D9 "▶ Open" pill and the V7 follower). The pixel arrow is the
- * cursor everywhere, text included (globals.css); behind it each part of the room leaves its own short
- * trail: tape reels over the work, footprints along the principles, a pencil line over the story, star
- * dust once it is dusk, leaves in the footer. Over a tape the "▶ Open" pill rides beside it.
+ * cursor everywhere, text included (globals.css). v6: only the footer leaves a short trail behind it
+ * (leaves, by the campfire); everywhere else the arrow is alone. Over a tape the "▶ Open" pill rides
+ * beside it.
  * Decor: hidden from assistive tech, never clickable. Real pointers on wide screens only
  * (CursorLoader). Reduced motion and "pause motion": no trail, only the pill.
  */

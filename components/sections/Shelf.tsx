@@ -32,7 +32,7 @@ export function Shelf({ heading, projects, openLabel, highlightLabels }: ShelfPr
 
         <ul
           data-reveal=""
-          className="shelf-list land mt-12 flex flex-col gap-4 md:mt-16 lg:flex-row lg:items-end lg:gap-0"
+          className="shelf-list land mt-12 flex gap-4 md:mt-16 lg:flex-row lg:items-end lg:gap-0"
         >
           {projects.map((project, index) => (
             <li

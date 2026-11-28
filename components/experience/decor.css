@@ -15,13 +15,54 @@
 
 .decor-item {
   pointer-events: auto;
-  transition: transform var(--duration-fast) var(--ease-out);
 }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion="paused"]) .decor-item:hover {
-    transform: translateY(calc(var(--spacing) * -1)) rotate(-2deg);
+/*
+ * v6 (user: "hover sadece bazılarında olsun, ona uygun bir hover"): most objects just sit there. A few
+ * answer the pointer the way the real thing would: a DVD case slides out of the row, the lantern and the
+ * crystal ball light up, the d20 rolls over, the music box plays faster. Durations are tokens, so reduced
+ * motion and "pause motion" make the moves instant; the light needs no motion at all.
+ */
+.hover-pull,
+.hover-roll {
+  transition:
+    translate var(--duration-base) var(--ease-out),
+    rotate var(--duration-slow) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
+}
+
+.hover-glow {
+  transition: filter var(--duration-base) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hover-pull:hover {
+    translate: 0 calc(var(--spacing) * -4);
+    box-shadow: var(--shadow-lift);
   }
+
+  .hover-glow:hover {
+    filter: drop-shadow(0 0 calc(var(--spacing) * 2) var(--color-cassette-mustard));
+  }
+
+  .hover-roll:hover {
+    rotate: 1turn;
+  }
+
+  .hover-play:hover .music-note {
+    animation-duration: calc(var(--duration-slow) * 2);
+  }
+}
+
+/* A DVD case: a clear plastic edge catching the light on the left of the spine */
+.dvd-case {
+  box-shadow: inset calc(var(--spacing) * 0.5) 0 0
+    color-mix(in oklab, var(--color-paper) 45%, var(--color-transparent));
+}
+
+/* Record sleeves fanned in a crate: each one half over the next */
+.record-fan > * + * {
+  margin-left: calc(var(--room-pixel) * -10);
 }
 
 /* Under the content, over the page background: needs its own layer below the text */

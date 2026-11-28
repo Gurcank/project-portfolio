@@ -193,6 +193,36 @@
  * Use them via Tailwind's `(--var)` syntax, e.g. `px-(--gutter)`, `duration-(--duration-base)`, `z-(--z-overlay)`.
  */
 :root {
+  /* v7 (user: "24'e böl, bir günde hava nasıl renk değiştiriyorsa"): the sky over a day, one colour per
+   * hour, from first light at the top of the page to the hour before dawn at its foot (DayGradient). In :root, not @theme: only script reads them, and Tailwind drops theme variables no class uses. Every
+   * hour that carries text passes AA with its text set, computed: daylight ink ≥ 10.7, muted ≥ 4.5, accent
+   * ≥ 4.9 (the tightest is 18:00); night ink ≥ 10.6, muted ≥ 6.9, accent ≥ 7.4. 19:00 only ever sits under
+   * the text-free seam. */
+  --color-hour-06: #efe2d6; /* first light, rose paper */
+  --color-hour-07: #f0e7d9;
+  --color-hour-08: #eee9dc; /* morning paper */
+  --color-hour-09: #ecebdf;
+  --color-hour-10: #eaece2;
+  --color-hour-11: #e9eee6; /* pale sky */
+  --color-hour-12: #edf0ea; /* noon, the brightest */
+  --color-hour-13: #eceee3;
+  --color-hour-14: #e7e9d6; /* afternoon sage */
+  --color-hour-15: #e5e4cd;
+  --color-hour-16: #ebe0c4; /* golden */
+  --color-hour-17: #efd8bc; /* golden hour */
+  --color-hour-18: #efcdb5; /* sunset */
+  --color-hour-19: #6b4f6e; /* the turn, text-free seam only */
+  --color-hour-20: #2c2f4a; /* blue hour */
+  --color-hour-21: #1f2b3e;
+  --color-hour-22: #192433;
+  --color-hour-23: #141d28;
+  --color-hour-00: #10171c; /* night */
+  --color-hour-01: #0e1515;
+  --color-hour-02: #0f1412;
+  --color-hour-03: #101614;
+  --color-hour-04: #121a1b;
+  --color-hour-05: #161f26; /* the hour before dawn */
+
   /* V5 backgrounds. Grain: the film-print texture over wide screens (sinema), black noise at low opacity
    * so it reads on morning paper and night alike; kept faint, a texture felt more than seen */
   --texture-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
@@ -200,9 +230,9 @@
   /* One step of a walking pixel figure (crowd, footer): two frames per step */
   --crowd-step: 600ms;
   /* The room (v3): one pixel size for shelf objects, a larger one for paintings, so all of them share a grid */
-  --room-pixel: calc(
-    var(--spacing) * 1.25
-  ); /* v5: one and a quarter steps (was three quarters): the collection grows */
+  /* v6: one shelf per section holds what two did, so a pixel is a little smaller: 3.5px from lg, 4px
+     from xl where the shelf is wider */
+  --room-pixel: calc(var(--spacing) * 0.875);
   --painting-pixel: calc(var(--spacing) * 1.5);
 
   --gutter: 1rem; /* 375: 16px */
@@ -241,6 +271,7 @@
 
 @media (width >= 80rem) {
   :root {
+    --room-pixel: calc(var(--spacing) * 1);
     --gutter: 4rem; /* 1280: 64px */
     --grid-columns: 12;
   }

@@ -52,85 +52,104 @@
 }
 
 /*
- * .cta-tape: "See the work" is a cassette label: an outlined strip with two reels. Under the pointer the
- * reels turn, the way a tape on the shelf below would start to play.
+ * The hero label as a classified file (v6; v7: in the room's own language). The card is the page's
+ * own paper with the same pixel-notched edge as the CTA below, a pixel paperclip on the top edge, a tab
+ * with pixel corners, and a stamp with the perforated edge of the place stamps on the shelves.
  */
-.cta-tape {
+.dossier {
+  --file-edge: calc(var(--spacing) * 0.5);
+  margin-top: calc(var(--spacing) * 6);
+  /* Phones: compact, so "Write to me" stays on the first screen at 375 × 667, clear of the dock (D1) */
+  padding: calc(var(--spacing) * 3);
+  background-color: color-mix(in oklab, var(--color-paper) 70%, var(--color-time-noon));
   box-shadow:
-    0 calc(var(--spacing) * -0.5) 0 0 var(--color-ink),
-    0 calc(var(--spacing) * 0.5) 0 0 var(--color-ink),
-    calc(var(--spacing) * -0.5) 0 0 0 var(--color-ink),
-    calc(var(--spacing) * 0.5) 0 0 0 var(--color-ink);
-  transition:
-    background-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out);
+    0 calc(var(--file-edge) * -1) 0 0 var(--color-ink),
+    0 var(--file-edge) 0 0 var(--color-ink),
+    calc(var(--file-edge) * -1) 0 0 0 var(--color-ink),
+    var(--file-edge) 0 0 0 var(--color-ink),
+    calc(var(--spacing) * 1.5) calc(var(--spacing) * 1.5) 0 0
+      color-mix(in oklab, var(--color-ink) 12%, var(--color-transparent));
 }
 
-.cta-tape:hover {
-  background-color: var(--color-ink);
-  color: var(--color-paper);
+/* The paperclip, half over the top edge */
+.dossier-clip {
+  position: absolute;
+  top: calc(var(--spacing) * -6);
+  left: calc(var(--spacing) * 24);
+  width: calc(var(--spacing) * 4);
+  image-rendering: pixelated;
 }
 
-.cta-reel {
-  display: block;
-  width: calc(var(--spacing) * 3);
-  height: calc(var(--spacing) * 3);
-  border: var(--hairline) solid currentColor;
-  border-radius: var(--radius-full);
-  /* One spoke, so the turn is visible */
-  background-image: linear-gradient(currentColor, currentColor);
-  background-size: var(--hairline) 50%;
-  background-position: center top;
-  background-repeat: no-repeat;
-}
-
-@keyframes cta-reel-turn {
-  to {
-    rotate: 1turn;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion="paused"]) .cta-tape:is(:hover, :focus-visible) .cta-reel {
-    animation: cta-reel-turn calc(var(--duration-slow) * 2) linear infinite;
-  }
-}
-
-/*
- * The hero label as three tags (v4). Same pixel-cornered language as the CTAs below, quieter: the role
- * is ink-filled, the city and the availability are outlined (availability in pine, its dot says "go").
- */
-.hero-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: calc(var(--spacing) * 2);
-  min-height: calc(var(--spacing) * 8);
-  padding-inline: calc(var(--spacing) * 3);
-}
-
-.hero-tag-role {
+/* The folder tab on the top edge, pixel corners like the card */
+.dossier-tab {
+  position: absolute;
+  bottom: calc(100% + var(--file-edge));
+  left: 0;
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
   background-color: var(--color-ink);
   color: var(--color-paper);
   box-shadow:
-    0 calc(var(--spacing) * -0.5) 0 0 var(--color-ink),
-    0 calc(var(--spacing) * 0.5) 0 0 var(--color-ink),
-    calc(var(--spacing) * -0.5) 0 0 0 var(--color-ink),
-    calc(var(--spacing) * 0.5) 0 0 0 var(--color-ink);
+    0 calc(var(--file-edge) * -1) 0 0 var(--color-ink),
+    calc(var(--file-edge) * -1) 0 0 0 var(--color-ink),
+    var(--file-edge) 0 0 0 var(--color-ink);
 }
 
-.hero-tag-plain,
-.hero-tag-status {
-  box-shadow:
-    0 calc(var(--spacing) * -0.25) 0 0 currentColor,
-    0 calc(var(--spacing) * 0.25) 0 0 currentColor,
-    calc(var(--spacing) * -0.25) 0 0 0 currentColor,
-    calc(var(--spacing) * 0.25) 0 0 0 currentColor;
+/* The stamp: burgundy ink inside a perforated stamp edge (the place stamps' dots), turned a little.
+   On a phone it sits on the tab's line, above the card, so it never takes room from a typed line */
+.dossier-stamp {
+  position: absolute;
+  bottom: calc(100% + var(--file-edge));
+  right: 0;
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
+  background-color: var(--color-paper);
+  /* The perforated edge, then the inked frame inside it */
+  border: calc(var(--spacing) * 0.75) dotted var(--color-cassette-burgundy);
+  outline: calc(var(--spacing) * 0.5) solid var(--color-cassette-burgundy);
+  outline-offset: calc(var(--spacing) * -2);
+  color: var(--color-cassette-burgundy);
+  font-size: var(--text-label);
+  font-weight: var(--font-weight-bold);
+  rotate: -6deg;
 }
 
-.hero-tag-status {
-  box-shadow:
-    0 calc(var(--spacing) * -0.25) 0 0 var(--color-pine),
-    0 calc(var(--spacing) * 0.25) 0 0 var(--color-pine),
-    calc(var(--spacing) * -0.25) 0 0 0 var(--color-pine),
-    calc(var(--spacing) * 0.25) 0 0 0 var(--color-pine);
+.dossier-fields {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 1);
+  /* Tight on a phone, so "ŞUBAT 2027'DEN İTİBAREN MÜSAİT" fits beside its field name */
+  letter-spacing: var(--tracking-normal);
+}
+
+/* "ROL :" — a fixed column, as a form would have */
+.dossier-field {
+  min-width: calc(var(--spacing) * 12);
+}
+
+@media (width >= 48rem) {
+  .dossier {
+    padding: calc(var(--spacing) * 6) calc(var(--spacing) * 6) calc(var(--spacing) * 4);
+  }
+
+  /* From md the stamp lies on the card itself, top right, with room kept for it */
+  .dossier-stamp {
+    bottom: auto;
+    top: calc(var(--spacing) * 3);
+    right: calc(var(--spacing) * 4);
+    font-size: var(--text-small);
+    rotate: -9deg;
+  }
+
+  .dossier-fields {
+    gap: calc(var(--spacing) * 2);
+    padding-right: calc(var(--spacing) * 24);
+    letter-spacing: var(--tracking-wide);
+  }
+
+  .dossier-field {
+    min-width: calc(var(--spacing) * 24);
+  }
+}
+
+.dossier-field::after {
+  content: " :";
 }

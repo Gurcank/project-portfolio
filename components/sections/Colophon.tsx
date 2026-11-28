@@ -1,3 +1,4 @@
+import "@/components/sections/colophon.css";
 import { DecorSlot, RoomFrame } from "@/components/experience/DecorSlot";
 import type { CreditKind, CreditView, SiteCopy } from "@/lib/content";
 import { WaveText } from "@/components/markdown/WaveText";
@@ -64,19 +65,19 @@ export function Colophon({ heading, text, credits, groups }: ColophonProps) {
 
         <div className="flex flex-col justify-between gap-12 lg:col-span-5 lg:col-start-8">
           <RoomFrame name="colophon-painting" />
-          <div
-            id="credits"
-            aria-labelledby="credits-heading"
-            role="region"
-            className="scroll-mt-24 text-small"
-          >
-            {/* Small on purpose (v3): the credits are owed, not the point of the section */}
-            <h3
+          {/* v6 (user: "kredileri gizle, tıklanınca açılsın"): a native disclosure, closed by default. It
+              works without script, the summary is a real button for keyboards and screen readers, and
+              the browser's find-in-page still opens it */}
+          <details id="credits" className="credits scroll-mt-24 text-small">
+            <summary
               id="credits-heading"
-              className="font-mono text-label tracking-wide text-ink-muted uppercase"
+              className="credits-toggle inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-sm border border-line px-3 font-mono text-label tracking-wide uppercase"
             >
+              <span aria-hidden="true" className="credits-chevron">
+                ▸
+              </span>
               {credits.heading}
-            </h3>
+            </summary>
             <div className="mt-3 flex flex-col gap-3 border-t border-line pt-3">
               {groups.map((group) => (
                 <section key={group.kind} aria-labelledby={`credits-${group.kind}`}>
@@ -94,7 +95,7 @@ export function Colophon({ heading, text, credits, groups }: ColophonProps) {
                 </section>
               ))}
             </div>
-          </div>
+          </details>
         </div>
       </div>
     </section>

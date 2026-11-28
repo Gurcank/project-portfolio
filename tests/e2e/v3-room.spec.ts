@@ -56,13 +56,16 @@ test.describe("R2–R3 · the room and the desk", () => {
       await expect(slot).toHaveAttribute("aria-hidden", "true");
   });
 
-  test("the desk's stickers lie flat for reduced motion", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
+  // v7 (user: "bilgisayardaki hover efektini kaldır"): the stickers no longer peel, for anyone
+  test("the desk's stickers stay put on hover", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
     const sticker = page.locator(".desk-sticker").first();
     await expect(sticker).toBeAttached({ timeout: 8000 });
-    await sticker.hover();
-    expect(await sticker.evaluate((el) => getComputedStyle(el).transform)).toBe("none");
+    const before = await sticker.boundingBox();
+    await sticker.hover({ force: true });
+    await page.waitForTimeout(400);
+    expect(await sticker.boundingBox()).toEqual(before);
   });
 
   test("the hero CTAs have pixel corners and keep a visible focus ring", async ({ page }) => {

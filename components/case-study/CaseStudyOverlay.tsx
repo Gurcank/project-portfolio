@@ -3,7 +3,15 @@
 import "@/components/case-study/overlay.css";
 import * as m from "motion/react-m";
 import { Dialog } from "radix-ui";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from "react";
 
 import { TapeProgress } from "@/components/case-study/TapeProgress";
 import { TrackIndicator } from "@/components/case-study/TrackIndicator";
@@ -22,6 +30,8 @@ export type OverlayStudy = {
   title: string;
   subtitle: string;
   credits: { role: string; year: string; team: string };
+  /** v6: the shelf card's three highlights, repeated at the top of the case study */
+  highlights: { hardest: string; useful: string; learned: string };
   readingTime: string;
   links: Project["links"];
   next: { slug: string; title: string };
@@ -34,6 +44,7 @@ type CaseStudyOverlayProps = {
   studies: OverlayStudy[];
   panels: Record<string, ReactNode>;
   labels: SiteCopy["microcopy"]["overlay"];
+  highlightLabels: SiteCopy["microcopy"]["highlights"];
   /** "Şu an: {section}": the page's indicator template, reused for the track being read */
   nowLabel: string;
 };
@@ -51,7 +62,13 @@ function currentDepth(): number {
  * Opening from the page pushes a history entry, so Back closes it; a shared `/#atamap` link opens it
  * directly and closing just clears the hash. Radix Dialog supplies the focus trap, Esc and inert background.
  */
-export function CaseStudyOverlay({ studies, panels, labels, nowLabel }: CaseStudyOverlayProps) {
+export function CaseStudyOverlay({
+  studies,
+  panels,
+  labels,
+  highlightLabels,
+  nowLabel,
+}: CaseStudyOverlayProps) {
   const slugs = useMemo(() => studies.map((study) => study.slug), [studies]);
   const hash = useLocationHash();
   const active = projectFromHash(hash, slugs);
@@ -121,6 +138,34 @@ export function CaseStudyOverlay({ studies, panels, labels, nowLabel }: CaseStud
     window.dispatchEvent(new Event(ROUTE_EVENT));
   }, []);
 
+  /*
+   * v7, phones: the case study is a sheet that pulls down to close. Dragging the header bar moves the
+   * sheet with the finger (a CSS variable, no re-render); let go past a fifth of the screen and it closes,
+   * otherwise it springs back. Touch only: a mouse keeps the close button and Escape. Wide screens ignore
+   * the variable (overlay.css), so nothing changes there.
+   */
+  const drag = useRef<{ start: number; distance: number } | null>(null);
+  const setDrag = (distance: number) =>
+    panelRef.current?.style.setProperty("--sheet-drag", `${Math.max(0, distance)}px`);
+  function onSheetDown(event: ReactPointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== "touch") return;
+    if ((event.target as Element).closest("button, a")) return;
+    drag.current = { start: event.clientY, distance: 0 };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+  function onSheetMove(event: ReactPointerEvent<HTMLDivElement>) {
+    if (!drag.current) return;
+    drag.current.distance = event.clientY - drag.current.start;
+    setDrag(drag.current.distance);
+  }
+  function onSheetUp() {
+    if (!drag.current) return;
+    const far = drag.current.distance > window.innerHeight / 5;
+    drag.current = null;
+    setDrag(0);
+    if (far) close();
+  }
+
   // Start on the title, not the close button: screen readers announce which tape is playing
   function focusTitle(event: Event) {
     event.preventDefault();
@@ -155,8 +200,14 @@ export function CaseStudyOverlay({ studies, panels, labels, nowLabel }: CaseStud
             {study && (
               <>
                 <div
-                  className={`sticky top-0 z-(--z-nav) flex items-center justify-between gap-4 px-(--gutter) py-3 ${cassetteSurface[study.color]}`}
+                  onPointerDown={onSheetDown}
+                  onPointerMove={onSheetMove}
+                  onPointerUp={onSheetUp}
+                  onPointerCancel={onSheetUp}
+                  className={`case-study-bar sticky top-0 z-(--z-nav) flex items-center justify-between gap-4 px-(--gutter) py-3 ${cassetteSurface[study.color]}`}
                 >
+                  {/* Phones: the grab handle that says the sheet pulls down */}
+                  <span aria-hidden="true" className="case-study-handle" />
                   <span className="font-mono text-label tracking-wide">{study.catalog}</span>
                   <ExperienceBoundary name="tape-progress">
                     <TapeProgress
@@ -181,49 +232,71 @@ export function CaseStudyOverlay({ studies, panels, labels, nowLabel }: CaseStud
                 {/* <article>, not <div>: it scopes the header and footer below to the case study; otherwise
                     they count as a second banner and contentinfo landmark next to the site's own */}
                 <article className="mx-auto max-w-page px-(--gutter) pt-12 pb-24 md:pt-16">
-                  <header className="flex flex-col gap-6 border-b border-line pb-12">
-                    <Dialog.Title
-                      ref={titleRef}
-                      tabIndex={-1}
-                      className="font-display text-display font-black tracking-tight wrap-anywhere font-stretch-condensed focus:outline-none"
-                    >
-                      {study.title}
-                    </Dialog.Title>
-                    <p className="max-w-prose text-lead md:text-h3">
-                      <Emphasis text={study.subtitle} />
-                    </p>
-                    <dl className="flex flex-wrap gap-x-8 gap-y-3 font-mono text-label tracking-wide">
-                      {(["role", "year", "team"] as const).map((key) => (
-                        <div key={key} className="flex flex-col gap-1">
-                          <dt className="text-ink-muted uppercase">{labels.credits[key]}</dt>
-                          <dd>{study.credits[key]}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                    <p className="font-mono text-label tracking-wide text-ink-muted">
-                      {fillTemplate(labels.readTime, { time: study.readingTime })}
-                    </p>
-                    {(study.links.live || study.links.source) && (
-                      <ul className="flex flex-wrap gap-x-6 gap-y-2">
-                        {[
-                          [study.links.live, labels.live],
-                          [study.links.source, labels.source],
-                        ].map(([href, label]) =>
-                          href ? (
-                            <li key={href}>
-                              <a
-                                href={href}
-                                rel="noopener noreferrer"
-                                className="inline-flex min-h-12 items-center gap-2 font-mono text-label tracking-wide uppercase underline underline-offset-4"
-                              >
-                                {label}
-                                <span aria-hidden="true">↗</span>
-                              </a>
-                            </li>
-                          ) : null,
-                        )}
-                      </ul>
-                    )}
+                  {/* v6 (user: "projelerin sayfa düzenini gözden geçir"): two columns from lg. The story
+                      on the left (title, one-line subtitle, links), the facts on the right as a ruled
+                      table, then the three highlights from the shelf card, so the page answers "what was
+                      hard, what works, what I learned" before the first track */}
+                  <header className="grid gap-12 border-b border-line pb-12 lg:grid-cols-12 lg:gap-8">
+                    <div className="flex flex-col gap-6 lg:col-span-7">
+                      <Dialog.Title
+                        ref={titleRef}
+                        tabIndex={-1}
+                        className="font-display text-display font-black tracking-tight wrap-anywhere font-stretch-condensed focus:outline-none"
+                      >
+                        {study.title}
+                      </Dialog.Title>
+                      <p className="max-w-prose text-lead md:text-h3">
+                        <Emphasis text={study.subtitle} />
+                      </p>
+                      {(study.links.live || study.links.source) && (
+                        <ul className="flex flex-wrap gap-x-6 gap-y-2">
+                          {[
+                            [study.links.live, labels.live],
+                            [study.links.source, labels.source],
+                          ].map(([href, label]) =>
+                            href ? (
+                              <li key={href}>
+                                <a
+                                  href={href}
+                                  rel="noopener noreferrer"
+                                  className="inline-flex min-h-12 items-center gap-2 font-mono text-label tracking-wide uppercase underline underline-offset-4"
+                                >
+                                  {label}
+                                  <span aria-hidden="true">↗</span>
+                                </a>
+                              </li>
+                            ) : null,
+                          )}
+                        </ul>
+                      )}
+                    </div>
+
+                    <div className="flex flex-col gap-8 lg:col-span-5 lg:col-start-8 lg:pt-6">
+                      <dl className="flex flex-col font-mono text-label tracking-wide">
+                        {(["role", "year", "team"] as const).map((key) => (
+                          <div
+                            key={key}
+                            className="grid grid-cols-3 gap-4 border-t border-line py-3"
+                          >
+                            <dt className="text-ink-muted uppercase">{labels.credits[key]}</dt>
+                            <dd className="col-span-2">{study.credits[key]}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                      <p className="-mt-8 border-t border-b border-line py-3 font-mono text-label tracking-wide text-ink-muted">
+                        {fillTemplate(labels.readTime, { time: study.readingTime })}
+                      </p>
+                      <dl className="case-highlights flex flex-col gap-4 rounded-md p-6">
+                        {(["hardest", "useful", "learned"] as const).map((key) => (
+                          <div key={key} className="flex flex-col gap-1">
+                            <dt className="font-mono text-label tracking-wide uppercase">
+                              {highlightLabels[key]}
+                            </dt>
+                            <dd className="text-lead">{study.highlights[key]}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
                   </header>
 
                   <div className="pt-12">{panels[study.slug]}</div>

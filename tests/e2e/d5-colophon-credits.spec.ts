@@ -35,6 +35,8 @@ test.describe("colophon and credits", () => {
   test("every font and the portrait have a credit (SPEC §14.5)", async ({ page }) => {
     await page.goto("/");
     const credits = page.locator("#credits");
+    // v6: closed by default, opened from its own button
+    await credits.locator("summary").click();
     for (const font of [
       "Bricolage Grotesque",
       "Instrument Serif",
@@ -61,11 +63,21 @@ test.describe("colophon and credits", () => {
     }
   });
 
-  test("the footer's Credits link lands on the credits", async ({ page }) => {
+  test("v6: the credits are closed until asked for; the footer has no credits link", async ({
+    page,
+  }) => {
     await page.goto("/");
-    await page.getByRole("contentinfo").getByRole("link", { name: "Krediler" }).click();
-    await expect(page).toHaveURL(/#credits$/);
-    await expect(page.getByRole("heading", { name: "Krediler", level: 3 })).toBeInViewport();
+    const credits = page.locator("#credits");
+    await expect(credits).not.toHaveAttribute("open", /.*/);
+    await expect(credits.getByRole("link", { name: "Fragment Mono" })).toBeHidden();
+    const toggle = credits.locator("summary");
+    await toggle.focus();
+    await page.keyboard.press("Enter");
+    await expect(credits).toHaveAttribute("open", "");
+    await expect(credits.getByRole("link", { name: "Fragment Mono" })).toBeVisible();
+    await expect(page.getByRole("contentinfo").getByRole("link", { name: "Krediler" })).toHaveCount(
+      0,
+    );
   });
 
   test("nav links the colophon from md up", async ({ page }) => {

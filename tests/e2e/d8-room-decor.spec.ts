@@ -100,7 +100,9 @@ test.describe("in the gutters, never on the content", () => {
       // Nothing past the screen edge either
       const past = await page.evaluate(
         () =>
+          // The Kuşadası → İstanbul panorama is twice the screen wide on purpose, clipped by its frame
           [...document.querySelectorAll("[data-decor-slot] *")].filter((el) => {
+            if (el.closest(".kusadasi")) return false;
             const r = el.getBoundingClientRect();
             return r.width > 0 && (r.left < -1 || r.right > innerWidth + 1);
           }).length,
@@ -118,7 +120,8 @@ test.describe("in the gutters, never on the content", () => {
     await expect(slot("work-shelf").filter({ has: page.locator("[lang=en]") })).toHaveCount(0);
     await expect(page.locator("[data-decor-slot$='-shelf'] [lang=en].decor-item")).toHaveCount(14);
     // Turntable, the CD player (v4: moved here when the TV took its job) and seven sleeves
-    await expect(page.locator('[data-decor-slot="about-shelf"] .room-sprite')).toHaveCount(9);
+    // v6: one shelf holds the records (turntable, CD player, 7 sleeves) and the music/mind/fantasy set
+    await expect(page.locator('[data-decor-slot="about-shelf"] .room-sprite')).toHaveCount(20);
     await expect(page.locator(".room-painting")).toHaveCount(3);
     await expect(page.locator("[data-decor-slot$='-right'] .decor-item")).toHaveCount(9);
   });

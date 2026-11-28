@@ -14,7 +14,6 @@ hero:
   role: Dağınık bilgiyi ve ihtiyaçları *somut* ürünlere çeviriyorum.
   label: PRODUCT INTERN ADAYI · İSTANBUL · ● ŞUBAT 2027'DEN İTİBAREN MÜSAİT
   primaryCta: Bana yaz
-  secondaryCta: İşlere bak
   # V3 (CONTENT §4): beside the pixel avatar
   whoami:
     - "Ben Gürcan. Şu an Erasmus+ ile Łódź'dayım; Şubat 2027'de İstanbul'a dönüp ürün geliştirme sürecinde çalışmak istiyorum."
@@ -24,9 +23,22 @@ hero:
     closing: Hepsi birer ürün.
     skip: Geçmek için herhangi bir yere tıkla
   desk:
-    ticket: GRCN-1 · Product stajyeri bul · In review
     notification: Vercel · Deployment ready
     cursor: Claude
+    board:
+      - "Önce sorun, sonra çözüm"
+      - "Kaynak yoksa yayın yok"
+      - "Şubat 2027 → İstanbul"
+      - "Bugün: 1 PR"
+    terminal:
+      - "$ claude"
+      - "> portfolyoyu güncelle"
+      - "✓ 196 test geçti"
+    egg: "hire gurcan ✓"
+  dossier:
+    tab: DOSYA
+    stamp: GİZLİ
+    fields: [ROL, KONUM, DURUM]
 
 sections:
   work: Rafımdaki *yedi* kaset
@@ -76,9 +88,9 @@ about:
   education:
     heading: Eğitim
     stops:
-      - name: Okan Üniversitesi, Bilişim Sistemleri ve Teknolojileri
-        dates: 2023 – Haziran 2027
-      - name: Erasmus+ Łódź
+      - name: İstanbul Okan Üniversitesi, Bilişim Sistemleri ve Teknolojileri
+        dates: 2023 – 2027
+      - name: University of Lodz, Erasmus+ öğrenim hareketliliği
         dates: Ekim 2026 – Şubat 2027
   goalsHeading: Hedeflerim
   goals: >-
@@ -88,14 +100,14 @@ about:
   skills:
     heading: Beceriler
     groups:
-      - label: Ürün ve tasarım
-        items: Ürün tasarımı, UX/UI tasarımı, responsive web tasarımı, gereksinim analizi, teknik dokümantasyon
-      - label: Ürün ve proje yönetimi
-        items: Ürün yönetimi, proje yönetimi, Agile, Scrum, Jira
+      - label: Ürün yönetimi
+        items: Gereksinim Analizi, Kapsam ve Kabul Kriterleri, Teknik Dokümantasyon, Agile, Scrum, Jira
+      - label: Tasarım
+        items: Ürün Tasarımı, UX/UI Tasarımı, Responsive ve Mobil Öncelikli Tasarım, Erişilebilirlik
       - label: Yazılım
-        items: HTML, CSS, JavaScript, TypeScript, React, Next.js, SQL, veritabanı tasarımı
-      - label: Dil
-        items: İngilizce (B2)
+        items: HTML, CSS, JavaScript, TypeScript, React, Next.js, Astro, Tailwind CSS, SQL, PostgreSQL, Prisma, Git, Vercel
+      - label: Diller
+        items: Türkçe (ana dil), İngilizce (B2)
   # V6 (CONTENT §6): logos from Simple Icons, keyed by these names (components/about/tool-icons.ts)
   # v3 (R6): build-time GitHub calendar; {count} is filled in. Shown only if GitHub answers at build
   github:

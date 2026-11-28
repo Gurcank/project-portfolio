@@ -1,56 +1,82 @@
 /*
- * Kuşadası at sunset (v5), in the day → night seam. The scene keeps its pixel proportions (192 × 48), so
- * the sun, the gulls and the scene line up at any width. Motion with a reason:
- *  - the sun sets as the reader scrolls past (scroll-driven, never on its own), which is the page's
- *    own day ending;
- *  - two gulls glide across, slowly, flapping now and then (auto motion, so the pause control stops it).
- * Reduced motion, "pause motion" and browsers without scroll timelines get the sun half-set and the
- * gulls still.
+ * From Kuşadası to İstanbul (v5 → v6), in the day → night seam, edge to edge. One panorama, two scenes
+ * side by side on the same sea: Kuşadası at sunset, then İstanbul by night. As the reader scrolls past,
+ * the view travels from one to the other while the sun sets: the page's own day ending, and the move the
+ * hero talks about (back to İstanbul in February 2027). Motion with a reason, all scroll-driven except
+ * the two gulls, which glide slowly and stop with the pause control. The sea melts into the dusk below,
+ * so the scene sits in the page instead of on it. Reduced motion, "pause motion" and browsers without
+ * scroll timelines see the whole journey at once: both towns in one still strip.
+ */
+/*
+ * v7: the journey seen through a window, a bus or ferry window with deep rounded corners and a dark
+ * rubber frame, in the middle of the seam. A faint diagonal glint on the glass says "window". The frame
+ * keeps the scene from reading as a band across the page (the user found it split the page like a footer).
  */
 .kusadasi {
   position: relative;
-  aspect-ratio: 192 / 48;
+  overflow: hidden;
+  /* At rest the whole journey shows as one strip; the moving view (below) shows one town at a time */
+  aspect-ratio: 384 / 48;
   width: 100%;
   image-rendering: pixelated;
+  border-radius: calc(var(--radius-lg) * 8);
+  box-shadow:
+    0 0 0 calc(var(--spacing) * 2) var(--color-ink),
+    0 0 0 calc(var(--spacing) * 3) color-mix(in oklab, var(--color-ink) 70%, var(--color-paper)),
+    var(--shadow-overlay);
+}
+
+/* The glint on the glass */
+.kusadasi::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(
+    115deg,
+    var(--color-transparent) 0 30%,
+    color-mix(in oklab, var(--color-paper) 14%, var(--color-transparent)) 30% 36%,
+    var(--color-transparent) 36%
+  );
+}
+
+/* Both scenes side by side. The sun and the gulls live in it too, so they travel with the view */
+.kusadasi-panorama {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  width: 100%;
 }
 
 .kusadasi-scene {
-  position: absolute;
-  inset: 0;
-  width: 100%;
+  flex: 1 1 50%;
+  width: 50%;
   height: 100%;
 }
 
-/* Resting on the horizon (row 34 of 48), at column 150; 21 × 21 pixels */
+/* The sun rests on the horizon (row 34 of 48) at column 150 of the first scene; 21 × 21 pixels */
 .kusadasi-sun {
   position: absolute;
-  left: calc((150 - 10.5) / 192 * 100%);
+  left: calc((150 - 10.5) / 384 * 100%);
   top: calc(34 / 48 * 100% - 21 / 48 * 100%);
-  width: calc(21 / 192 * 100%);
+  width: calc(21 / 384 * 100%);
   translate: 0 40%;
-}
-
-@keyframes kusadasi-sunset {
-  from {
-    translate: 0 -70%;
-  }
-  to {
-    translate: 0 90%;
-  }
+  /* Behind the scenes, so the sea covers it as it sets (an absolute box would otherwise paint on top) */
+  z-index: var(--z-behind);
 }
 
 .kusadasi-gull {
   position: absolute;
-  width: calc(7 / 192 * 100%);
+  width: calc(7 / 384 * 100%);
 }
 
 .kusadasi-gull-0 {
-  left: 30%;
+  left: 15%;
   top: 8%;
 }
 
 .kusadasi-gull-1 {
-  left: 55%;
+  left: 28%;
   top: 22%;
   --gull-delay: calc(var(--duration-slow) * -20);
 }
@@ -65,6 +91,27 @@
   position: absolute;
   inset: 0;
   opacity: 0;
+}
+
+/* v7 (user: "Kuşadası'na biraz daha pay ver"): the view rests on Kuşadası for the first half of the way,
+   then travels on to İstanbul */
+@keyframes kusadasi-travel {
+  0%,
+  50% {
+    translate: 0 0;
+  }
+  100% {
+    translate: -50% 0;
+  }
+}
+
+@keyframes kusadasi-sunset {
+  from {
+    translate: 0 -70%;
+  }
+  to {
+    translate: 0 110%;
+  }
 }
 
 @keyframes kusadasi-glide {
@@ -101,10 +148,21 @@
   }
 
   @supports (animation-timeline: view()) {
+    :root:not([data-motion="paused"]) .kusadasi {
+      aspect-ratio: 192 / 48;
+    }
+
+    :root:not([data-motion="paused"]) .kusadasi .kusadasi-panorama {
+      width: 200%;
+      animation: kusadasi-travel linear both;
+      animation-timeline: view();
+      animation-range: entry 40% exit 40%;
+    }
+
     :root:not([data-motion="paused"]) .kusadasi-sun {
       animation: kusadasi-sunset linear both;
       animation-timeline: view();
-      animation-range: entry 0% exit 30%;
+      animation-range: entry 0% cover 50%;
     }
   }
 }

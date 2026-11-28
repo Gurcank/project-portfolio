@@ -2,7 +2,7 @@
 title: "SeeYourNextStep"
 subtitle: "Yedi rol, tek harita, *sıradaki* adım"
 card:
-  problem: "Ürün rolleri arasında kararsız biri neyi, hangi sırayla öğreneceğini bilmiyor."
+  problem: "Ürün ekibindeki biri, mühendislerle aynı dili konuşmak için ne öğreneceğini bilmiyor."
   credits: "PRODUCT + TASARIM + KOD · 2026 · SOLO"
   highlights:
     hardest: "335 dersi tek bilgi tabanında toplamak"

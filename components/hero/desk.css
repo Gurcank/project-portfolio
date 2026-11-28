@@ -42,42 +42,105 @@
   box-shadow: 0 calc(var(--spacing) * 2) 0 calc(var(--spacing) * -1) var(--color-line);
 }
 
-/* The ticket as a note on the wall, held by a strip of tape */
-.desk-note {
-  rotate: -3deg;
+/* The terminal answers a press (the easter egg) */
+.desk-screen {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* The cork board: warm brown with a darker frame, pins on the notes */
+.desk-board {
+  border: calc(var(--spacing) * 2) solid var(--color-tape);
+  border-radius: var(--radius-sm);
+  background-color: color-mix(in oklab, var(--color-cassette-mustard) 45%, var(--color-tape));
   box-shadow: var(--shadow-note);
 }
 
-.desk-note::before {
-  content: "";
-  position: absolute;
-  top: calc(var(--spacing) * -2);
-  left: 50%;
-  width: calc(var(--spacing) * 12);
-  height: calc(var(--spacing) * 3);
-  translate: -50% 0;
-  background-color: var(--color-line);
-  opacity: 0.8;
+.desk-postit {
+  position: relative;
+  box-shadow: var(--shadow-note);
 }
 
-/* Stickers peel from one corner: --peel 0 → 1 (DeskScene's Sticker sets it while dragging) */
-.desk-sticker {
-  --peel: 0;
+.desk-postit::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--spacing) * -1);
+  left: 50%;
+  width: calc(var(--spacing) * 2);
+  height: calc(var(--spacing) * 2);
+  translate: -50% 0;
+  border-radius: var(--radius-full);
+  background-color: var(--color-cassette-burgundy);
+}
+
+/* A blinking caret: slower than three flashes a second (WCAG 2.3.1), four blinks so the desk rests within 4 s (D9); still when motion is reduced */
+.desk-caret {
   display: block;
-  pointer-events: auto;
-  cursor: grab;
-  touch-action: none;
-  transform-origin: 0% 100%;
-  transition: transform var(--duration-base) var(--ease-out);
+  width: calc(var(--spacing) * 2);
+  height: calc(var(--spacing) * 3);
+  background-color: currentColor;
+}
+
+@keyframes desk-blink {
+  50% {
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion="paused"]) .desk-sticker {
-    transform: perspective(calc(var(--spacing) * 48)) rotateX(calc(var(--peel) * 55deg))
-      rotateY(calc(var(--peel) * -35deg));
+  :root:not([data-motion="paused"]) .desk-caret {
+    animation: desk-blink calc(var(--duration-slow) * 2) steps(1) 4;
   }
+}
 
-  :root:not([data-motion="paused"]) .desk-sticker:hover {
-    --peel: 0.3;
+/* The keyboard: a dark board with rows of keys */
+.desk-keyboard {
+  border-radius: var(--radius-sm);
+  background-color: var(--color-ink);
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--color-ink-muted) 0 calc(var(--spacing) * 2),
+    var(--color-transparent) calc(var(--spacing) * 2) calc(var(--spacing) * 3)
+  );
+  background-size: 100% calc(var(--spacing) * 1);
+  background-repeat: repeat-y;
+  box-shadow: 0 calc(var(--spacing) * 0.5) 0 var(--color-line);
+}
+
+/* The easter egg: pixel confetti falling from the approved ticket, once */
+.desk-confetti > span {
+  position: absolute;
+  top: 0;
+  left: calc(var(--i) * 7%);
+  width: calc(var(--spacing) * 1.5);
+  height: calc(var(--spacing) * 1.5);
+  background-color: var(--color-cassette-mustard);
+  opacity: 0;
+}
+
+.desk-confetti > span:nth-child(3n + 1) {
+  background-color: var(--color-cassette-petrol);
+}
+
+.desk-confetti > span:nth-child(3n + 2) {
+  background-color: var(--color-cassette-rose);
+}
+
+@keyframes desk-confetti-fall {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+    translate: calc((var(--i) - 7) * var(--spacing)) calc(var(--spacing) * 32);
+    rotate: 1turn;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="paused"]) .desk-confetti > span {
+    animation: desk-confetti-fall calc(var(--duration-slow) * 3) var(--ease-out)
+      calc(var(--i) * var(--duration-fast) * 0.2) both;
   }
 }

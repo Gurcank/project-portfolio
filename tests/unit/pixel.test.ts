@@ -32,9 +32,11 @@ import { globeFrames, globePalette } from "@/components/pixel/sprites/globe";
 import { envelopeClosed, envelopeOpen, envelopePalette } from "@/components/pixel/sprites/symbols";
 import { tvOff, tvOn, tvPalette } from "@/components/pixel/sprites/tv";
 import * as collection from "@/components/pixel/sprites/collection";
+import { filmMotifs, motifPalette } from "@/components/pixel/sprites/film-cases";
 import {
   gullFrames,
   gullPalette,
+  istanbulScene,
   kusadasiPalette,
   kusadasiScene,
   kusadasiSun,
@@ -74,6 +76,13 @@ const sprites: [string, PixelGrid, Record<string, string>][] = [
     ]),
   ["kusadasi scene", kusadasiScene, kusadasiPalette],
   ["kusadasi sun", kusadasiSun, sunPalette],
+  ["istanbul scene", istanbulScene, kusadasiPalette],
+  // v6: the DVD case motifs
+  ...Object.entries(filmMotifs).map(([name, grid]): [string, PixelGrid, Record<string, string>] => [
+    `film motif ${name}`,
+    grid,
+    motifPalette,
+  ]),
   ...gullFrames.map((frame, i): [string, PixelGrid, Record<string, string>] => [
     `gull ${i + 1}`,
     frame,

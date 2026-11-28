@@ -10,6 +10,64 @@
   transform: rotate(180deg);
 }
 
+/*
+ * v7 (user: "mobile özel interaktif kısımlar"): below lg the label cards become a rail you swipe with a
+ * thumb. Each card snaps to the middle, the one in the middle sits a little larger (scroll-driven, where
+ * supported), and a tap opens its case study. Every card is a real link in reading order, so keyboard and
+ * screen-reader use stay the same; with reduced motion the cards simply stay one size.
+ */
+@media (width < 64rem) {
+  .shelf-list {
+    flex-direction: row;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    /* Room at both ends so the first and last card can sit in the middle too */
+    padding-inline: 9%;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-block: calc(var(--spacing) * 4);
+    scrollbar-width: none;
+  }
+
+  .shelf-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .shelf-item {
+    flex: 0 0 82%;
+    scroll-snap-align: center;
+    background-color: var(--color-paper);
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+@media (width >= 48rem) and (width < 64rem) {
+  .shelf-item {
+    flex-basis: 48%;
+  }
+}
+
+@keyframes shelf-rail-focus {
+  0%,
+  100% {
+    scale: 0.92;
+    opacity: 0.75;
+  }
+  50% {
+    scale: 1;
+    opacity: 1;
+  }
+}
+
+@media (width < 64rem) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view(inline)) {
+    :root:not([data-motion="paused"]) .shelf-item {
+      animation: shelf-rail-focus linear both;
+      animation-timeline: view(inline);
+    }
+  }
+}
+
 /* Mobile: the whole label card is the link target (stretched link), focus ring drawn on the card */
 @media (width < 64rem) {
   .shelf-spine::after {

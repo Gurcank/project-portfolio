@@ -32,9 +32,11 @@ import {
 } from "@/components/pixel/sprites/room";
 import { PixelSprite } from "@/components/pixel/PixelSprite";
 import { cdPlayerFrames, cdPlayerPalette } from "@/components/pixel/sprites/cd-player";
+import { filmCase, motifPalette } from "@/components/pixel/sprites/film-cases";
 import {
   gullFrames,
   gullPalette,
+  istanbulScene,
   kusadasiPalette,
   kusadasiScene,
   kusadasiSun,
@@ -80,18 +82,22 @@ export type DecorData = {
   stamps: { sprite: StampSprite; name: string }[];
 };
 
-// Base palette only: the cassette colours belong to the projects on the shelf (SPEC §8)
-const vhsSkins = ["bg-ink text-paper", "bg-ink-muted text-paper", "bg-line text-ink"] as const;
-
-function VhsSpine({ title, year, skin }: { title: string; year: string; skin: string }) {
+/**
+ * A favourite film as a DVD case standing on the shelf (v6): its own insert colour, typeface and a small
+ * motif from what the film is about (film-cases.ts; never its poster). It pulls out a step under the
+ * pointer, the way you would take a case off a shelf.
+ */
+function DvdCase({ title, year }: { title: string; year: string }) {
+  const design = filmCase(title);
   return (
     <div
       lang="en"
-      className={`decor-item flex h-32 w-4 flex-col items-center justify-between rounded-sm py-1 font-mono text-label leading-none ${skin}`}
+      className={`decor-item hover-pull dvd-case flex h-32 w-6 flex-col items-center justify-between rounded-sm py-2 text-label leading-none ${design.skin}`}
     >
-      {/* Read bottom to top: the title starts at the foot and ends in "…", the year sits at the top end */}
-      <span className="decor-spine-text shrink-0">{year.slice(-2)}</span>
-      <span className="decor-spine-text min-h-0 flex-1 pt-1">{title}</span>
+      <PixelSprite grid={design.motif} palette={motifPalette} className="w-4 shrink-0" />
+      {/* Read bottom to top, like every spine on these shelves */}
+      <span className={`decor-spine-text min-h-0 flex-1 py-2 ${design.font}`}>{title}</span>
+      <span className="shrink-0 font-mono">{year.slice(-2)}</span>
     </div>
   );
 }
@@ -102,24 +108,35 @@ const STAMP_TILT = [-7, 5, -3, 8, -5, 3, -8] as const;
 function Stamp({ sprite, name, index }: DecorData["stamps"][number] & { index: number }) {
   return (
     <div
-      // Narrower than the gutter, so the tilted stamp still stays inside it
+      // Narrower than the gutter, so the tilted stamp still stays inside it (xl: the gutter is 16 steps)
       className="decor-item flex w-12 flex-col items-center gap-1"
       style={{ rotate: `${STAMP_TILT[index % STAMP_TILT.length]}deg` }}
     >
       <PixelSprite grid={stampSprites[sprite]} palette={stampPalette} className="w-10" />
       {/* Stays inside the gutter: a long place name wraps instead of running off the screen */}
-      <span className="w-full text-center font-mono text-label leading-tight wrap-anywhere text-ink-muted">
+      <span className="w-full text-center font-mono text-label leading-tight tracking-tight wrap-anywhere text-ink-muted">
         {name}
       </span>
     </div>
   );
 }
 
-/** A shelf object at the room's pixel size (room.css: --room-pixel × columns). */
-function RoomSprite({ grid, palette = roomPalette }: { grid: PixelGrid; palette?: PixelPalette }) {
+/**
+ * A shelf object at the room's pixel size (room.css: --room-pixel × columns). v6: only a few objects
+ * answer the pointer, each in its own way (decor.css): "glow" lights up, "roll" turns over once.
+ */
+function RoomSprite({
+  grid,
+  palette = roomPalette,
+  hover,
+}: {
+  grid: PixelGrid;
+  palette?: PixelPalette;
+  hover?: "glow" | "roll";
+}) {
   return (
     <span
-      className="room-sprite decor-item block"
+      className={`room-sprite decor-item block ${hover ? `hover-${hover}` : ""}`}
       style={{ ["--cols" as string]: gridSize(grid).width }}
     >
       <PixelSprite grid={grid} palette={palette} className="w-full" />
@@ -140,8 +157,13 @@ function Painting({ grid }: { grid: PixelGrid }) {
 }
 
 /** v5: one object from the new collection (its palette adds pine green) */
-const Item = ({ grid }: { grid: PixelGrid }) => (
-  <RoomSprite grid={grid} palette={collectionPalette} />
+const Item = ({ grid, hover }: { grid: PixelGrid; hover?: "glow" | "roll" }) => (
+  <RoomSprite grid={grid} palette={collectionPalette} hover={hover} />
+);
+
+// Small things piled on each other (hats on hats, a lantern on a canteen): one shelf holds more
+const Pile = ({ children }: { children: ReactNode }) => (
+  <span className="flex shrink-0 flex-col items-center justify-end">{children}</span>
 );
 
 /**
@@ -150,7 +172,7 @@ const Item = ({ grid }: { grid: PixelGrid }) => (
  */
 function MusicBox() {
   return (
-    <span className="music-box relative block">
+    <span className="music-box hover-play relative block">
       <Item grid={musicBox} />
       {[0, 1, 2].map((note) => (
         <span key={note} className={`music-note music-note-${note}`}>
@@ -160,9 +182,6 @@ function MusicBox() {
     </span>
   );
 }
-
-// A gap between groups on a shelf, so each theme stands together
-const Gap = () => <span className="w-8 shrink-0" />;
 
 // The potted plant from the 404, fully grown and flowering, as one sprite for the shelf
 const pottedPlant = [plantBase, ...plantLeaves, plantFlower]
@@ -190,24 +209,27 @@ export default function DecorLayer({ films, records, stamps }: DecorData) {
     return found;
   });
 
-  const vhs = (from: number, to: number) => (
+  const dvds = (from: number, to: number) => (
     <Stack>
-      {films.slice(from, to).map((film, i) => (
-        <VhsSpine key={film.title} {...film} skin={vhsSkins[(from + i) % vhsSkins.length]!} />
+      {films.slice(from, to).map((film) => (
+        <DvdCase key={film.title} {...film} />
       ))}
     </Stack>
   );
   // The records stand face out on the About shelf, each in its own original pixel sleeve; the CD player
   // (v4: the TV took over its job) stays in the collection, beside the turntable
+  // v6: the sleeves stand fanned in a crate, each half over the next, so the whole collection fits
   const vinyl = (
     <>
       <RoomSprite grid={recordPlayer} />
       <RoomSprite grid={cdPlayerFrames[0]!} palette={cdPlayerPalette} />
-      {records.map((record, i) => (
-        <span key={record.album} lang={record.lang} title={`${record.artist} · ${record.album}`}>
-          <RoomSprite grid={recordSleeves[i % recordSleeves.length]!} />
-        </span>
-      ))}
+      <span className="record-fan flex items-end">
+        {records.map((record, i) => (
+          <span key={record.album} lang={record.lang} title={`${record.artist} · ${record.album}`}>
+            <RoomSprite grid={recordSleeves[i % recordSleeves.length]!} />
+          </span>
+        ))}
+      </span>
     </>
   );
   // One stamp per gutter spot, so the places are scattered down the page (v5b)
@@ -216,20 +238,23 @@ export default function DecorLayer({ films, records, stamps }: DecorData) {
     return item ? <Stamp key={item.sprite} {...item} index={index} /> : null;
   };
 
-  // v5: Kuşadası at sunset in the day → night seam (kusadasi.css). The sun sits behind the scene, so the
-  // sea covers it as it sets
+  // v5 → v6: from Kuşadası at sunset to İstanbul by night, in the day → night seam (kusadasi.css)
   const kusadasi = (
     <div className="kusadasi">
-      <span className="kusadasi-sun">
-        <PixelSprite grid={kusadasiSun} palette={sunPalette} className="block w-full" />
-      </span>
-      <PixelSprite grid={kusadasiScene} palette={kusadasiPalette} className="kusadasi-scene" />
-      {[0, 1].map((gull) => (
-        <span key={gull} className={`kusadasi-gull kusadasi-gull-${gull}`}>
-          <PixelSprite grid={gullFrames[0]!} palette={gullPalette} />
-          <PixelSprite grid={gullFrames[1]!} palette={gullPalette} />
+      <div className="kusadasi-panorama">
+        {/* The sun sits behind the scene, so the sea covers it as it sets */}
+        <span className="kusadasi-sun">
+          <PixelSprite grid={kusadasiSun} palette={sunPalette} className="block w-full" />
         </span>
-      ))}
+        <PixelSprite grid={kusadasiScene} palette={kusadasiPalette} className="kusadasi-scene" />
+        <PixelSprite grid={istanbulScene} palette={kusadasiPalette} className="kusadasi-scene" />
+        {[0, 1].map((gull) => (
+          <span key={gull} className={`kusadasi-gull kusadasi-gull-${gull}`}>
+            <PixelSprite grid={gullFrames[0]!} palette={gullPalette} />
+            <PixelSprite grid={gullFrames[1]!} palette={gullPalette} />
+          </span>
+        ))}
+      </div>
     </div>
   );
 
@@ -244,14 +269,26 @@ export default function DecorLayer({ films, records, stamps }: DecorData) {
     ["colophon-low-right", stampAt(5)],
     ["colophon-right", <RoomSprite key="globe" grid={globe} />],
     ["contact-right", stampAt(6)],
-    // v3 room: the shelves and the paintings inside the sections
+    // v6: one shelf per section (user: "rafları her kısım arası için 1'e düşür, üstündekileri çoğalt"),
+    // everything the two planks held now on one, grouped by theme and piled where things stack
     [
       "work-shelf",
       <>
         <RoomSprite grid={bookRow(1922, 9)} />
-        {vhs(0, 7)}
+        {dvds(0, 7)}
+        <Item grid={bookend} />
         <RoomSprite grid={camera} />
+        <Pile>
+          <Item grid={ticket} />
+          <Item grid={clapperboard} />
+        </Pile>
+        <Item grid={filmReel} />
+        <Pile>
+          <Item grid={glasses3d} />
+          <Item grid={popcorn} />
+        </Pile>
         <span className="ml-auto" />
+        <RoomSprite grid={bookRow(7, 7)} />
         <RoomSprite grid={pottedPlant} palette={plantPalette} />
         <RoomSprite grid={lamp} />
       </>,
@@ -259,70 +296,56 @@ export default function DecorLayer({ films, records, stamps }: DecorData) {
     [
       "principles-shelf",
       <>
+        <Pile>
+          <Item grid={cap} />
+          <Item grid={beanie} />
+          <Item grid={bucketHat} />
+        </Pile>
+        <Pile>
+          <Item grid={bandana} />
+          <Item grid={flannel} />
+        </Pile>
         <RoomSprite grid={boots} />
-        <RoomSprite grid={mapRoll} />
-        <span className="ml-auto" />
-        {vhs(7, 14)}
-        <RoomSprite grid={bookRow(19, 6)} />
-      </>,
-    ],
-    ["about-shelf", vinyl],
-    // v5 upper shelves, one theme each, groups held apart by bookends
-    [
-      "work-shelf-top",
-      <>
-        <Item grid={clapperboard} />
-        <Item grid={filmReel} />
-        <Item grid={popcorn} />
-        <Item grid={ticket} />
-        <Item grid={glasses3d} />
-        <Item grid={bookend} />
-        <Gap />
-        <RoomSprite grid={bookRow(7, 9)} />
-        <Item grid={bookend} />
-        <span className="ml-auto" />
-        <Item grid={headphones} />
-        <RoomSprite grid={bookRow(1881, 6)} />
-      </>,
-    ],
-    [
-      "principles-shelf-top",
-      <>
-        <Item grid={cap} />
-        <Item grid={beanie} />
-        <Item grid={bucketHat} />
-        <Item grid={bandana} />
-        <Item grid={flannel} />
-        <Gap />
-        <Item grid={sunglasses} />
-        <Gap />
-        <Item grid={backpack} />
-        <Item grid={canteen} />
-        <Item grid={lantern} />
+        <Pile>
+          <Item grid={sunglasses} />
+          <Item grid={backpack} />
+        </Pile>
+        <Pile>
+          <Item grid={lantern} hover="glow" />
+          <Item grid={canteen} />
+        </Pile>
         <Item grid={cairn} />
-        <Item grid={pineCone} />
+        <Pile>
+          <Item grid={pineCone} />
+          <RoomSprite grid={mapRoll} />
+        </Pile>
         <span className="ml-auto" />
+        {dvds(7, 14)}
+        <RoomSprite grid={bookRow(19, 6)} />
         {/* The yin-yang that sat in the day → night seam until v5 */}
         <RoomSprite grid={yinYang} palette={yinYangPalette} />
       </>,
     ],
     [
-      "about-shelf-top",
+      "about-shelf",
       <>
+        {vinyl}
         <MusicBox />
         <Item grid={headphones} />
-        <Gap />
-        <Item grid={brain} />
-        <Item grid={inkblot} />
-        <RoomSprite grid={bookRow(1956, 7)} />
-        <Item grid={bookend} />
-        <Item grid={hourglass} />
         <span className="ml-auto" />
-        <Item grid={wizardHat} />
-        <Item grid={crystalBall} />
-        <Item grid={potion} />
+        <Pile>
+          <Item grid={brain} />
+          <Item grid={inkblot} />
+        </Pile>
+        <RoomSprite grid={bookRow(1956, 7)} />
+        <Item grid={hourglass} />
+        <Pile>
+          <Item grid={wizardHat} />
+          <Item grid={potion} />
+        </Pile>
+        <Item grid={crystalBall} hover="glow" />
         <Item grid={dragon} />
-        <Item grid={d20} />
+        <Item grid={d20} hover="roll" />
       </>,
     ],
     ["principles-painting", <Painting key="starry" grid={starryNight} />],

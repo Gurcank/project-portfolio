@@ -62,6 +62,7 @@ function toOverlayStudy(project: ProjectView, projects: ProjectView[]): OverlayS
     title: project.study.title,
     subtitle: project.study.subtitle,
     credits: { role, year, team },
+    highlights: project.study.card.highlights,
     readingTime: project.study.readingTime,
     links: project.links,
     next: { slug: next.slug, title: next.study.title },
@@ -192,6 +193,7 @@ export function HomeView({
       <CaseStudyOverlay
         nowLabel={copy.microcopy.indicator.current}
         labels={overlayLabels}
+        highlightLabels={copy.microcopy.highlights}
         studies={projects.map((project) => toOverlayStudy(project, projects))}
         panels={Object.fromEntries(
           projects.map((project) => [

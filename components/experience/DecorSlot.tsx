@@ -43,9 +43,6 @@ export type RoomSlotName =
   | "work-shelf"
   | "principles-shelf"
   | "about-shelf"
-  | "work-shelf-top"
-  | "principles-shelf-top"
-  | "about-shelf-top"
   | "principles-painting"
   | "colophon-painting"
   | "contact-painting";
@@ -53,15 +50,15 @@ export type RoomSlotName =
 type ShelfName = "work-shelf" | "principles-shelf" | "about-shelf";
 
 /**
- * A wall unit of two wooden planks (v5: bigger shelves, more on them); the objects arrive after idle and
- * stand on the planks. The lower plank keeps the v3 slot name, the upper one adds "-top".
+ * A wooden shelf plank, one per section (v6; v5 had two); its objects arrive after idle and stand on it.
  */
 export function RoomShelf({ name, className = "" }: { name: ShelfName; className?: string }) {
   return (
-    <div aria-hidden="true" className={`room-unit pointer-events-none ${className}`}>
-      <div data-decor-slot={`${name}-top`} aria-hidden="true" className="room-shelf" />
-      <div data-decor-slot={name} aria-hidden="true" className="room-shelf" />
-    </div>
+    <div
+      data-decor-slot={name}
+      aria-hidden="true"
+      className={`room-shelf pointer-events-none ${className}`}
+    />
   );
 }
 

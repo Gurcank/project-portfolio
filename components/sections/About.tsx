@@ -1,4 +1,5 @@
 import { GithubActivity } from "@/components/about/GithubActivity";
+import { NoteWriter } from "@/components/about/NoteWriter";
 import { ToolBricks } from "@/components/about/ToolBricks";
 import "@/components/sections/about.css";
 import { Fragment } from "react";
@@ -32,8 +33,10 @@ type AboutProps = {
  * v5b: a drawn arrow replaces the arrow glyph in a note's text (the glyph stays in the content, as the
  * note's own pointer, but is not shown or read). Same words otherwise.
  */
+const noteText = (text: string) => text.replace(/\s*[↑↓←→]\s*/g, " ").trim();
+
 function NoteText({ text }: { text: string }) {
-  return text.replace(/\s*[↑↓←→]\s*/g, " ").trim();
+  return noteText(text);
 }
 
 /**
@@ -82,8 +85,10 @@ function withNotes(segments: StorySegment[], notes: SiteCopy["about"]["notes"]):
 }
 
 function MarginNote({ text }: { text: string }) {
+  const shown = noteText(text);
   return (
-    <span className="margin-note">
+    // --chars: one pen step per letter (about.css)
+    <span className="margin-note" style={{ ["--chars" as string]: Math.max(1, shown.length) }}>
       <NoteArrow />
       <span className="margin-note-text">
         <NoteText text={text} />
@@ -134,6 +139,7 @@ export function About({
     <section id="about" aria-labelledby="about-heading" data-time="sunset">
       <div className="relative mx-auto grid max-w-page gap-12 px-(--gutter) pt-24 pb-32 md:pt-32 md:pb-48 lg:grid-cols-12 lg:gap-8">
         <DecorSlot name="about-right" side="right" />
+        <NoteWriter />
         {/* Mid-section: the bottom padding is where the day turns dark, and the stamp's label would fade */}
         <DecorSlot name="about-low-right" side="right" at="middle" />
         <h2

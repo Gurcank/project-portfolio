@@ -47,7 +47,9 @@ test.describe("layout", () => {
             viewport,
             // Text spilling out of a box doesn't move the box itself, so scrollWidth catches it
             scrollWidth: document.documentElement.scrollWidth,
+            // v7: the phone tape rail scrolls sideways on purpose; what sits inside a scroller is not overflow
             boxes: [...document.querySelectorAll("body *")]
+              .filter((el) => !el.parentElement?.closest(".shelf-list"))
               .filter((el) => el.getBoundingClientRect().right > viewport + 0.5)
               .map((el) => el.outerHTML.slice(0, 80)),
           };

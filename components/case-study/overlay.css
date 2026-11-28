@@ -125,3 +125,58 @@
   border-radius: calc(var(--radius-lg) * 4);
   box-shadow: var(--shadow-lift);
 }
+
+/* v6: the three highlights at the top of a case study, on the tape's colour (its AA text pair) */
+.case-highlights {
+  background-color: var(--tape);
+  color: var(--on-tape);
+}
+
+/*
+ * v7, phones and tablets: the case study opens as a sheet from the bottom, a strip of the page left
+ * visible (and dimmed) above it, its header bar a grab handle. Pull the bar down to close (the drag
+ * sets --sheet-drag, CaseStudyOverlay). Durations are tokens, so reduced motion and "pause motion" open
+ * and close it at once. From lg the panel stays the full-screen player.
+ */
+@keyframes case-study-sheet-in {
+  from {
+    translate: 0 100%;
+  }
+}
+
+@media (width < 64rem) {
+  .case-study-panel {
+    top: calc(var(--spacing) * 6);
+    border-radius: calc(var(--radius-lg) * 3) calc(var(--radius-lg) * 3) 0 0;
+    translate: 0 var(--sheet-drag, 0);
+    box-shadow: 0 0 0 100vmax color-mix(in oklab, var(--color-ink) 45%, var(--color-transparent));
+  }
+
+  .case-study-panel[data-state="open"] {
+    animation: case-study-sheet-in var(--duration-slow) var(--ease-out);
+  }
+
+  .case-study-panel[data-state="closed"] {
+    animation: case-study-sheet-in var(--duration-base) var(--ease-out) reverse;
+  }
+
+  .case-study-bar {
+    position: sticky;
+    padding-top: calc(var(--spacing) * 6);
+    border-radius: inherit;
+    /* The bar takes the drag; the page behind does not scroll under the finger */
+    touch-action: none;
+  }
+
+  .case-study-handle {
+    position: absolute;
+    top: calc(var(--spacing) * 2);
+    left: 50%;
+    width: calc(var(--spacing) * 12);
+    height: calc(var(--spacing) * 1);
+    translate: -50% 0;
+    border-radius: var(--radius-full);
+    background-color: currentColor;
+    opacity: 0.6;
+  }
+}

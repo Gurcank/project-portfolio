@@ -98,3 +98,72 @@ export const gullFrames: readonly PixelGrid[] = [
   ["k.....k", ".k...k.", "..k.k..", "...k..."],
   [".......", "kk...kk", "..k.k..", "...k..."],
 ];
+
+/*
+ * İstanbul by night (v6, user: "Kuşadası'ndan İstanbul'a geçiş"): the same sea and horizon, so the two
+ * halves join into one panorama the reader scrolls across. Kız Kulesi on its rock near the left, then the
+ * old city's domes and minarets and the Galata tower on the hill, windows lit, a moon over the
+ * Bosphorus. Generic silhouettes drawn in code, not traced from any photograph. Decor only.
+ */
+export const istanbulScene: PixelGrid = (() => {
+  const canvas = new PixelCanvas(SCENE_WIDTH, SCENE_HEIGHT);
+  const random = seeded(1923);
+
+  // The far shore, low and dark
+  canvas.each((x, y) => {
+    const ridge = HORIZON - 3 - Math.round(2 * Math.sin(x / 13) + Math.sin(x / 5));
+    return y >= ridge && y < HORIZON ? "f" : null;
+  });
+
+  // The sea, with a few wave crests and the moon's path
+  canvas.rect(0, HORIZON, SCENE_WIDTH, SCENE_HEIGHT - HORIZON, "e");
+  for (let y = HORIZON + 2; y < SCENE_HEIGHT; y += 2) {
+    for (let x = (y * 5) % 13; x < SCENE_WIDTH; x += 10 + Math.floor(random() * 8)) {
+      canvas.rect(x, y, 2 + Math.floor(random() * 3), 1, "w");
+    }
+  }
+  for (let y = HORIZON + 1; y < SCENE_HEIGHT; y += 2) {
+    if (random() < 0.7) canvas.rect(150 + Math.floor(random() * 5) - 2, y, 2, 1, "o");
+  }
+
+  // Kız Kulesi: a small rock, a square base, the tower and its pointed cap with a lantern
+  canvas.rect(38, HORIZON - 2, 16, 2, "k");
+  canvas.rect(41, HORIZON - 7, 10, 5, "k");
+  canvas.rect(43, HORIZON - 16, 6, 9, "k");
+  canvas.rect(42, HORIZON - 17, 8, 1, "k");
+  for (let i = 0; i < 4; i += 1) canvas.rect(43 + i, HORIZON - 21 + i, 6 - i * 2 + i, 1, "k");
+  canvas.rect(45, HORIZON - 22, 2, 1, "k");
+  canvas.set(45, HORIZON - 12, "y").set(46, HORIZON - 12, "y");
+
+  // The old city: a long hill of houses, two mosques with domes and minarets, the Galata tower
+  const hillTop = (x: number) => HORIZON - 6 - Math.round(3 * Math.sin((x - 70) / 30));
+  canvas.each((x, y) => (x >= 70 && y >= hillTop(x) && y < HORIZON ? "n" : null));
+  const mosque = (cx: number, base: number) => {
+    canvas.circle(cx, base - 6, 6, "k");
+    canvas.rect(cx - 6, base - 6, 13, 6, "k");
+    canvas.circle(cx - 8, base - 3, 3, "k");
+    canvas.circle(cx + 8, base - 3, 3, "k");
+    canvas.rect(cx - 11, base - 3, 23, 3, "k");
+    for (const mx of [cx - 13, cx + 13]) {
+      canvas.rect(mx, base - 18, 1, 18, "k");
+      canvas.set(mx, base - 19, "k");
+    }
+    canvas.set(cx, base - 13, "k");
+  };
+  mosque(98, hillTop(98));
+  mosque(132, hillTop(132));
+  // Galata: a round tower with a cone on the far hill
+  const gx = 170;
+  canvas.rect(gx, hillTop(gx) - 14, 5, 14, "k");
+  for (let i = 0; i < 5; i += 1)
+    canvas.rect(gx + Math.floor(i / 2), hillTop(gx) - 15 - i, 5 - i, 1, "k");
+  // Lit windows across the hill
+  for (let x = 72; x < SCENE_WIDTH; x += 3) {
+    for (let y = hillTop(x) + 1; y < HORIZON - 1; y += 2) {
+      if (random() < 0.18) canvas.set(x, y, "y");
+    }
+  }
+  // The moon
+  canvas.circle(150, 8, 4, "o");
+  return canvas.grid();
+})();

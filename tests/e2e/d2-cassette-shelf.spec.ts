@@ -127,10 +127,11 @@ test.describe("overlay content", () => {
 });
 
 test.describe("shelf", () => {
-  test("hero 'İşlere bak' goes to the shelf", async ({ page }) => {
+  // v7 (user: "sadece bana yaz butonu kalsın"): the hero keeps one CTA; the shelf is the next thing anyway
+  test("the hero has one CTA, 'Bana yaz', and no 'İşlere bak'", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "İşlere bak" }).click();
-    await expect(page).toHaveURL(/#work$/);
+    await expect(page.locator("#top").getByRole("link", { name: "İşlere bak" })).toHaveCount(0);
+    await expect(page.locator("#top a[href='#contact']")).toHaveCount(1);
   });
 
   test("mobile: every tape's problem, credits and result are visible without hover", async ({
@@ -158,10 +159,11 @@ test.describe("shelf", () => {
         .locator(`#cassette-${slug}`)
         .locator("xpath=../div[contains(@class,'shelf-card')]")
         .evaluate((el) => getComputedStyle(el).opacity);
-    expect(await opacityOf("erasmusmap")).toBe("1");
-    await page.locator("#cassette-atamap").focus();
-    await expect.poll(() => opacityOf("atamap")).toBe("1");
-    await expect.poll(() => opacityOf("erasmusmap")).toBe("0");
+    // v6: the shelf follows the CV, ATAMap first and featured
+    expect(await opacityOf("atamap")).toBe("1");
+    await page.locator("#cassette-erasmusmap").focus();
+    await expect.poll(() => opacityOf("erasmusmap")).toBe("1");
+    await expect.poll(() => opacityOf("atamap")).toBe("0");
     await expect(
       page.getByRole("banner").getByRole("link", { name: "Seçili işler" }),
     ).toBeVisible();

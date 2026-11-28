@@ -2,7 +2,7 @@
 title: "SeeYourNextStep"
 subtitle: "Seven roles, one map, your *next* step"
 card:
-  problem: "Torn between product roles, you don't know what to learn, or in what order."
+  problem: "A product teammate doesn't know what to learn, and in what order, to talk to engineers."
   credits: "PRODUCT + DESIGN + CODE · 2026 · SOLO"
   highlights:
     hardest: "Fitting 335 lessons into one knowledge base"

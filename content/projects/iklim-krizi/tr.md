@@ -3,7 +3,7 @@ title: "İklim Krizi · IDD ORG"
 subtitle: "Soyut bir krizi *gündelik* örneklerle anlatmak"
 card:
   problem: "İklim krizi raporlarda soyut kalıyor; okur kendi hayatıyla bağ kuramıyor."
-  credits: "PRODUCT + TASARIM + KOD · 2026 · GÖNÜLLÜ EKİP"
+  credits: "PRODUCT + TASARIM + KOD · 2026 · IDD TEKNOLOJİ EKİBİ"
   highlights:
     hardest: "Raporu belgesel akışına çevirmek"
     useful: "Build adımı olmadan siteye uyum"

@@ -85,3 +85,23 @@ export const envelopeOpen: PixelGrid = [
   "o........o",
   "oooooooooo",
 ];
+
+/* A pixel paperclip holding the hero's file card (v7): ink wire, 6 × 14. Decoration. */
+export const paperclipPalette: PixelPalette = { k: pixelFill.inkMuted };
+
+export const paperclip: PixelGrid = [
+  ".kkkk.",
+  "k....k",
+  "k.kk.k",
+  "k.k..k",
+  "k.k..k",
+  "k.k..k",
+  "k.k..k",
+  "k.k..k",
+  "k.k..k",
+  "k.kkkk",
+  "k.....",
+  "k....k",
+  ".kkkk.",
+  "......",
+];

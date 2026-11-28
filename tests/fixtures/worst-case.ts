@@ -72,7 +72,6 @@ export const worstCopy: SiteCopy = {
     label: "PRODUCT MANAGER ADAYI · İSTANBUL / ŁÓDŹ · ● ŞUBAT 2027'DEN İTİBAREN MÜSAİT",
     // 23 characters (limit 24), 3 words
     primaryCta: "Benimle iletişime geçin",
-    secondaryCta: "Bütün işlerime bak",
     // 136 and 132 characters, limit 140
     whoami: [
       "Ben Gürcan Karadağ. Şu an Erasmus+ programıyla Łódź'dayım; Şubat 2027'de İstanbul'a dönüp ürün yönetiminde tam zamanlı çalışmak isterim.",
@@ -85,10 +84,22 @@ export const worstCopy: SiteCopy = {
     },
     // 59 characters, limit 60
     desk: {
-      ticket: "GRCN-1024 · Product stajyeri bul ve ekibe al · Code review",
       notification: "Vercel · Production deployment ready",
       cursor: "Claude Opus",
+      board: [
+        "Önce sorun, sonra da çözüm",
+        "Kaynağı yoksa yayın da yok",
+        "Şubat 2027 → İstanbul'a",
+        "Bugünün işi: tam 1 PR",
+      ],
+      terminal: [
+        "$ claude --continue",
+        "> portfolyoyu güncelle lütfen",
+        "✓ 196 testin hepsi geçti",
+      ],
+      egg: "hire gurcan karadag ✓",
     },
+    dossier: { tab: "GİZLİ DOSYA", stamp: "ÇOK GİZLİ", fields: ["ROL", "KONUM", "DURUM"] },
   },
   // 36 and 38 visible characters, limit 40
   sections: {

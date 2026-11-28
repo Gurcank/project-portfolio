@@ -13,9 +13,7 @@ async function scrollToId(page: Page, id: string) {
 /** Decor arrives after idle, on wide screens only */
 async function decorLoaded(page: Page) {
   await page.goto("/");
-  await expect(
-    page.locator('[data-decor-slot="about-shelf-top"] .room-sprite').first(),
-  ).toBeAttached({
+  await expect(page.locator('[data-decor-slot="about-shelf"] .room-sprite').first()).toBeAttached({
     timeout: 10_000,
   });
 }
@@ -28,7 +26,7 @@ test.describe("principles as cassette labels (v5b)", () => {
     const labels = page.locator("#principles .principle-label");
     await expect(labels).toHaveCount(9);
     await expect(labels.first()).toContainText("Bir şey yapmaya başlamadan önce");
-    await expect(labels.first().locator(".principle-spine")).toHaveText("GK-03");
+    await expect(labels.first().locator(".principle-spine")).toHaveText("GK-04");
     await expect(labels.first().locator(".principle-spine")).toHaveAttribute("aria-hidden", "true");
   });
 
@@ -71,20 +69,25 @@ test.describe("principles as cassette labels (v5b)", () => {
 test.describe("the collection", () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
-  test("two planks per wall unit, each upper plank with its theme", async ({ page }) => {
+  test("v6: one shelf per section, everything from both planks on it", async ({ page }) => {
     await decorLoaded(page);
-    await expect(page.locator(".room-unit")).toHaveCount(3);
-    for (const name of ["work-shelf-top", "principles-shelf-top", "about-shelf-top"]) {
+    await expect(page.locator(".room-unit")).toHaveCount(0);
+    for (const [name, least] of [
+      ["work-shelf", 12],
+      ["principles-shelf", 14],
+      ["about-shelf", 18],
+    ] as const) {
       expect(
-        await page.locator(`[data-decor-slot="${name}"] .room-sprite`).count(),
+        await page
+          .locator(
+            `[data-decor-slot="${name}"] .room-sprite, [data-decor-slot="${name}"] .dvd-case`,
+          )
+          .count(),
         name,
-      ).toBeGreaterThanOrEqual(9);
+      ).toBeGreaterThanOrEqual(least);
     }
     // The yin-yang moved from the seam to the trail shelf (kept, not thrown away)
     await expect(page.locator(".day-seam > svg")).toHaveCount(0);
-    await expect(
-      page.locator('[data-decor-slot="principles-shelf-top"] svg').last(),
-    ).toBeAttached();
   });
 
   test("the music box's notes rise, and stop when motion is paused", async ({ page }) => {

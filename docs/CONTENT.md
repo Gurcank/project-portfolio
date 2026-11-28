@@ -559,16 +559,20 @@ The viewer is live on the NGO's site. It took 4 days and 4 commits in August 202
 
 ## 4. Hero ve intro
 
+> **v6 (kullanıcı onayı 2026-11-28):** etiket dosya kartuşu: sekme DOSYA / FILE, mühür GİZLİ / CLASSIFIED, alanlar ROL · KONUM · DURUM / ROLE · LOCATION · STATUS. Masa: post-it'ler "Önce sorun, sonra çözüm" · "Kaynak yoksa yayın yok" · "Şubat 2027 → İstanbul" · "Bugün: 1 PR" (EN: Problem first · No source, no ship · Feb 2027 → Istanbul · Today: 1 PR); terminal "$ claude" · "> portfolyoyu güncelle" · "✓ 196 test geçti" (EN aynı anlamla); easter egg "Approved" ve "hire gurcan ✓". Kaset sırası CV'ye göre (GK-01 ATAMap … GK-07 IDDDergi); beceriler ve eğitim CV'deki gibi.
+>
+> **v7 (kullanıcı isteği 2026-11-28):** ikincil CTA "İşlere bak / See the work" ve masadaki GRCN-1 bileti her yerden kaldırıldı ("sadece bana yaz butonu kalsın", "product stajyeri bul notunu kaldır"); "Approved" metni de onunla gitti. Easter egg terminalde: ekrana 3 tık → "hire gurcan ✓". Yeni metin eklenmedi.
+
 | | TR | EN |
 |---|---|---|
 | İsim | Gürcan Karadağ | Gürcan Karadağ |
 | Rol cümlesi (v4, kullanıcı seçimi 2026-11-28) | Dağınık bilgiyi ve ihtiyaçları *somut* ürünlere çeviriyorum. | I turn messy information and needs into *tangible* products. |
 | Mono etiket | `PRODUCT MANAGER ADAYI · İSTANBUL · ● ŞUBAT 2027'DEN İTİBAREN MÜSAİT` | `ASPIRING PRODUCT MANAGER · ISTANBUL · ● AVAILABLE FROM FEB 2027` |
 | Birincil CTA | Bana yaz | Get in touch |
-| İkincil CTA | İşlere bak | See the work |
+| ~~İkincil CTA~~ (v7'de kaldırıldı) | ~~İşlere bak~~ | ~~See the work~~ |
 | Ben kimim, 1 (V3, avatarın yanında; v4, kullanıcı seçimi 2026-11-28) | Ben Gürcan. Şu an Erasmus+ ile Łódź'dayım; Şubat 2027'de İstanbul'a dönüp ürün geliştirme sürecinde çalışmak istiyorum. | I'm Gürcan. I'm in Łódź on Erasmus+ until February 2027, then back in Istanbul to work in product development. |
 | Ben kimim, 2 (v4, kullanıcı seçimi 2026-11-28) | Yürüyüş, doğa, sinema, müzik, psikoloji ve fantastik evrenler: ürünlere bakışım buradan geliyor. | Hiking, nature, film, music, psychology and fantasy worlds: that's where my eye for products comes from. |
-| Çalışma masası: ticket | GRCN-1 · Product stajyeri bul · In review | GRCN-1 · Find a product intern · In review |
+| ~~Çalışma masası: ticket~~ (v7'de kaldırıldı) | ~~GRCN-1 · Product stajyeri bul · In review~~ | ~~GRCN-1 · Find a product intern · In review~~ |
 | Çalışma masası: bildirim | Vercel · Deployment ready | Vercel · Deployment ready |
 | Çalışma masası: imleç etiketi | Claude | Claude |
 | Intro kelimeleri | Harita. Belgesel. El kitabı. | A map. A documentary. A handbook. |

@@ -12,7 +12,8 @@ test.describe("hero: the 30-second test", () => {
         await page.goto(path);
         const viewportHeight = page.viewportSize()?.height ?? 0;
         const hero = page.locator("#top");
-        const label = hero.locator("p").first();
+        // v6: the label is a classified file card (dossier)
+        const label = hero.locator(".dossier");
         const city = path === "/" ? "İSTANBUL" : "ISTANBUL";
         const date = path === "/" ? "ŞUBAT 2027" : "FEB 2027";
 

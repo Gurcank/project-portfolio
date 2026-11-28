@@ -3,7 +3,7 @@ title: "İklim Krizi · IDD ORG"
 subtitle: "Explaining an abstract crisis through *everyday* examples"
 card:
   problem: "In reports, the climate crisis stays abstract; readers can't link it to their lives."
-  credits: "PRODUCT + DESIGN + CODE · 2026 · VOLUNTEER TEAM"
+  credits: "PRODUCT + DESIGN + CODE · 2026 · IDD TECH TEAM"
   highlights:
     hardest: "Turning a report into a documentary"
     useful: "Fits the site with no build step"

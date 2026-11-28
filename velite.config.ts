@@ -72,7 +72,6 @@ const site = defineCollection({
         role: emphasized(60),
         label: s.string().max(80),
         primaryCta: button.pipe(s.string().max(24)),
-        secondaryCta: button.pipe(s.string().max(24)),
         // V3 (CONTENT §4): two short sentences beside the pixel avatar
         whoami: s.array(s.string().max(140)).length(2),
         // D10 intro (CONTENT §4): three words, then the closing line; the skip hint is visible text
@@ -83,10 +82,6 @@ const site = defineCollection({
         }),
         // D9 work desk (CONTENT §4): decor beside the hero; brand names as plain text only (ADR-16)
         desk: s.object({
-          ticket: s
-            .string()
-            .max(60)
-            .refine((value) => value.split(" · ").length === 3, "ticket needs ID · TITLE · STATUS"),
           notification: s
             .string()
             .max(40)
@@ -95,6 +90,16 @@ const site = defineCollection({
               "notification needs SOURCE · MESSAGE",
             ),
           cursor: s.string().max(16),
+          // v6: notes on the cork board, the Claude Code terminal, and the ticket easter egg
+          board: s.array(s.string().max(28)).min(1).max(4),
+          terminal: s.array(s.string().max(28)).min(1).max(4),
+          egg: s.string().max(28),
+        }),
+        // v6: the label drawn as a classified file: a tab, a stamp, a name for each of the three parts
+        dossier: s.object({
+          tab: s.string().max(12),
+          stamp: s.string().max(12),
+          fields: s.array(s.string().max(12)).length(3),
         }),
       }),
       // 40: keeps a section heading to three lines at 375px (/break-ui)

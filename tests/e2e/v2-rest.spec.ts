@@ -170,14 +170,12 @@ test.describe("V7 · cursor", () => {
   test.use({ viewport: { width: 1280, height: 900 } });
   const layer = (page: Page) => page.locator(".cursor-layer");
 
-  test("each part of the room leaves its own trail; a tape shows the pill", async ({ page }) => {
+  test("v6: only the footer leaves a trail; a tape shows the pill", async ({ page }) => {
     await page.goto("/");
-    await page.locator("#work h2").hover();
-    await expect(layer(page)).toHaveAttribute("data-trail", "reel");
-    await page.locator("#principles h2").hover();
-    await expect(layer(page)).toHaveAttribute("data-trail", "step");
-    await page.locator("#about h2").hover();
-    await expect(layer(page)).toHaveAttribute("data-trail", "pencil");
+    for (const id of ["work", "principles", "about"]) {
+      await page.locator(`#${id} h2`).hover();
+      await expect(layer(page)).toHaveAttribute("data-trail", "none");
+    }
     await page.locator("#cassette-atamap").hover();
     await expect(layer(page)).toHaveAttribute("data-cursor", "tape");
     await page.evaluate(() =>

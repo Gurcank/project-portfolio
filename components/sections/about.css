@@ -1,6 +1,7 @@
 /*
- * Margin notes (INS-13), v5b: as on the reference site the idea came from: no paper, no tape, just a pen.
- * Small handwritten capitals with a hand-drawn arrow that draws itself towards what the note is about.
+ * Margin notes (INS-13), v5b/v7: as on the reference site the idea came from: no paper, no tape, just a
+ * pen. Small handwritten capitals that write themselves, then a thin hand-drawn arrow towards what the
+ * note is about.
  * They are real text inside the paragraph, right after the chip they talk about, so they read in order
  * for everyone. Below lg each note is its own line under that sentence, the arrow pointing up at it; from
  * lg it moves into the right margin, level with the chip's line, the arrow pointing back at the text.
@@ -36,32 +37,41 @@
   stroke-linejoin: round;
 }
 
-/* The pen stroke: the line first, then its head */
+/*
+ * The pen (v7, as on the reference site): when a note comes into view (NoteWriter marks it written), its
+ * letters appear left to right, one step per letter, then the arrow draws, line first, head last. It
+ * plays once. Only while script runs and motion is allowed are notes held back before they are written;
+ * otherwise they are simply there.
+ */
 .margin-note-arrow path {
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
 }
 
-@keyframes margin-note-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    :root:not([data-motion="paused"]) .margin-note-arrow path {
-      animation: margin-note-draw linear both;
-      animation-timeline: view();
-      animation-range: entry 20% cover 45%;
-    }
+  :root[data-intro]:not([data-motion="paused"]) .margin-note-text {
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path calc(var(--chars) * var(--duration-fast) * 0.45) steps(var(--chars), end);
+  }
 
-    :root:not([data-motion="paused"]) .margin-note-arrow path + path {
-      animation-range: cover 40% cover 50%;
-    }
+  :root[data-intro]:not([data-motion="paused"]) .margin-note-arrow path {
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset var(--duration-slow) var(--ease-out);
+    /* The arrow waits for the last letter */
+    transition-delay: calc(var(--chars) * var(--duration-fast) * 0.45);
+  }
+
+  :root[data-intro]:not([data-motion="paused"]) .margin-note-arrow path + path {
+    transition-duration: var(--duration-fast);
+    transition-delay: calc(var(--chars) * var(--duration-fast) * 0.45 + var(--duration-slow));
+  }
+
+  :root[data-intro]:not([data-motion="paused"]) .margin-note[data-written] .margin-note-text {
+    clip-path: inset(0 0 0 0);
+  }
+
+  :root[data-intro]:not([data-motion="paused"]) .margin-note[data-written] .margin-note-arrow path {
+    stroke-dashoffset: 0;
   }
 }
 
