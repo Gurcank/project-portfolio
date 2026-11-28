@@ -1,9 +1,9 @@
-## Durum: v6 "Masa" + v7 "Kalem ve gökyüzü" `slice/v6-desk` dalında (v5 dalının üstünde), commit edilmedi (2026-11-28). v5 push'lu ama merge edilmedi. Kullanıcıda: commit + push onayı, IDD ORG kapak izni, Umami ID, 30 sn testi, ekran okuyucu turu. PSI API 429.
+## Durum: v5 + v6 + v7 canlıda (commit `ce43971`, 2026-11-28). Kullanıcıda: SeeYourNextStep kısaltılmış kart cümlesi, GitHub metinleri ve 7 video alt yazısı onayı, IDD ORG kapak izni, Umami ID, 30 sn testi, ekran okuyucu turu, gerçek telefonda ray/sheet denemesi. PSI API 429.
 
-**Canlı:** https://gurcankaradag.vercel.app (v4, commit `2acd7cd`) · **Repo:** https://github.com/Gurcank/project-portfolio (public) · Vercel projesi `project-portfolio` (takım: gurcanks-projects), production branch `main`, Node 24.x.
-**Branch:** `main` (slice/v4-collection fast-forward ile merge edildi).
+**Canlı:** https://gurcankaradag.vercel.app (v7, commit `ce43971`) · **Repo:** https://github.com/Gurcank/project-portfolio (public) · Vercel projesi `project-portfolio` (takım: gurcanks-projects), production branch `main`, Node 24.x.
+**Branch:** `main` (slice/v6-desk, v5 commit'iyle birlikte fast-forward ile merge edildi).
 
-### v7 · Kalem ve gökyüzü (dalda, v6 ile birlikte commit bekliyor)
+### v7 · Kalem ve gökyüzü (canlıda)
 
 - **Kullanıcı istekleri (2026-11-28):** Hakkımda notları referans sitedekinin aynısı; mobilde ödünsüz, mobile özel etkileşim; hero dosyası siteye uygun olsun; yalnız "Bana yaz" kalsın; "Product stajyeri bul" notu kalksın; bilgisayardaki hover kalksın; kahve kupası kalksın; arka plan günü 24'e bölsün, geçiş anlaşılmasın; Kuşadası'na daha çok pay, footer gibi bölmesin. Kararlar (AskUserQuestion): dosya kalsın ama siteye uysun, yolculuk penceresi, bilet her yerden kalksın, mobilde kaydırmalı kaset rafı + alttan açılan proje sayfası.
 - **Notlar:** referans sitedeki gibi kalem: not görünür alana girince harfler soldan sağa tek tek yazılır, sonra ince ok çizilir (önce gövde, sonra uç); bir kez oynar (`NoteWriter` IntersectionObserver + CSS `steps()`). Script yoksa, reduced motion'da veya hareket durdurulmuşsa notlar baştan orada. Kendi el yazıları kopyalanmadı: Caveat.
@@ -14,9 +14,9 @@
 - **Mobil:** < 1024'te kasetler yatay kaydırmalı ray (scroll-snap, ortadaki kaset öne çıkar, `view(inline)`); proje sayfası alttan açılan sheet (tutamak, üstte sayfanın soluk şeridi, başlık çubuğunu aşağı çekince kapanır, kısa çekişte geri yaylanır; yalnız dokunmatik).
 - **Küçük:** pul etiketlerinde sıkı harf aralığı (kelime ortası kırılma azaldı; tam çözüm için genişlik içerikle çakışıyordu, geri alındı).
 - **Doğrulama (yerel):** `format:check`, `lint`, `typecheck`, `check:tokens` (119), `test` 230/230, `build`, `test:e2e` 212/212 (yeni `v7-pen-sky.spec.ts`: notlar, 24 saat, ray, sheet sürükle-kapat). d8 axe testi bir koşuda renk kontrastı verdi, sonraki 10+ koşuda tekrar etmedi (kayan test şüphesi). Ağırlık: ana sayfa HTML 62,4 → 63,1 KB gzip, CSS toplam 18,0 KB gzip. Ekran görüntüleri `artifacts/v7-*`, `home-*`, `en-*`.
-- **Yapılmadı:** gerçek telefonda sheet/ray denemesi, PSI, ekran okuyucu turu, Vercel preview (commit/push onayı bekleniyor).
+- **Yapılmadı:** gerçek telefonda sheet/ray denemesi, PSI, ekran okuyucu turu. Preview READY, ardından main'e merge (2026-11-28).
 
-### v6 · Masa (dalda, commit bekliyor)
+### v6 · Masa (canlıda)
 
 - **Kullanıcı istekleri (2026-11-28):** rafları bölüm başına bire indir ve üstündekileri çoğalt; hero etiketini gizli dosya gibi yaz; masada bitki, kurulum, önde pencere, ekranda Claude Code, mantar pano ve post-it'ler; hover yalnız bazı eşyalarda ve uygun; filmler gerçek film kutusu gibi, filme uygun; 1–2 easter egg; Kuşadası siteye uyumlu, İstanbul ve Kız Kulesi'ne geçiş; imleç izi yalnız footer'da; Colophon kredileri tıklayınca açılsın, footer'daki krediler bağlantısı kalksın; proje sayfası düzeni; 7 kaset güncel CV'ye göre (sıra ve içerik). Kararlar (AskUserQuestion): bileti onaylama easter egg'i, IDDDergi 7. kaset, Novera'da sitedeki rol (v1 ön yüz → v2 PM), dosya kartuşu.
 - **Kasetler CV'ye göre:** GK-01 ATAMap ★, GK-02 ErasmusMap, GK-03 Novera, GK-04 SeeYourNextStep, GK-05 İklim Krizi, GK-06 Nature & Sport, GK-07 IDDDergi. SeeYourNextStep kartı CV çerçevesiyle (onaylı cümle 90 karakter bütçesini aşınca kısaltıldı: TR "Ürün ekibindeki biri, mühendislerle aynı dili konuşmak için ne öğreneceğini bilmiyor.", EN "A product teammate doesn't know what to learn, and in what order, to talk to engineers."; onaya sunuldu). İklim Krizi künyesi "IDD TEKNOLOJİ EKİBİ". Beceriler ve Eğitim CV'deki gibi (University of Lodz; telefon ve GANO yok).
@@ -26,7 +26,7 @@
 - **Diğer:** imleç izi yalnız footer'da (diğer iz türleri silindi); Colophon kredileri yerleşik `<details>` (kapalı başlar, klavye ve bul ile açılır); footer'daki krediler bağlantısı kalktı. Proje sayfası başlığı iki sütun: solda başlık/alt başlık/linkler, sağda Rol/Yıl/Ekip/Okuma tablosu ve kasetin renginde üç vurgu.
 - **Doğrulama (yerel):** `format:check`, `lint`, `typecheck`, `check:tokens` (119), `test` 230/230, `build`, `test:e2e` 205/205. Axe serious/critical 0 (terminal başlığı kiremit → gül kurusu, imleç 4 kez yanıp söner). Ağırlık (canlıdaki v4'e göre, v5+v6): HTML 59,3 → 62,4 KB gzip, JS 235,8 → 235,9 KB. Ekran görüntüleri `artifacts/v6-*`, `home-*`, `en-*`.
 
-### v5 · Raflar (dalda, commit bekliyor)
+### v5 · Raflar (canlıda)
 
 - **Kullanıcı istekleri (2026-11-28):** (1) ilkelere farklı bir bileşen, rafları büyüt, eşyaları ilgi alanlarına göre arttır ama düzenli olsun, kıyafetler (şapka, bere, bandana), Kuşadası'nı yansıt, müzik kutusundan notalar çıksın, gün döngüsü çok smooth, istenen her şeyi gözden geçir; (2, araya giren mesaj) kart sonuç satırlarını en zor / en işe yarar / öğretici kısımlarla yeniden yaz, jukebox olmamış, Hakkımda metnini güncelle, notları referans sitedeki gibi yap, büyük harfli kimlik satırını kaldır, Atatürk ve bayrağa çerçeve çiz ve sola sağa koy, pixel mekân çizimlerini dağıt, beceriler için bileşen, GitHub gerçek ve güncel, araçlar sürüklenebilir LEGO. Kararlar AskUserQuestion ile: kaset etiketleri, arma koleksiyonu, üç etiketli kart, GitHub haftada bir.
 - **Gün döngüsü:** platosuz; her açık geçiş bölüm ortasından bölüm ortasına, 9 duraklı smootherstep; gün batımı → akşam uzun dikişte.
