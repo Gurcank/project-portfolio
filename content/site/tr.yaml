@@ -16,8 +16,8 @@ hero:
   primaryCta: Bana yaz
   # V3 (CONTENT §4): beside the pixel avatar
   whoami:
-    - "Ben Gürcan. Şu an Erasmus+ ile Łódź'dayım; Şubat 2027'de İstanbul'a dönüp ürün geliştirme sürecinde çalışmak istiyorum."
-    - "Yürüyüş, doğa, sinema, müzik, psikoloji ve fantastik evrenler: ürünlere bakışım buradan geliyor."
+    - "Ben Gürcan. Şimdilik Erasmus+ için Łódź'dayım; Şubat 2027'de İstanbul'a dönüp bir ürün ekibine katılmak istiyorum."
+    - "Yürüyüş, sinema, müzik, biraz psikoloji ve fantastik evrenler. Ürünlere bakışım çoğunlukla buradan geliyor."
   intro:
     words: [Harita., Belgesel., El kitabı.]
     closing: Hepsi birer ürün.
@@ -33,7 +33,7 @@ hero:
     terminal:
       - "$ claude"
       - "> portfolyoyu güncelle"
-      - "✓ 196 test geçti"
+      - "✓ 212 test geçti"
     egg: "hire gurcan ✓"
   dossier:
     tab: DOSYA
@@ -48,13 +48,22 @@ sections:
   contact: Bir *mesaj* uzağındayım
 
 colophon: >-
-  Bu site de bir ürün gibi yapıldı. Önce bir SPEC yazdım: kim bakacak, 30 saniyede ne görmeli, başarıyı
-  nasıl ölçeceğim. Sonra 9 portfolyo sitesini inceleyip 29 fikri bir havuza koydum ve tek bir konsepte
-  indirdim: odamdaki raf, rafta yedi kaset. Kod, tasarım ve metin, Claude ile birlikte çalıştığım fazlı bir
-  akışta ilerledi. Her faz bir dokümanla bitti, her karar gerekçesiyle yazıldı. Vazgeçtiklerim de karar:
-  telifli film posteri ve albüm kapağı kullanmadım; illüstre bir oda sahnesi yerine koddan üretilen pixel
-  nesneler seçtim; kilim temasını turistik durma riski yüzünden bıraktım. Sonra siteyi baştan düşündüm:
-  gün ışığından geceye akan renkler, pixel art bir oda ve fotoğrafımdan kodla çizilen bir avatar. Kullandığım her font, fotoğraf ve görselin kaynağı aşağıda.
+  Bu siteyi de bir ürün gibi yaptım. Önce kısa bir SPEC yazdım: kim bakacak, ilk 30 saniyede ne
+  görmeli. Sonra 9 portfolyoyu inceleyip 29 fikri tek bir konsepte indirdim: odamdaki raf ve
+  üstündeki yedi kaset. Kod, tasarım ve metin Claude ile birlikte, adım adım ilerledi; her karar
+  yazılı. Vazgeçtiklerim de birer karar: telifli afiş ve albüm kapağı yok, kilim teması yok.
+  Fontların, fotoğrafın ve görsellerin kaynağı aşağıda.
+
+# v8 (approved 2026-11-29): the numbers beside the colophon
+colophonStats:
+  - value: "9"
+    label: incelenen site
+  - value: "29"
+    label: fikir
+  - value: "1"
+    label: konsept
+  - value: "212"
+    label: test
 
 credits:
   heading: Krediler
@@ -65,19 +74,19 @@ credits:
     asset: Logolar
     ai: Yapay zekâ
 
-principlesOpening: Ne yaptığımdan çok, nasıl karar verdiğim anlatır beni.
+principlesOpening: Neyi yaptığım değişir. Nasıl karar verdiğim pek değişmez.
 
 about:
   # Chips open the case study: [Label](#slug). Margin notes sit after a chip (or at the end); never on ATAMap.
   story: >-
-    Ben Gürcan. İstanbul Okan Üniversitesi'nde Bilişim Sistemleri ve Teknolojileri son sınıftayım; bu dönem
-    Erasmus+ ile Łódź'dayım. Ürün tarafına bir soruyla geldim: hangi rol bana uygun? Cevabı bulmak için yedi
-    rolün yolunu çizdim [SeeYourNextStep](#seeyournextstep) ve Product Manager'da karar kıldım. O günden beri
-    dağınık bilgiyi ve ihtiyaçları somut ürünlere çeviriyorum: Erasmus şehirleri için bir harita
-    [ErasmusMap](#erasmusmap), Atatürk'ün yolculuğu için bir başkası [ATAMap](#atamap), bir iklim belgeseli
-    [İklim Krizi](#iklim-krizi). Tasarlıyor, kodluyor ve bir ekipte ürünü yönetiyorum
-    [Novera Mobility](#novera-mobility), çünkü bir ürünü uçtan uca anlamanın en kısa yolu bu. Yürüyüşte
-    değilsem muhtemelen film izliyor ya da fantastik bir evrende kayboluyorumdur.
+    Ben Gürcan. Okan Üniversitesi'nde Bilişim Sistemleri ve Teknolojileri son sınıftayım, bu dönem
+    Erasmus+ ile Łódź'dayım. Ürün tarafına bir soruyla geldim: hangi rol bana göre? Cevap için yedi
+    rolün yolunu çizdim [SeeYourNextStep](#seeyournextstep) ve Product Manager'da karar kıldım. O
+    günden beri dağınık bilgiyi ürüne çeviriyorum: Erasmus şehirleri için bir harita
+    [ErasmusMap](#erasmusmap), Atatürk'ün yolculuğu için bir başkası [ATAMap](#atamap), bir iklim
+    belgeseli [İklim Krizi](#iklim-krizi). Bir ekipte de kodu bırakıp ürünü yönettim [Novera
+    Mobility](#novera-mobility). Yeni insanlarla önce biraz sessizimdir, tanışınca geçer. Yürüyüşte
+    değilsem büyük ihtimalle film izliyorum ya da fantastik bir evrende kaybolmuşumdur.
   notes:
     - after: seeyournextstep
       text: ilk kullanıcısı bendim ↑
@@ -94,9 +103,9 @@ about:
         dates: Ekim 2026 – Şubat 2027
   goalsHeading: Hedeflerim
   goals: >-
-    Şubat 2027'den itibaren İstanbul'da tam zamanlı, uzun dönem bir Product stajı arıyorum; yaz boyunca
-    kesintisiz devam edebilirim. Bir ürün ekibinde kullanıcıyla konuşmayı, önceliklendirmeyi ve karar vermeyi
-    gerçek sonuçlarla öğrenmek istiyorum. Uzun vadede hedefim, kullanıcısı olan bir ürünün PM'i olmak.
+    Şubat 2027'den itibaren İstanbul'da tam zamanlı, uzun dönem bir Product stajı arıyorum; yaz
+    boyunca da devam edebilirim. Kullanıcıyla konuşmayı, önceliklendirmeyi ve karar vermeyi gerçek
+    bir ekipte öğrenmek istiyorum. Uzun vadede mi? Kullanıcısı olan bir ürünün PM'i olmak.
   skills:
     heading: Beceriler
     groups:
@@ -113,14 +122,12 @@ about:
   github:
     heading: GitHub
     summary: "Son bir yılda {count} katkı"
-    recent: Son güncellenen depolar
-    updated: "Son güncelleme: {date}"
   tools:
     heading: Araçlar
     items: [Jira, Figma, Miro, React, Next.js, TypeScript, Supabase, Vercel, Claude]
     tidy: Toparla
+    hint: Sürükle, birbirine tak.
   portraitCaption: "Mustafa Kemal Atatürk, 1922. Fotoğraf: Agence Meurisse · Kaynak: Bibliothèque nationale de France"
-  flagLabel: Türk bayrağı
 
 microcopy:
   highlights:

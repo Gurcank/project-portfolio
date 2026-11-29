@@ -46,7 +46,7 @@ test.describe("opening and closing a tape", () => {
   test("/en#atamap opens the English case study", async ({ page }) => {
     await page.goto("/en#atamap");
     await expect(dialog(page).getByText("Side A").first()).toBeVisible();
-    await expect(dialog(page).getByRole("heading", { name: /A2 · Users/ })).toBeVisible();
+    await expect(dialog(page).getByRole("heading", { name: /A2 · Who it's for/ })).toBeVisible();
   });
 
   test("Next tape switches in place; closing returns to the page in one step", async ({ page }) => {
@@ -97,11 +97,12 @@ test.describe("overlay content", () => {
     await expect(dialog(page).getByRole("link", { name: /Canlı site/ })).toHaveCount(1);
   });
 
-  test("decision labels render as labels, not italics", async ({ page }) => {
+  // v8: decisions are a bold title and two or three plain sentences (no Seçtim / Vazgeçtim labels)
+  test("each decision starts with its bold title", async ({ page }) => {
     await page.goto("/#erasmusmap");
     const firstDecision = page.locator("#erasmusmap-B1").locator("xpath=..").locator("li").first();
-    await expect(firstDecision.locator("span", { hasText: /^Seçtim$/ })).toBeVisible();
-    await expect(firstDecision.locator("em", { hasText: "Seçtim" })).toHaveCount(0);
+    await expect(firstDecision.locator("strong").first()).toHaveText("Şehir = NUTS 3 bölgesi.");
+    await expect(firstDecision.locator("em")).toHaveCount(0);
   });
 
   test("open overlay has no serious or critical axe findings", async ({ page }) => {

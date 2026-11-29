@@ -141,12 +141,12 @@ export function HomeView({
           openLabel={copy.microcopy.cassette.open}
           portrait={portrait}
           githubUrl={profile.github}
-          locale={locale}
         />
         <DayNightSeam />
         <Colophon
           heading={copy.sections.colophon}
           text={copy.colophon}
+          stats={copy.colophonStats}
           credits={copy.credits}
           groups={creditGroups}
         />

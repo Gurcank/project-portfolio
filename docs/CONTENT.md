@@ -557,6 +557,10 @@ The viewer is live on the NGO's site. It took 4 days and 4 commits in August 202
 
 ---
 
+## v8 · Yeni ses (kullanıcı onayı 2026-11-29)
+
+> Kullanıcının tarif ettiği sesle (sempatik, iyi kalpli, yabancılarla sessiz / arkadaşlarla konuşkan, zorlama espri yok, biraz havalı, zeki) yeniden yazılan metin **onaylandı** ("Metin taslağını onaylıyorum, uygula") ve `content/`'e taşındı. Tam metin, TR + EN: `docs/drafts/v8-copy.md` (artık onaylı kaynak; bu belgedeki eski satırlar tarihçe). Değişenler: hero "ben kimim" iki cümlesi, terminalde "✓ 212 test geçti / ✓ 212 tests passed", ilkeler girişi ("Neyi yaptığım değişir. Nasıl karar verdiğim pek değişmez." / "What I build changes. How I decide mostly doesn't."), Hakkımda hikâyesi, Hedeflerim, Colophon metni ve rakam şeridi (9 incelenen site · 29 fikir · 1 konsept · 212 test), araçlar ipucu ("Sürükle, birbirine tak." / "Drag them, snap them together."), yedi proje sayfasının gövdesi ve bölüm başlıkları (Neden başladım · Kimin için · Başarı neye benzer · Kararlar · Ne oldu · Bir dahakine / Why I started · Who it's for · What success looks like · Decisions · What happened · Next time). Dokunulmayanlar: hero rol cümlesi, dokuz ilke, kart metinleri, beceri listesi, el yazısı notlar. Kaldırılanlar: "Son güncellenen depolar" listesi, bayrağın erişilebilir adı.
+
 ## 4. Hero ve intro
 
 > **v6 (kullanıcı onayı 2026-11-28):** etiket dosya kartuşu: sekme DOSYA / FILE, mühür GİZLİ / CLASSIFIED, alanlar ROL · KONUM · DURUM / ROLE · LOCATION · STATUS. Masa: post-it'ler "Önce sorun, sonra çözüm" · "Kaynak yoksa yayın yok" · "Şubat 2027 → İstanbul" · "Bugün: 1 PR" (EN: Problem first · No source, no ship · Feb 2027 → Istanbul · Today: 1 PR); terminal "$ claude" · "> portfolyoyu güncelle" · "✓ 196 test geçti" (EN aynı anlamla); easter egg "Approved" ve "hire gurcan ✓". Kaset sırası CV'ye göre (GK-01 ATAMap … GK-07 IDDDergi); beceriler ve eğitim CV'deki gibi.
@@ -613,7 +617,7 @@ Marka adları yalnız metin olarak yazılır, logo kullanılmaz (ARCHITECTURE AD
 
 ## 6. Hakkımda ve Hedeflerim
 
-> **v5b (kullanıcı onayı 2026-11-28):** hikâye güncellendi ("dağınık bilgiyi ve ihtiyaçları somut", Novera Mobility chip'i, "film izliyor ya da fantastik bir evrende kayboluyorumdur"; EN aynı anlamla; metin `content/site/{tr,en}.yaml`). Büyük harfli kimlik satırı kalktı; yerine **Eğitim / Education** rotası: "Okan Üniversitesi, Bilişim Sistemleri ve Teknolojileri · 2023 – Haziran 2027", "Erasmus+ Łódź · Ekim 2026 – Şubat 2027". Kenar notları Jorge'deki gibi el yazısı büyük harf + çizilen ok (metinleri aynı; ok glifi gösterilmiyor). Beceriler arma koleksiyonu (metin aynı, virgüllerden ayrılır). GitHub altında yeni iki metin: "Son güncellenen depolar" / "Recently updated repositories", "Son güncelleme: {date}" / "Last updated {date}" (yeni, commit öncesi onaya sunuldu). Araçlar LEGO parçaları; "Toparla" aynı.
+> **v5b (kullanıcı onayı 2026-11-28):** hikâye güncellendi ("dağınık bilgiyi ve ihtiyaçları somut", Novera Mobility chip'i, "film izliyor ya da fantastik bir evrende kayboluyorumdur"; EN aynı anlamla; metin `content/site/{tr,en}.yaml`). Büyük harfli kimlik satırı kalktı; yerine **Eğitim / Education** rotası: "Okan Üniversitesi, Bilişim Sistemleri ve Teknolojileri · 2023 – Haziran 2027", "Erasmus+ Łódź · Ekim 2026 – Şubat 2027". Kenar notları Jorge'deki gibi el yazısı büyük harf + çizilen ok (metinleri aynı; ok glifi gösterilmiyor). Beceriler arma koleksiyonu (metin aynı, virgüllerden ayrılır). GitHub altında yeni iki metin: "Son güncellenen depolar" / "Recently updated repositories", "Son güncelleme: {date}" / "Last updated {date}" (v8'de liste ile birlikte kaldırıldı). Araçlar LEGO parçaları; "Toparla" aynı.
 
 **Hakkımda** — [chip] = ilgili case study'yi açan proje chip'i (INS-05).
 
@@ -705,7 +709,7 @@ EN (~140 words):
 | Kenar notları, Hakkımda (D4'te onaylandı; ATAMap'e not yok) | SeeYourNextStep yanında: ilk kullanıcısı bendim ↑ · ErasmusMap yanında: 1602 şehir; hepsini gezmedim (henüz) · son cümleden sonra: ikisi aynı anda olmuyor, denedim | I was its first user ↑ · 1,602 cities. Haven't visited them all (yet) · Can't do both at once. I tried. |
 | Atatürk portresi altyazısı ve `alt` metni (D4'te onaylandı) | Mustafa Kemal Atatürk, 1922. Fotoğraf: Agence Meurisse · Kaynak: Bibliothèque nationale de France | Mustafa Kemal Atatürk, 1922. Photo: Agence Meurisse · Source: Bibliothèque nationale de France |
 | Hedeflerim başlığı (D4; TR §6'dan, EN preview'da listelendi, merge onayıyla kabul edildi) | Hedeflerim | Goals |
-| Bayrağın erişilebilir adı (D4; preview'da listelendi, merge onayıyla kabul edildi) | Türk bayrağı | Turkish flag |
+| ~~Bayrağın erişilebilir adı~~ (v8'de bayrak kaldırıldı, kullanıcı isteği 2026-11-29) | ~~Türk bayrağı~~ | ~~Turkish flag~~ |
 | Krediler grup etiketleri (D5'te onaylandı) | Fontlar · Fotoğraf · Yapay zekâ | Fonts · Photo · AI |
 | Kredi kullanım yerleri (D5'te onaylandı; v2 fontları 2026-11-27) | Bricolage Grotesque: Başlıklar ve kaset sırtları · Instrument Serif: Başlıktaki italik vurgu · Instrument Sans: Gövde metni · Fragment Mono: Etiketler ve süreler · Caveat: Kenar notları · Portre: Hakkımda'daki Atatürk portresi · Claude: Kod, tasarım ve metinde birlikte çalıştığım asistan | Headings and tape spines · Italic accent in headings · Body text · Labels and durations · Margin notes · Atatürk portrait in About · The assistant I worked with on code, design and copy |
 

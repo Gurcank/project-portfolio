@@ -3,8 +3,8 @@
  * pen. Small handwritten capitals that write themselves, then a thin hand-drawn arrow towards what the
  * note is about.
  * They are real text inside the paragraph, right after the chip they talk about, so they read in order
- * for everyone. Below lg each note is its own line under that sentence, the arrow pointing up at it; from
- * lg it moves into the right margin, level with the chip's line, the arrow pointing back at the text.
+ * for everyone. Each note is its own line under that sentence, the arrow pointing up at it (v8: on wide
+ * screens too; in the margin it read as an aside nobody looked at).
  */
 .margin-note {
   position: relative;
@@ -75,26 +75,8 @@
   }
 }
 
-@media (width >= 64rem) {
-  .margin-note {
-    /* Inline before positioning: the box then keeps the line it sits on, not the line after it */
-    display: inline-flex;
-    position: absolute;
-    left: calc(100% + var(--spacing) * 6);
-    width: calc(var(--spacing) * 40);
-    margin-block: 0;
-    /* A size down: two notes a few lines apart must never touch (v3-room test) */
-    font-size: var(--text-small);
-  }
-
-  /* In the margin, the arrow points left, back at the chip's line */
-  .margin-note-arrow {
-    rotate: 0deg;
-  }
-}
-
 /*
- * The portrait and the flag (v5b, user: "çerçeve çiz"): each in a plain wooden frame with a paper mat,
+ * The portrait (v5b, user: "çerçeve çiz"; v8: the flag is gone): a plain wooden frame with a paper mat,
  * drawn with shadows so the frame takes no layout space of its own. Never animated, never hovered
  * (SPEC §6): the frame is a still border, nothing more.
  */
@@ -184,4 +166,66 @@
 [data-patch-group="3"] .skill-patch {
   --patch: var(--color-cassette-burgundy);
   --on-patch: var(--color-on-cassette-burgundy);
+}
+
+/*
+ * The patch board (v8): one piece of canvas the patches are sewn onto, like the flap of a well-travelled
+ * backpack: a woven texture, a stitched hem just inside the edge, a brass rivet in each corner. Each group
+ * gets a small woven label instead of a loose caption, so the board reads as one finished collection.
+ */
+.patch-board {
+  position: relative;
+  border-radius: var(--radius-lg);
+  background-color: color-mix(in oklab, var(--color-paper) 82%, var(--color-cassette-mustard));
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      color-mix(in oklab, var(--color-tape) 7%, var(--color-transparent)) 0
+        calc(var(--spacing) * 0.25),
+      var(--color-transparent) calc(var(--spacing) * 0.25) calc(var(--spacing) * 1.5)
+    ),
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--color-tape) 5%, var(--color-transparent)) 0
+        calc(var(--spacing) * 0.25),
+      var(--color-transparent) calc(var(--spacing) * 0.25) calc(var(--spacing) * 1.5)
+    );
+  outline: calc(var(--spacing) * 0.5) dashed
+    color-mix(in oklab, var(--color-tape) 70%, var(--color-transparent));
+  outline-offset: calc(var(--spacing) * -3);
+  box-shadow: var(--shadow-note);
+}
+
+/* Four rivets, painted as one background layer per corner on a pseudo-element over the hem */
+.patch-board::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--spacing) * 1.5);
+  pointer-events: none;
+  --rivet: radial-gradient(
+    circle,
+    var(--color-cassette-mustard) 0 calc(var(--spacing) * 1),
+    var(--color-tape) calc(var(--spacing) * 1) calc(var(--spacing) * 1.5),
+    var(--color-transparent) calc(var(--spacing) * 1.5)
+  );
+  background:
+    var(--rivet) left top / calc(var(--spacing) * 3) calc(var(--spacing) * 3) no-repeat,
+    var(--rivet) right top / calc(var(--spacing) * 3) calc(var(--spacing) * 3) no-repeat,
+    var(--rivet) left bottom / calc(var(--spacing) * 3) calc(var(--spacing) * 3) no-repeat,
+    var(--rivet) right bottom / calc(var(--spacing) * 3) calc(var(--spacing) * 3) no-repeat;
+}
+
+/* A woven label: ink cloth, paper thread, its ends folded under */
+.patch-label {
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+  clip-path: polygon(
+    calc(var(--spacing) * 1.5) 0,
+    calc(100% - var(--spacing) * 1.5) 0,
+    100% 50%,
+    calc(100% - var(--spacing) * 1.5) 100%,
+    calc(var(--spacing) * 1.5) 100%,
+    0 50%
+  );
 }

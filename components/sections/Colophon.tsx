@@ -6,6 +6,7 @@ import { WaveText } from "@/components/markdown/WaveText";
 type ColophonProps = {
   heading: string;
   text: string;
+  stats: SiteCopy["colophonStats"];
   credits: SiteCopy["credits"];
   groups: { kind: CreditKind; items: CreditView[] }[];
 };
@@ -43,11 +44,12 @@ function Credit({ credit }: { credit: CreditView }) {
 }
 
 /*
- * "How this site was made" (SPEC §5): the site's own short case study, and beside it the credits, read
- * like the back of a tape's J-card. Grouped by kind; a kind with nothing in it is not shown (ROADMAP D5).
+ * "How this site was made" (SPEC §5): the site's own short case study, and beside it (v8, user: "sağ
+ * taraf çok boş") the four numbers of how it was made, the painting and the credits, read like the back
+ * of a tape's J-card. Credits are grouped by kind; a kind with nothing in it is not shown (ROADMAP D5).
  * Every source and licence is a real link (SPEC §14.5).
  */
-export function Colophon({ heading, text, credits, groups }: ColophonProps) {
+export function Colophon({ heading, text, stats, credits, groups }: ColophonProps) {
   return (
     <section id="colophon" aria-labelledby="colophon-heading" data-time="dusk">
       <div className="relative mx-auto grid max-w-page gap-16 px-(--gutter) pt-32 pb-24 md:pt-48 md:pb-32 lg:grid-cols-12 lg:gap-8">
@@ -63,7 +65,20 @@ export function Colophon({ heading, text, credits, groups }: ColophonProps) {
           <p className="mt-8 max-w-prose text-lead">{text}</p>
         </div>
 
-        <div className="flex flex-col justify-between gap-12 lg:col-span-5 lg:col-start-8">
+        <div className="flex flex-col gap-12 lg:col-span-5 lg:col-start-8 lg:pt-4">
+          {/* The label under each number: dt first for reading order, shown under it */}
+          <dl className="colophon-stats grid grid-cols-2">
+            {stats.map((stat) => (
+              <div key={stat.label} className="flex flex-col-reverse gap-1 py-4">
+                <dt className="font-mono text-label tracking-wide text-ink-muted uppercase">
+                  {stat.label}
+                </dt>
+                <dd className="font-display text-h1 leading-tight font-black font-stretch-condensed">
+                  {stat.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
           <RoomFrame name="colophon-painting" />
           {/* v6 (user: "kredileri gizle, tıklanınca açılsın"): a native disclosure, closed by default. It
               works without script, the summary is a real button for keyboards and screen readers, and

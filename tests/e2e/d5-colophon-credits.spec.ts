@@ -9,7 +9,7 @@ test.describe("colophon and credits", () => {
     await expect(
       page.getByRole("heading", { name: "Bu site nasıl yapıldı", level: 2 }),
     ).toBeVisible();
-    await expect(page.locator("#colophon")).toContainText("Bu site de bir ürün gibi yapıldı.");
+    await expect(page.locator("#colophon")).toContainText("Bu siteyi de bir ürün gibi yaptım.");
 
     await page.goto("/en");
     await expect(

@@ -79,7 +79,8 @@ test.describe("in the gutters, never on the content", () => {
           ...document.querySelectorAll(
             "main h2, main h3, main p, main a, main li, main button, main img",
           ),
-        ].filter((el) => !el.closest("[data-decor-slot]") && el.getBoundingClientRect().height > 0);
+          // checkVisibility: the closed credits keep a box but are not drawn (content-visibility)
+        ].filter((el) => !el.closest("[data-decor-slot]") && el.checkVisibility());
         const found: string[] = [];
         for (const d of decor) {
           const a = d.getBoundingClientRect();
@@ -111,7 +112,7 @@ test.describe("in the gutters, never on the content", () => {
     });
   }
 
-  test("every piece is placed: 14 tapes and the books on shelves, 7 sleeves, 7 stamps, 3 paintings", async ({
+  test("every piece is placed: 14 tapes and the books on shelves, 7 sleeves, 7 polaroids, 3 paintings", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -123,7 +124,9 @@ test.describe("in the gutters, never on the content", () => {
     // v6: one shelf holds the records (turntable, CD player, 7 sleeves) and the music/mind/fantasy set
     await expect(page.locator('[data-decor-slot="about-shelf"] .room-sprite')).toHaveCount(20);
     await expect(page.locator(".room-painting")).toHaveCount(3);
-    await expect(page.locator("[data-decor-slot$='-right'] .decor-item")).toHaveCount(9);
+    // v8: the places are polaroids on the shelves (3 + 4); the gutters keep the compass and globe
+    await expect(page.locator("[data-decor-slot$='-shelf'] .polaroid")).toHaveCount(7);
+    await expect(page.locator("[data-decor-slot$='-right'] .decor-item")).toHaveCount(2);
   });
 });
 

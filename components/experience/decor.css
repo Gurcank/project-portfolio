@@ -115,3 +115,43 @@
     animation-delay: var(--note-delay, calc(var(--duration-slow) * 0));
   }
 }
+
+/*
+ * Polaroids (v8): a paper frame, wider at the bottom for the handwriting, stuck onto the shelf with a
+ * strip of translucent tape. They stand on the plank among the objects, each at its own small tilt.
+ */
+.polaroid {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: calc(var(--spacing) * 1);
+  /* Sized in room pixels, so the polaroids shrink with the shelf objects on smaller screens */
+  width: calc(var(--room-pixel) * 18);
+  padding: calc(var(--room-pixel) * 1.5) calc(var(--room-pixel) * 1) calc(var(--room-pixel) * 2);
+  background-color: var(--color-paper);
+  box-shadow: var(--shadow-note);
+  transform-origin: 50% 100%;
+}
+
+.polaroid::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--spacing) * -2);
+  left: 50%;
+  width: calc(var(--spacing) * 10);
+  height: calc(var(--spacing) * 4);
+  translate: -50% 0;
+  rotate: -3deg;
+  background-color: color-mix(
+    in oklab,
+    var(--color-cassette-mustard) 45%,
+    var(--color-transparent)
+  );
+}
+
+.polaroid-caption {
+  color: var(--color-ink);
+  text-align: center;
+  overflow-wrap: break-word;
+}

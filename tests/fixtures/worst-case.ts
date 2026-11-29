@@ -110,6 +110,13 @@ export const worstCopy: SiteCopy = {
     colophon: "Bu site adım adım nasıl ve neden yapıldı",
     contact: "Yeni bir fırsat için *mesaj* atman yeter",
   },
+  // Four long labels at the limit (24)
+  colophonStats: [
+    { value: "123456", label: "incelenen portfolyo site" },
+    { value: "29", label: "havuza konan farklı fikir" },
+    { value: "1", label: "seçilen tek konsept fikri" },
+    { value: "212", label: "uçtan uca tarayıcı testi" },
+  ],
   // ~245 words (limit 250): one long paragraph, the colophon's worst case
   colophon:
     "Bu site de bir ürün gibi yapıldı ve her adımı yazılı bir kararla ilerledi. Bu site de bir ürün gibi yapıldı ve her adımı yazılı bir kararla ilerledi. Bu site de bir ürün gibi yapıldı ve her adımı yazılı bir kararla ilerledi. Bu site de bir ürün gibi yapıldı ve her adımı yazılı bir kararla ilerledi. Bu site de bir ürün gibi yapıldı ve her adımı yazılı bir kararla ilerledi. Bu site de bir ürün gibi yapıldı ve her adımı yazılı bir kararla ilerledi. Bu site de bir ürün gibi yapıldı ve her adımı yazılı bir kararla ilerledi. Bu site de bir ürün gibi yapıldı ve her adımı yazılı bir kararla ilerledi. Bu site de bir ürün gibi yapıldı ve her adımı yazılı bir kararla ilerledi. Bu site de bir ürün gibi yapıldı ve her adımı yazılı bir kararla ilerledi. Bu site de bir ürün gibi yapıldı ve her adımı yazılı bir kararla ilerledi. Bu site de bir ürün gibi yapıldı ve her adımı yazılı bir kararla ilerledi. Bu site de bir ürün gibi yapıldı ve her adımı yazılı bir kararla ilerledi. Bu site de bir ürün gibi yapıldı ve her adımı yazılı bir kararla ilerledi. Bu site de bir ürün gibi yapıldı ve her adımı yazılı bir kararla ilerledi. Bu site de bir ürün gibi yapıldı ve her adımı yazılı bir kararla ilerledi. Bu site de bir ürün gibi yapıldı ve her adımı yazılı bir kararla ilerledi..",
@@ -171,13 +178,12 @@ export const worstCopy: SiteCopy = {
     github: {
       heading: "GitHub hareketlerim",
       summary: "Son on iki ayda GitHub'da toplam {count} katkı yaptım",
-      recent: "Son zamanlarda güncellenen depolarım",
-      updated: "En son güncelleme tarihi: {date}",
     },
     // 12 tools, the limit
     tools: {
       heading: "Kullandığım araçlar",
       tidy: "Masayı toparla",
+      hint: "Parçaları sürükle ve birbirine tak, bitir.",
       items: [
         "Jira",
         "Figma",
@@ -196,7 +202,6 @@ export const worstCopy: SiteCopy = {
     // 119 characters, limit 120
     portraitCaption:
       "Mustafa Kemal Atatürk, 1922. Fotoğraf: Agence Meurisse · Kaynak: Bibliothèque nationale de France (Gallica, 2158 A)",
-    flagLabel: "Türkiye Cumhuriyeti bayrağı",
   },
   microcopy: {
     // buttons and labels: ≤ 3 words each

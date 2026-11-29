@@ -11,37 +11,30 @@ card:
 liner: "Next.js 16 · TypeScript · Tailwind CSS v4 · Mapbox GL · Prisma + Supabase Postgres · NextAuth · Vitest + Playwright · Vercel · Veri: GeoNames (CC BY 4.0), Eurostat NUTS 3 + GADM"
 ---
 
-## A1 · Problem
+## A1 · Neden başladım
 
-Erasmus'a gideceğim netleştiğinde yaptıklarımı kayıt altına almak istedim. Gezdiğim yerleri not etmeyi severim, çünkü not etmediğimi unutuyorum. Bir Erasmus dönemi kısa ve yoğun: birkaç ayda onlarca şehir, her biri ayrı bir deneyim. Bu deneyimler genelde fotoğraf galerisinde ya da sohbet geçmişinde kalıyor. Ne sahibine düzenli bir hatıra oluyor ne de aynı şehre gidecek bir sonraki öğrenciye bilgi.
+Not etmediğim yeri unuturum. Erasmus da kısa ve yoğun: birkaç ayda onlarca şehir. Bu anılar genelde galeride ya da sohbet geçmişinde kalıyor; ne bana düzenli bir hatıra oluyor ne de oraya gidecek bir sonraki öğrenciye bilgi.
 
-## A2 · Kullanıcı
+## A2 · Kimin için
 
-Birincil: Erasmus'taki öğrenci. Gittiği şehirleri işaretlemek, puanlamak ve sonraki geziyi planlamak istiyor; bunu telefondan, birkaç dokunuşla yapmalı.
-İkincil: Erasmus'a hazırlanan öğrenci. Şehir seçerken "orada yaşamış biri ne diyor?" sorusunun cevabını arıyor; tek bir yıldız puanı ona yetmiyor.
+Erasmus'taki öğrenci: gittiği şehri telefondan birkaç dokunuşla işaretlemek, puanlamak, sonraki geziyi planlamak istiyor. Bir de hazırlanan öğrenci: "orada yaşamış biri ne diyor?" diye soruyor; tek bir yıldız puanı ona yetmiyor.
 
-## A3 · Hedef
+## A3 · Başarı neye benzer
 
-Başarılı olursa:
+Bir şehri kaydedip puanlamak 1 dakikadan kısa sürsün. Şehir sayfası 6 kriterde karşılaştırma versin. Kayıt ve plan aynı yerde dursun. Konaklama ve bilet satışı yok.
 
-- Bir öğrenci gezdiği şehri 1 dakikadan kısa sürede kaydedip puanlayabilir.
-- Şehir sayfası tek puan yerine 6 kriterde (kültür, gastronomi, güvenlik, sosyal hayat, ulaşım, yaşam maliyeti) karşılaştırılabilir bilgi verir.
-- Kayıt ve plan aynı yerde durur.
+## B1 · Kararlar
 
-Kapsam dışı: konaklama ve bilet satışı.
+1. **Şehir = NUTS 3 bölgesi.** Noktalar büyük şehirlerin çevresinde üst üste biniyordu; resmî bölgeler her ülkede doğru seviyeyi veriyor. Bedeli: "München, Kreisfreie Stadt" gibi adlar için bir adlandırma kuralı yazmak.
+2. **Yalnız Google girişi, fotoğraf yok.** Şifre ve fotoğraf saklamamak güvenlik riskini de moderasyon yükünü de baştan siliyor. Bedeli: Google hesabı olmayanlar ve biraz daha sade profiller.
+3. **Önce kayıt ve plan, yorum sonra.** Yorum sitesi, sen bir şey yazana kadar sana bir şey vermiyor; kayıt ve plan ilk günden veriyor. Bedeli: planlayıcı başlı başına bir ürüne dönüştü.
 
-## B1 · Kararlar ve ödünleşimler
+## B2 · Ne oldu
 
-1. **Şehir = NUTS 3 bölgesi.** _Seçtim:_ Haritada şehirleri nokta yerine Avrupa'nın resmî NUTS 3 bölgeleriyle çizmeyi; her bölge içindeki en büyük şehrin adını taşıyor. _Vazgeçtim:_ Nokta işaretlerinden. _Çünkü:_ Noktalar büyük şehirlerin çevresinde üst üste biniyordu; NUTS 3 her ülkede doğru idari seviye (Türkiye'de il, Fransa'da département). _Bedeli:_ Resmî adlar kullanılamıyor ("München, Kreisfreie Stadt"), bir adlandırma kuralı yazmam gerekti.
-2. **Yalnızca Google ile giriş, fotoğraf yükleme yok.** _Seçtim:_ Google girişi ve hazır avatarlar. _Vazgeçtim:_ E-posta/şifre ve kullanıcı fotoğrafından. _Çünkü:_ Şifre ve fotoğraf saklamamak hem güvenlik riskini hem moderasyon yükünü siliyor; tek kişilik bir ekip için ikisi de taşınamaz. _Bedeli:_ Google hesabı olmayan kullanıcıyı kaybetmek ve daha az kişisel profiller.
-3. **Önce kayıt ve plan, yorum onların yan ürünü.** _Seçtim:_ Ziyaret edilen şehirleri, gitmek istenenleri ve seyahat planlayıcıyı (rota, program, bütçe, harcama) aynı hesapta toplamayı. _Vazgeçtim:_ Yalnızca bir yorum sitesi olmaktan. _Çünkü:_ Yorum sitesi, kullanıcı bir şey yazmadığı sürece ona değer vermez; kayıt ve plan ilk günden kendisi için bir sebep veriyor. _Bedeli:_ Kapsam büyüdü; planlayıcı başlı başına bir ürün oldu.
+Yayında: 1602 şehir, 6 dil, seyahat planlayıcı ve yorumların tartışıldığı bir "Meydan". Temmuz–Ekim 2026'da 142 commit; her değişiklik testten ve migration denemesinden geçiyor. Kullanım şimdilik çevremle sınırlı. İlk ölçeceğim şey: kayıt olanların kaçı ilk hafta bir şehir puanlıyor.
 
-## B2 · Sonuç
+## B3 · Bir dahakine
 
-ErasmusMap yayında: 1602 şehir, 6 dil, Google girişi, seyahat planlayıcı ve yorumların beğenilip tartışıldığı bir "Meydan" akışı. Temmuz–Ekim 2026'da 142 commit; her değişiklik test, tip kontrolü ve boş veritabanında migration denemesinden geçiyor. Kullanım şimdilik çevremle sınırlı ve sistemli ölçmedim. Ölçeceğim ilk şey: kayıt olanların kaçı ilk hafta içinde en az bir şehir puanlıyor.
-
-## B3 · Öğrendiklerim
-
-- **Kapsamı erken kilitlerdim.** Sosyal akış ve planlayıcı ilk kullanıcılar gelmeden eklendi; önce tek bir akışı (kaydet → puanla) çalıştırıp ölçmek daha doğru olurdu.
-- **Dağıtım da ürünün parçası.** İlk 20 kullanıcıyı nereden bulacağımı geliştirmeye başlamadan planlardım.
-- **Gizlilik kararı en başta alınır.** Veriyi hiç saklamamak, sonradan silmeye çalışmaktan çok daha ucuz.
+- **Kapsamı erken kilitlerdim.** Önce kaydet → puanla akışını çalıştırıp ölçerdim.
+- **Dağıtım da ürünün parçası.** İlk 20 kullanıcıyı nereden bulacağımı baştan planlardım.
+- **Gizlilik kararı en başta alınır.** Hiç saklamamak, sonradan silmekten çok daha ucuz.

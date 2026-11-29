@@ -11,33 +11,28 @@ card:
 liner: "Next.js · React · TypeScript · Tailwind CSS · react-pageflip · react-zoom-pan-pinch · Magazine content: IDD ORG"
 ---
 
-## A1 · Problem
+## A1 · Why I started
 
-IDD ORG wanted to publish "Shaping the Future of Climate", the magazine it produced for COP31 Türkiye, on its website. What existed was a PDF. A download link was the easy option, but downloaded files often go unopened, and reading by pinching and scrolling on a phone is a chore. A magazine people had worked hard on deserved more than a file link.
+IDD ORG wanted to put "Shaping the Future of Climate", the magazine it made for COP31 Türkiye, on its site. All there was was a PDF. A download link was the easy way, but downloaded files usually go unopened, and reading one on a phone is a chore. A magazine people worked hard on deserved more than a link.
 
-## A2 · Users
+## A2 · Who it's for
 
-Primary: visitors to the NGO's site, mostly on phones. They want to browse the magazine, not download or manage a file.
-Secondary: the NGO team, who should be able to add a new issue easily.
+Readers who mostly arrive on a phone: they want to browse the magazine, not download a file. And the association's team: adding a new issue should be easy.
 
-## A3 · Goal
+## A3 · What success looks like
 
-- The magazine reads on the site, no download.
-- Turning pages feels like a printed magazine.
-- Pages can be zoomed on a phone.
+The magazine reads without a download. Turning pages feels like print. Pages zoom on a phone. The magazine's content and design are out of scope; the association made those.
 
-Out of scope: the magazine's content and design (made by the NGO).
+## B1 · Decisions
 
-## B1 · Decisions and trade-offs
+1. **A flipbook instead of a PDF link.** Readers should meet a magazine, not a file. The price: a bit more code and weight; with reduced motion on, the page-turn animation switches off.
+2. **Pages turned into images ahead of time.** A script converts the PDF into page images at build time, so the browser only downloads images and opens fast on a phone. The price: the script reruns for every new issue.
 
-1. **A flipbook instead of a PDF link.** _Chose:_ a viewer with turnable, zoomable pages. _Passed on:_ a plain PDF link or the browser's own PDF viewer. _Because:_ readers should meet a magazine, not a file. _Cost:_ more code and weight; with reduced motion on, the page-turn animation is switched off.
-2. **Pre-rendering pages as images.** _Chose:_ a script that turns the PDF into page images at build time, so the browser only downloads images. _Passed on:_ rendering the PDF live in the browser. _Because:_ fast loading on phones. _Cost:_ the script has to be re-run for every new issue.
+## B2 · What happened
 
-## B2 · Outcome
+Live on the association's site. Done in 4 days and 4 commits in August 2026: a short job with a clear scope. I don't have readership data.
 
-The viewer is live on the NGO's site. It took 4 days and 4 commits in August 2026: a short job with a clear scope. I don't have readership data.
+## B3 · Next time
 
-## B3 · What I learned
-
-- **Asking "why" pays off on small jobs too.** The request was "upload the PDF"; the need was "get the magazine read".
+- **Asking "why?" pays off even on small jobs.** The request was "put the PDF up", the need was "get the magazine read".
 - **Narrow scope brings speed.** I touched nothing but the viewer.

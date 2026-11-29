@@ -16,8 +16,8 @@ hero:
   primaryCta: Get in touch
   # V3 (CONTENT §4): beside the pixel avatar
   whoami:
-    - "I'm Gürcan. I'm in Łódź on Erasmus+ until February 2027, then back in Istanbul to work in product development."
-    - "Hiking, nature, film, music, psychology and fantasy worlds: that's where my eye for products comes from."
+    - "I'm Gürcan. I'm in Łódź on Erasmus+ for now; in February 2027 I'm heading back to Istanbul to join a product team."
+    - "Hiking, films, music, a bit of psychology and fantasy worlds. Most of how I see products comes from there."
   intro:
     words: [A map., A documentary., A handbook.]
     closing: Each one a product.
@@ -33,7 +33,7 @@ hero:
     terminal:
       - "$ claude"
       - "> update the portfolio"
-      - "✓ 196 tests passed"
+      - "✓ 212 tests passed"
     egg: "hire gurcan ✓"
   dossier:
     tab: FILE
@@ -48,14 +48,23 @@ sections:
   contact: One *message* away
 
 colophon: >-
-  This site was built like a product. I started with a spec: who visits, what they should see in 30
-  seconds, how I'd measure success. Then I studied 9 portfolio sites, pooled 29 ideas and narrowed them to
-  one concept: a shelf in my room holding seven tapes. Code, design and copy moved through a phased workflow
-  with Claude; each phase ended in a document, each decision came with a reason. What I dropped counts too:
-  no copyrighted posters or album covers, code-generated pixel objects instead of an illustrated room, no
-  kilim theme, which risked looking touristy. Then I rethought it: colours that run from daylight to night,
-  a pixel-art room, and an avatar drawn in code from my photo. Every font, photo
-  and image is credited below.
+  I built this site like a product too. First a short SPEC: who's looking, and what they should see
+  in the first 30 seconds. Then I studied 9 portfolios and boiled 29 ideas down to one concept: the
+  shelf in my room and the seven tapes on it. Code, design and copy moved step by step, together
+  with Claude; every decision is written down. What I dropped counts as a decision too: no
+  copyrighted posters or album covers, no kilim theme. Sources for every font, photo and image are
+  below.
+
+# v8 (approved 2026-11-29): the numbers beside the colophon
+colophonStats:
+  - value: "9"
+    label: sites studied
+  - value: "29"
+    label: ideas
+  - value: "1"
+    label: concept
+  - value: "212"
+    label: tests
 
 credits:
   heading: Credits
@@ -66,19 +75,19 @@ credits:
     asset: Logos
     ai: AI
 
-principlesOpening: How I decide says more than what I built.
+principlesOpening: What I build changes. How I decide mostly doesn't.
 
 about:
   # Chips open the case study: [Label](#slug). Margin notes sit after a chip (or at the end); never on ATAMap.
   story: >-
-    I'm Gürcan, a final-year Information Systems student at Istanbul Okan University, currently on Erasmus+
-    in Łódź. I came to product with a question: which role fits me? To answer it, I mapped the path of seven
-    roles [SeeYourNextStep](#seeyournextstep) and landed on Product Manager. Since then I've been turning
-    scattered information and real needs into tangible products: a map for Erasmus cities
-    [ErasmusMap](#erasmusmap), another for Atatürk's journeys [ATAMap](#atamap), a climate documentary
-    [İklim Krizi](#iklim-krizi). I design, code and manage the product in a team
-    [Novera Mobility](#novera-mobility), because it's the shortest way to understand a product end to end.
-    If I'm not hiking, I'm probably watching a film or lost in a fantasy world.
+    I'm Gürcan. I'm in my final year of Information Systems and Technologies at Okan University,
+    spending this term in Łódź on Erasmus+. I came to product with a question: which role is mine?
+    To answer it I mapped the path of seven roles [SeeYourNextStep](#seeyournextstep) and landed on
+    Product Manager. Since then I've been turning scattered information into products: a map for
+    Erasmus cities [ErasmusMap](#erasmusmap), another for Atatürk's journey [ATAMap](#atamap), a
+    climate documentary [İklim Krizi](#iklim-krizi). On one team I put the code down and managed the
+    product [Novera Mobility](#novera-mobility). I'm a bit quiet with new people at first; it
+    passes. If I'm not hiking, I'm probably watching a film or lost in some fantasy world.
   notes:
     - after: seeyournextstep
       text: I was its first user ↑
@@ -95,9 +104,9 @@ about:
         dates: Oct 2026 – Feb 2027
   goalsHeading: Goals
   goals: >-
-    From February 2027 I'm looking for a full-time, long-term product internship in Istanbul, and I can
-    continue through the summer. I want to learn user conversations, prioritisation and decision-making
-    against real outcomes. Longer term: PM of a product people actually use.
+    From February 2027 I'm looking for a full-time, long-term Product internship in Istanbul, and I
+    can carry on through the summer. I want to learn talking to users, prioritising and deciding
+    inside a real team. Long term? PM of a product people actually use.
   skills:
     heading: Skills
     groups:
@@ -114,14 +123,12 @@ about:
   github:
     heading: GitHub
     summary: "{count} contributions in the last year"
-    recent: Recently updated repositories
-    updated: "Last updated {date}"
   tools:
     heading: Tools
     items: [Jira, Figma, Miro, React, Next.js, TypeScript, Supabase, Vercel, Claude]
     tidy: Tidy up
+    hint: Drag them, snap them together.
   portraitCaption: "Mustafa Kemal Atatürk, 1922. Photo: Agence Meurisse · Source: Bibliothèque nationale de France"
-  flagLabel: Turkish flag
 
 microcopy:
   highlights:

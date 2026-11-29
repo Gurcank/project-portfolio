@@ -28,8 +28,10 @@ test.describe("V3 · who am I", () => {
       const hero = page.locator("#top");
       await expect(hero.locator("svg.avatar-portrait")).toBeVisible();
       await expect(hero.locator("svg.avatar-portrait")).toHaveAttribute("aria-hidden", "true");
-      await expect(hero.getByText(/^Ben Gürcan\. Şu an Erasmus\+ ile Łódź'dayım/)).toBeVisible();
-      await expect(hero.getByText(/ürünlere bakışım buradan geliyor\.$/)).toBeVisible();
+      await expect(
+        hero.getByText(/^Ben Gürcan\. Şimdilik Erasmus\+ için Łódź'dayım/),
+      ).toBeVisible();
+      await expect(hero.getByText(/Ürünlere bakışım çoğunlukla buradan geliyor\.$/)).toBeVisible();
     });
   }
 
@@ -106,7 +108,7 @@ test.describe("V6 · About", () => {
     await page.goto("/");
     const about = page.locator("#about");
     await expect(about.getByRole("heading", { name: "Araçlar" })).toBeVisible();
-    const items = about.locator(".tool-plate > li");
+    const items = about.locator(".tool-mat > li");
     await expect(items).toHaveCount(9);
     await expect(items.first()).toHaveText("Jira");
     const logos = items.locator(".tool-logo");
@@ -127,14 +129,18 @@ test.describe("V6 · About", () => {
     await expect(panel.locator("p").nth(1)).toHaveText(/^▶ .+ \(\d{4}(–\d{4})?\) · (film|song)$/);
   });
 
-  test("tool bricks (v5b): drag one, move one with the keyboard, Tidy up puts them back", async ({
+  // v8 (user: "araçlar bir puzzle gibi olsun, birbirine geçirilebilsin")
+  test("tool puzzle: drag a piece, move one with the keyboard, Tidy up assembles it", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
     // Drag comes with Motion's features, fetched lazily after hydration (LazyMotion): wait for them
     await page.waitForLoadState("networkidle");
-    const brick = page.locator("#about .tool-plate > li").first();
+    const mat = page.locator("#about .tool-mat");
+    await expect(mat).toHaveAttribute("data-ready", "true");
+    await expect(mat).toHaveAttribute("data-solved", "false");
+    const brick = page.locator("#about .tool-mat > li").first();
     await brick.scrollIntoViewIfNeeded();
     const start = (await brick.boundingBox())!;
     await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
@@ -146,16 +152,30 @@ test.describe("V6 · About", () => {
     const dragged = (await brick.boundingBox())!;
     expect(dragged.x - start.x).toBeGreaterThan(60);
 
-    const second = page.locator("#about .tool-plate > li").nth(1);
+    const second = page.locator("#about .tool-mat > li").nth(1);
     const before = (await second.boundingBox())!;
     await second.focus();
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("ArrowRight");
-    await expect.poll(async () => (await second.boundingBox())!.x - before.x).toBeGreaterThan(24);
+    // It moved (it may also have snapped onto a neighbour on the way)
+    await expect
+      .poll(async () => {
+        const now = (await second.boundingBox())!;
+        return Math.hypot(now.x - before.x, now.y - before.y);
+      })
+      .toBeGreaterThan(4);
 
+    // Assembled: every piece sits one piece-width right of its left neighbour, the mat says solved
     await page.getByRole("button", { name: "Toparla" }).click();
-    await expect.poll(async () => Math.round((await brick.boundingBox())!.x - start.x)).toBe(0);
-    await expect.poll(async () => Math.round((await second.boundingBox())!.x - before.x)).toBe(0);
+    await expect(mat).toHaveAttribute("data-solved", "true");
+    const boxes = await page
+      .locator("#about .tool-mat > li")
+      .evaluateAll((list) => list.map((piece) => piece.getBoundingClientRect().toJSON()));
+    expect(Math.round(boxes[1].left - boxes[0].left)).toBe(
+      Math.round(boxes[2].left - boxes[1].left),
+    );
+    expect(Math.round(boxes[3].left)).toBe(Math.round(boxes[0].left));
+    expect(boxes[3].top).toBeGreaterThan(boxes[0].top);
   });
 
   test("About has no serious or critical axe findings", async ({ page }) => {

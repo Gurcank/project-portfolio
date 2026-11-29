@@ -11,36 +11,30 @@ card:
 liner: "Next.js · TypeScript · Tailwind CSS · next-intl · Zod · NestJS · Prisma · PostgreSQL (Neon) · Vercel + Google Cloud Run · Ekip: ekip arkadaşım (full stack)"
 ---
 
-## A1 · Problem
+## A1 · Neden başladım
 
-Novera Mobility, ekip arkadaşımla gerçek bir ekip akışını öğrenmek için kurguladığımız bir araç kiralama şirketi. v1'de ön yüzü ben, arka yüzü o yazdı. Site hızlı büyüdü: arama, rezervasyon, puanla ödeme, kurumsal teklif, iki dil. Ama 22 Ekim'deki kalite taramasında 1 kritik ve 5 yüksek bulgu çıktı; örneğin geçmiş tarihli bir rezervasyonla anında puan kazanılabiliyordu.
+Novera Mobility, ekip arkadaşımla gerçek bir ekip akışını öğrenmek için kurduğumuz kurgusal bir araç kiralama şirketi. v1'de ön yüzü ben, arka yüzü o yazdı. Site hızlı büyüdü; 22 Ekim'deki kalite taramasında ise 1 kritik ve 5 yüksek bulgu çıktı. Örneğin geçmiş tarihli bir rezervasyonla anında puan kazanılabiliyordu.
 
-## A2 · Kullanıcı
+## A2 · Kimin için
 
-Ürünün kurgusal kullanıcıları üç grup: araç kiralayan birey, filo kiralayan kurumsal yönetici ve siteyi yöneten Novera çalışanı.
-Projenin gerçek kullanıcısı ise ekibin kendisi: ekip arkadaşım full stack deneyimi kazanmak istiyordu, ben PM deneyimi. v2'de rolleri buna göre ayırdık: o tüm kodu yazıyor; ben kapsamı, sırayı ve kabulü yönetiyorum.
+Sitenin kurgusal kullanıcıları: araç kiralayan biri, filo kiralayan bir şirket, siteyi yöneten çalışan. Projenin gerçek kullanıcısı ise ikimizdik: o full stack deneyimi istiyordu, ben PM deneyimi. v2'de rolleri buna göre ayırdık; kodu o yazıyor, kapsamı, sırayı ve kabulü ben yönetiyorum.
 
-## A3 · Hedef
+## A3 · Başarı neye benzer
 
-v2'nin başarı ölçütü:
+SPEC'teki tüm kabul akışları canlıda, 375 ve 1280 px'te ve yalnız klavyeyle geçsin. Kritik ve yüksek bulguların hepsi kapansın. Pazarlama metinleri kapsam dışı.
 
-- SPEC'teki tüm kabul akışları canlıda, 375 ve 1280 px'te ve yalnızca klavyeyle geçer.
-- Kritik ve yüksek bulguların hepsi kapanır.
+## B1 · Kararlar
 
-Kapsam dışı: pazarlama metinlerini değiştirmek.
+1. **Önce temel, sonra özellik.** Puan açığı olan bir ödeme akışına yeni panel eklemek açığı büyütmekti. Bedeli: haftalarca dışarıdan görünen bir yenilik yok.
+2. **Her iş bir issue, main'e doğrudan push yok.** Kontrol edebileceğim bir kabul kriteri yoksa söyleyebileceğim tek şey "beğendim" olur. Bedeli: en küçük düzeltme bile bir PR döngüsü.
+3. **SPEC tek kaynak.** İstek SPEC'le çelişirse geliştirici durup soruyor; değişiklik yalnız PR ile. Yazılı karar, hatırlanan karardan güvenilir. Bedeli: SPEC'i güncel tutmak benim sürekli işim.
 
-## B1 · Kararlar ve ödünleşimler
+## B2 · Ne oldu
 
-1. **Önce temel, sonra özellik.** _Seçtim:_ v2'yi beş parçaya bölüp ilkini (güvenlik, veri bütünlüğü, kod düzeni) diğerlerinin önkoşulu yapmayı. _Vazgeçtim:_ Sitede satılan ama çalışmayan Filom ve Yönetim panellerini hemen yazmaktan. _Çünkü:_ Puan açığı olan bir ödeme akışının üstüne yeni panel kurmak, açığı büyütmek demekti. _Bedeli:_ Haftalarca dışarıdan görünür bir yenilik çıkmadı.
-2. **Her iş bir issue, main'e doğrudan push yok.** _Seçtim:_ Issue → branch → PR → Vercel önizlemesinde kabul kriterine göre kontrol → birleştirme akışını. _Vazgeçtim:_ İki kişilik ekipte hızlı ama izsiz doğrudan push'tan. _Çünkü:_ Kontrol edebileceğim bir kabul kriteri yoksa PM olarak söyleyebileceğim tek şey "beğendim" olur. _Bedeli:_ Küçük düzeltmeler bile bir PR döngüsü istiyor.
-3. **SPEC tek kaynak.** _Seçtim:_ Bir istek SPEC'le çelişirse geliştiricinin durup bana sormasını; değişiklik yalnızca PR ile ve sürüm notuyla. _Vazgeçtim:_ Sohbette verilen anlık kararlardan. _Çünkü:_ Asenkron çalışan iki kişi için yazılı karar, hatırlanan karardan güvenilir. _Bedeli:_ SPEC'i güncel tutmak benim sürekli işim oldu.
+v2 yayında, Türkçe ve İngilizce. 4 Ekim – 1 Kasım 2026 arasında 28 issue, her değişiklik bir PR. Temel bitmeden yeni özelliğe geçmedik. Benim için asıl sonuç: kod yazmadan bir ürünü ilerletmenin nasıl bir şey olduğunu ilk kez yaşadım.
 
-## B2 · Sonuç
+## B3 · Bir dahakine
 
-v2 tam sürüm olarak yayında, Türkçe ve İngilizce. 4 Ekim – 1 Kasım 2026 arasında 28 issue açıldı ve her değişiklik PR ile girdi; temel sağlamlaştırma bitmeden yeni özelliğe geçilmedi. Benim için asıl sonuç: kod yazmadan bir ürünü ilerletmenin neye benzediğini ilk kez yaşadım.
-
-## B3 · Öğrendiklerim
-
-- **Kabul kriteri PM'in aracı.** Net bir kriter yokken PR'ı neye göre kabul edeceğimi bilemiyordum.
-- **"Ne yapmayacağız" listesi en çok konuşulan belge oldu.**
-- **Rol ayrımı, iki kişilik ekipte bile karar hızını artırdı.** Kimin karar verdiği belliydi.
+- **Kabul kriteri PM'in aracı.** Kriter yokken PR'ı neye göre kabul edeceğimi bilemiyordum.
+- **En çok konuşulan belge "ne yapmayacağız" listesiydi.**
+- **Rol ayrımı iki kişide bile hız kazandırıyor.** Kimin karar verdiği belliydi.

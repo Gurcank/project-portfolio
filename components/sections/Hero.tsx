@@ -92,13 +92,14 @@ export function Hero({ name, copy, locale }: HeroProps) {
 
       {/* V3 "who am I": the pixel portrait is the one pixel piece shown on every screen size (SPEC §8),
           because it stands for the person, not the room. Decorative: the sentences say who it is */}
-      <div className="mt-6 flex max-w-prose items-start gap-4 md:mt-12 md:gap-6 lg:max-w-3/5 xl:max-w-prose">
+      <div className="mt-4 flex max-w-prose items-start gap-4 md:mt-12 md:gap-6 lg:max-w-3/5 xl:max-w-prose">
         <PixelSprite
           grid={avatarPortrait}
           palette={avatarPalette}
           className="avatar-portrait w-16 shrink-0 md:w-24"
         />
-        <div className="flex flex-col gap-2 text-body text-ink-muted">
+        {/* A size down on phones: "Bana yaz" stays above the dock on a 667-tall screen (v6-desk test) */}
+        <div className="flex flex-col gap-2 text-small text-ink-muted md:text-body">
           {copy.whoami.map((line) => (
             <p key={line}>{line}</p>
           ))}
@@ -107,7 +108,7 @@ export function Hero({ name, copy, locale }: HeroProps) {
 
       {/* v4: a key on a pixel keyboard (cta.css); v7 (user: "sadece bana yaz butonu kalsın"): the one
           CTA, since the work is the next thing on the page anyway. The picture is decoration on the word */}
-      <div className="relative mt-6 flex flex-wrap gap-4 md:mt-12">
+      <div className="relative mt-4 flex flex-wrap gap-4 md:mt-12">
         <a
           href="#contact"
           className="cta-key inline-flex min-h-12 items-center gap-3 px-6 font-mono text-label tracking-wide uppercase"

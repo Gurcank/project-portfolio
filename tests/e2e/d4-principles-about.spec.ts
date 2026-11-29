@@ -52,7 +52,7 @@ test.describe("principles", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/#principles");
     const opening = page.locator(".principles-opening");
-    await expect(opening).toHaveText("Ne yaptığımdan çok, nasıl karar verdiğim anlatır beni.");
+    await expect(opening).toHaveText("Neyi yaptığım değişir. Nasıl karar verdiğim pek değişmez.");
     expect(await opening.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
   });
 
@@ -87,14 +87,16 @@ test.describe("about", () => {
     expect(afterAtamap).not.toContain("margin-note");
   });
 
-  test("desktop: notes sit in the right margin (v5b), level with their chip", async ({ page }) => {
+  // v8 (user: "mobilde istediğim gibi, masaüstünde yanda duruyor"): under the chip's line, as on a phone
+  test("desktop: notes sit under their chip's line, inside the story", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
     const story = (await page.locator("#about p").first().boundingBox())!;
     const note = (await page.locator("#about .margin-note").first().boundingBox())!;
     const chip = (await page.locator('#about a[href="#seeyournextstep"]').boundingBox())!;
-    expect(note.x).toBeGreaterThan(story.x + story.width);
-    expect(Math.abs(note.y - chip.y)).toBeLessThan(chip.height);
+    expect(note.x).toBeGreaterThanOrEqual(story.x);
+    expect(note.x + note.width).toBeLessThanOrEqual(story.x + story.width);
+    expect(note.y).toBeGreaterThanOrEqual(chip.y + chip.height - 1);
   });
 
   test("mobile: notes are on their own line inside the story", async ({ page }) => {
@@ -105,25 +107,21 @@ test.describe("about", () => {
     expect(note.x).toBeGreaterThanOrEqual(story.x);
   });
 
-  test("the portrait names who, when and the source; the flag has a 3:2 accessible image", async ({
-    page,
-  }) => {
+  // v8 (user: "türk bayrağını kaldır siteden"): the portrait hangs alone
+  test("the portrait names who, when and the source; no flag on the page", async ({ page }) => {
     await page.goto("/");
     await expect(
       page.getByRole("img", {
         name: "Mustafa Kemal Atatürk, 1922. Fotoğraf: Agence Meurisse · Kaynak: Bibliothèque nationale de France",
       }),
     ).toBeVisible();
-    const flag = page.getByRole("img", { name: "Türk bayrağı" });
-    await expect(flag).toBeVisible();
-    const box = (await flag.boundingBox())!;
-    expect(box.width / box.height).toBeCloseTo(1.5, 2);
+    await expect(page.getByRole("img", { name: "Türk bayrağı" })).toHaveCount(0);
   });
 
-  test("the portrait and flag never move: no transition, no animation", async ({ page }) => {
+  test("the portrait never moves: no transition, no animation", async ({ page }) => {
     await page.goto("/");
     const respect = page.locator("#about .respect-frame img, #about .respect-frame svg");
-    await expect(respect).toHaveCount(2);
+    await expect(respect).toHaveCount(1);
     for (const element of await respect.all()) {
       const style = await element.evaluate((el) => {
         const computed = getComputedStyle(el);

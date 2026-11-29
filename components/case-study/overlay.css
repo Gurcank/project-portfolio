@@ -180,3 +180,195 @@
     opacity: 0.6;
   }
 }
+
+/*
+ * v8: the close button as a pill on the bar's colour: a light wash of the text colour, the word, the
+ * Escape keycap (from md: phones have no Escape key) and a round cross. Hover fills it.
+ */
+.case-close {
+  background-color: color-mix(in oklab, currentColor 12%, var(--color-transparent));
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.case-close:hover {
+  background-color: color-mix(in oklab, currentColor 24%, var(--color-transparent));
+}
+
+.case-close-key {
+  align-items: center;
+  padding: 0 calc(var(--spacing) * 1.5);
+  border: calc(var(--spacing) * 0.25) solid currentColor;
+  border-bottom-width: calc(var(--spacing) * 0.75);
+  border-radius: var(--radius-md);
+  font-size: var(--text-label);
+  text-transform: lowercase;
+  opacity: 0.8;
+}
+
+.case-close-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--spacing) * 8);
+  height: calc(var(--spacing) * 8);
+  border-radius: var(--radius-full);
+  /* The bar's own pair, reversed: its text colour as the disc, its background as the cross */
+  background-color: var(--on-tape);
+  color: var(--tape);
+  font-size: var(--text-body-lg);
+  line-height: 1;
+}
+
+/*
+ * v8: the live-site and source links as cassette labels. Live: the tape's colour and its AA text pair,
+ * a small light like a deck's play lamp. Source: paper with an ink border. Both lift on hover.
+ */
+.case-link {
+  border-radius: var(--radius-sm);
+  box-shadow:
+    0 0 0 calc(var(--spacing) * 0.5) var(--color-ink),
+    calc(var(--spacing) * 1) calc(var(--spacing) * 1) 0 var(--color-ink);
+  transition:
+    translate var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.case-link[data-link="live"] {
+  background-color: var(--tape);
+  color: var(--on-tape);
+}
+
+.case-link[data-link="source"] {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.case-link:hover {
+  translate: calc(var(--spacing) * -0.5) calc(var(--spacing) * -0.5);
+  box-shadow:
+    0 0 0 calc(var(--spacing) * 0.5) var(--color-ink),
+    calc(var(--spacing) * 1.5) calc(var(--spacing) * 1.5) 0 var(--color-ink);
+}
+
+.case-link[data-link="live"] .case-link-mark {
+  font-size: 0;
+  width: calc(var(--spacing) * 2);
+  height: calc(var(--spacing) * 2);
+  border-radius: var(--radius-full);
+  background-color: currentColor;
+  box-shadow: 0 0 0 calc(var(--spacing) * 1)
+    color-mix(in oklab, currentColor 25%, var(--color-transparent));
+}
+
+/* v8: the screenshot in a browser window: an ink bar with three lights and the address */
+.browser-frame {
+  overflow: hidden;
+  border: calc(var(--spacing) * 0.5) solid var(--color-ink);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-ink);
+  box-shadow: var(--shadow-lift);
+}
+
+.browser-bar {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+}
+
+.browser-dot {
+  width: calc(var(--spacing) * 2.5);
+  height: calc(var(--spacing) * 2.5);
+  border-radius: var(--radius-full);
+  background-color: var(--color-cassette-rose);
+}
+
+.browser-dot:nth-child(2) {
+  background-color: var(--color-cassette-mustard);
+}
+
+.browser-dot:nth-child(3) {
+  background-color: var(--color-cassette-olive);
+}
+
+.browser-address {
+  flex: 1;
+  min-width: 0;
+  margin-left: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 3);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background-color: color-mix(in oklab, var(--color-paper) 14%, var(--color-ink));
+  color: var(--color-ink-night);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * v8: the cinema. A dark hall, a velvet curtain gathered at each side (folds drawn with gradients), the
+ * screen with a thin frame and a soft glow, and the caption as a ticket stub torn along a dotted line.
+ */
+.cinema {
+  padding: calc(var(--spacing) * 6) calc(var(--spacing) * 4);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-time-night);
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--color-cassette-burgundy) 100%, var(--color-ink)) 0
+        calc(var(--spacing) * 2),
+      color-mix(in oklab, var(--color-cassette-burgundy) 55%, var(--color-ink))
+        calc(var(--spacing) * 2) calc(var(--spacing) * 4)
+    ),
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--color-cassette-burgundy) 100%, var(--color-ink)) 0
+        calc(var(--spacing) * 2),
+      color-mix(in oklab, var(--color-cassette-burgundy) 55%, var(--color-ink))
+        calc(var(--spacing) * 2) calc(var(--spacing) * 4)
+    );
+  background-size:
+    8% 100%,
+    8% 100%;
+  background-position:
+    left top,
+    right top;
+  background-repeat: no-repeat;
+  box-shadow: var(--shadow-lift);
+}
+
+@media (width >= 48rem) {
+  .cinema {
+    padding: calc(var(--spacing) * 8) 12%;
+  }
+}
+
+.cinema-screen {
+  padding: calc(var(--spacing) * 1);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-ink);
+  box-shadow: 0 0 calc(var(--spacing) * 12)
+    color-mix(in oklab, var(--color-paper) 18%, var(--color-transparent));
+}
+
+.cinema-ticket {
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-cassette-mustard);
+  color: var(--color-on-cassette-mustard);
+}
+
+.cinema-ticket > span:last-child {
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+}
+
+.cinema-ticket-stub {
+  display: flex;
+  align-items: center;
+  padding-inline: calc(var(--spacing) * 3);
+  border-right: calc(var(--spacing) * 0.5) dotted currentColor;
+}

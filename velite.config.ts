@@ -116,6 +116,11 @@ const site = defineCollection({
       principlesOpening: s.string().max(90),
       // CONTENT §0: ≤ 250 words
       colophon: words(250),
+      // v8: the numbers beside it (right column), value big, label small
+      colophonStats: s
+        .array(s.object({ value: s.string().max(6), label: s.string().max(24) }))
+        .min(1)
+        .max(4),
       credits: s.object({
         heading: button,
         // A label per kind of credit; a kind used in credits.yaml without a label fails in prepare
@@ -158,9 +163,6 @@ const site = defineCollection({
             .string()
             .max(60)
             .refine((value) => value.includes("{count}"), "summary needs {count}"),
-          // v5b: the recently pushed repositories under the grid
-          recent: s.string().max(40),
-          updated: withPlaceholder("date"),
         }),
         // V6: tool names; each must have a logo in public/tools (unit test)
         tools: s.object({
@@ -168,9 +170,10 @@ const site = defineCollection({
           items: s.array(s.string().max(20)).min(1).max(12),
           // v4: the desk toggle that squares the scattered cards ("Toparla" / "Tidy up")
           tidy: button,
+          // v8: one line under the heading that says the pieces fit together
+          hint: s.string().max(40),
         }),
         portraitCaption: s.string().max(120),
-        flagLabel: button,
       }),
       microcopy: s.object({
         skipToContent: button,

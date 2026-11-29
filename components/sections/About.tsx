@@ -1,13 +1,12 @@
 import { GithubActivity } from "@/components/about/GithubActivity";
 import { NoteWriter } from "@/components/about/NoteWriter";
-import { ToolBricks } from "@/components/about/ToolBricks";
+import { ToolPuzzle } from "@/components/about/ToolPuzzle";
 import "@/components/sections/about.css";
 import { Fragment } from "react";
 
 import { CassetteChip } from "@/components/cassette/CassetteChip";
 import { DecorSlot, RoomShelf } from "@/components/experience/DecorSlot";
 import { AtaturkPortrait } from "@/components/respect/AtaturkPortrait";
-import { TurkishFlag } from "@/components/respect/TurkishFlag";
 import { WaveText } from "@/components/markdown/WaveText";
 import { readWords, wordCount } from "@/components/markdown/ReadText";
 import {
@@ -26,7 +25,6 @@ type AboutProps = {
   portrait?: Portrait;
   /** The GitHub profile, for the activity grid and recent repositories (v3; v5b refreshed weekly) */
   githubUrl: string;
-  locale: "tr" | "en";
 };
 
 /**
@@ -105,21 +103,12 @@ const patches = (items: string) =>
     .filter(Boolean);
 
 /*
- * About (v5b). From lg: the Atatürk portrait in its own frame on the left, near the top; the story, goals,
- * education and the skill patches in the middle; handwritten notes in the right margin beside their
- * chips; the flag in its own frame on the right, lower down, like two frames hung at different heights.
- * The portrait and the flag stay apart from any decor (SPEC §6). Below the story, the collection: the
- * GitHub year, the tool bricks and the record shelf. On a phone it is one column in reading order.
+ * About (v5b; v8: no flag, notes under their sentence at every width). From lg: the Atatürk portrait in
+ * its own frame on the left, near the top; the story, goals, education and the skill patch board beside
+ * it. The portrait stays apart from any decor (SPEC §6). Below the story, the collection: the GitHub
+ * year, the tool puzzle and the record shelf. On a phone it is one column in reading order.
  */
-export function About({
-  heading,
-  about,
-  projects,
-  openLabel,
-  portrait,
-  githubUrl,
-  locale,
-}: AboutProps) {
+export function About({ heading, about, projects, openLabel, portrait, githubUrl }: AboutProps) {
   const items = withNotes(parseStory(about.story), about.notes);
 
   // Where each text piece starts in the story, so the brightening runs through it as one passage
@@ -201,13 +190,14 @@ export function About({
             ))}
           </ol>
 
-          {/* v5b: skills as a patch collection, sewn on group by group. No levels or bars: a self-rated
+          {/* v5b: skills as patches; v8 (user: "tamamlanmış gibi hissettirmiyor"): all of them sewn on one
+              canvas board, each group under its own woven label. No levels or bars: a self-rated
               "80% React" says nothing a reader can check */}
           <h3 className={`mt-16 ${h3}`}>{about.skills.heading}</h3>
-          <dl className="mt-6 flex flex-col gap-6">
+          <dl className="patch-board mt-6 flex flex-col gap-6 p-6 md:p-8">
             {about.skills.groups.map((group, groupIndex) => (
-              <div key={group.label} className="flex flex-col gap-3">
-                <dt className="font-mono text-label tracking-wide text-ink-muted uppercase">
+              <div key={group.label} className="flex flex-col items-start gap-3">
+                <dt className="patch-label font-mono text-label tracking-wide uppercase">
                   {group.label}
                 </dt>
                 <dd>
@@ -224,27 +214,17 @@ export function About({
           </dl>
         </div>
 
-        {portrait && (
-          <div className="respect-frame max-w-48 lg:col-span-2 lg:col-start-11 lg:row-start-2 lg:max-w-none lg:self-end">
-            <TurkishFlag label={about.flagLabel} className="w-full rounded-sm" />
-          </div>
-        )}
-
         {/* The collection (v4): things gathered over the years, each in its own cell */}
         <div className="grid gap-16 lg:col-span-12 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-6">
-            <GithubActivity
-              profileUrl={githubUrl}
-              copy={about.github}
-              headingClass={h3}
-              locale={locale}
-            />
+            <GithubActivity profileUrl={githubUrl} copy={about.github} headingClass={h3} />
           </div>
           <div className="lg:col-span-5 lg:col-start-8">
-            <ToolBricks
+            <ToolPuzzle
               heading={about.tools.heading}
               items={about.tools.items}
               tidyLabel={about.tools.tidy}
+              hint={about.tools.hint}
             />
           </div>
           {/* v3: the records on a shelf, face out, with the turntable and (v4) the CD player */}

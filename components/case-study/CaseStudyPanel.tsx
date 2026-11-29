@@ -14,7 +14,7 @@ type CaseStudyPanelProps = {
  * page payload, so the overlay opens without a network wait (ADR-11); the client only picks which to show.
  */
 export function CaseStudyPanel({ project, labels }: CaseStudyPanelProps) {
-  const { slug, study, cover, phone, video } = project;
+  const { slug, study, cover, phone, video, links } = project;
   // The loop's poster is the cover, through the image optimiser (the source JPEG is up to 1.2 MB)
   const poster =
     video && cover
@@ -28,6 +28,8 @@ export function CaseStudyPanel({ project, labels }: CaseStudyPanelProps) {
       : undefined;
   // One line of credits under the pictures; the same credit on both is said once
   const credits = [...new Set([cover?.credit, phone?.credit].filter(Boolean))];
+  // The address in the screenshot's browser bar: the live site's host, the way a browser shows it
+  const host = links.live ? new URL(links.live).host.replace(/^www\./, "") : null;
   const linerItems = study.liner.split(" · ");
   const sides = (["A", "B"] as const).map((side) => ({
     label: side === "A" ? labels.sideA : labels.sideB,
@@ -43,18 +45,28 @@ export function CaseStudyPanel({ project, labels }: CaseStudyPanelProps) {
       {(cover || phone) && (
         <figure className="flex flex-col gap-3">
           <div className="grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
+            {/* v8 (user: "ekran görüntülerine çerçeve ekle"): the screenshot inside a browser window,
+                its bar showing the live address */}
             {cover && (
-              <Image
-                src={cover.image.src}
-                width={cover.image.width}
-                height={cover.image.height}
-                placeholder="blur"
-                blurDataURL={cover.image.blurDataURL}
-                alt={cover.alt}
-                // Nine of twelve columns from lg, the full content column below it
-                sizes="(width >= 80rem) 54rem, (width >= 64rem) 70vw, 100vw"
-                className="aspect-16/10 w-full rounded-sm border border-line object-cover object-top lg:col-span-9"
-              />
+              <div className="browser-frame lg:col-span-9">
+                <div aria-hidden="true" className="browser-bar">
+                  <span className="browser-dot" />
+                  <span className="browser-dot" />
+                  <span className="browser-dot" />
+                  {host && <span className="browser-address">{host}</span>}
+                </div>
+                <Image
+                  src={cover.image.src}
+                  width={cover.image.width}
+                  height={cover.image.height}
+                  placeholder="blur"
+                  blurDataURL={cover.image.blurDataURL}
+                  alt={cover.alt}
+                  // Nine of twelve columns from lg, the full content column below it
+                  sizes="(width >= 80rem) 54rem, (width >= 64rem) 70vw, 100vw"
+                  className="aspect-16/10 w-full object-cover object-top"
+                />
+              </div>
             )}
             {phone && (
               <Image
@@ -79,24 +91,31 @@ export function CaseStudyPanel({ project, labels }: CaseStudyPanelProps) {
       {/* v5: the product moving. Nothing downloads until the reader presses play (preload none); no
           autoplay, so reduced motion needs nothing extra. Muted and silent by nature: no captions track
           is needed, the visible caption says what it shows */}
+      {/* v8 (user: "videoya sinema gibi bir tema"): the loop plays on a cinema screen between two
+          curtains, its caption a ticket stub */}
       {video && (
-        <figure className="flex flex-col gap-3">
-          <video
-            controls
-            muted
-            loop
-            playsInline
-            preload="none"
-            poster={poster}
-            width={960}
-            height={600}
-            aria-describedby={`${slug}-video-caption`}
-            className="aspect-16/10 w-full rounded-sm border border-line bg-ink"
-          >
-            <source src={video.src} type="video/webm" />
-          </video>
-          <figcaption id={`${slug}-video-caption`} className="font-mono text-label text-ink-muted">
-            {video.label}
+        <figure className="cinema flex flex-col items-center gap-4">
+          <div className="cinema-screen w-full">
+            <video
+              controls
+              muted
+              loop
+              playsInline
+              preload="none"
+              poster={poster}
+              width={960}
+              height={600}
+              aria-describedby={`${slug}-video-caption`}
+              className="aspect-16/10 w-full bg-ink"
+            >
+              <source src={video.src} type="video/webm" />
+            </video>
+          </div>
+          <figcaption id={`${slug}-video-caption`} className="cinema-ticket font-mono text-label">
+            <span aria-hidden="true" className="cinema-ticket-stub">
+              ▶
+            </span>
+            <span>{video.label}</span>
           </figcaption>
         </figure>
       )}

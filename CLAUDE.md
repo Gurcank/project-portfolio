@@ -56,7 +56,7 @@ components/
   experience/        client-only layers, each inside ExperienceBoundary
   pixel/             PixelSprite + sprites/ (string grids → SVG paths, palette tokens only)
   decor/ about/ footer/   v2–v3 pieces: crowd, tools + GitHub grid, nature footer (room objects: pixel/sprites/room.ts)
-  respect/           Atatürk portrait, Turkish flag — no motion or hover props, ever
+  respect/           Atatürk portrait (v8: the flag was removed) — no motion or hover props, ever
   ui/                shadcn copies
 content/             all site data (Velite) — see below
 lib/                 i18n.ts, content/ (only gateway to .velite), hash-route, experience-store, analytics

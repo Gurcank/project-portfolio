@@ -166,6 +166,9 @@ export function CaseStudyOverlay({
     if (far) close();
   }
 
+  // "Kapat (Esc)" → "Kapat": the word on the close pill; the rest is the keycap beside it
+  const closeWord = labels.close.replace(/\s*\(.*\)\s*$/, "");
+
   // Start on the title, not the close button: screen readers announce which tape is playing
   function focusTitle(event: Event) {
     event.preventDefault();
@@ -220,12 +223,22 @@ export function CaseStudyOverlay({
                       containerRef={panelRef}
                     />
                   </ExperienceBoundary>
+                  {/* v8 (user: "kapat esc butonunu modern bir şey yap"): a pill with a cross and the
+                      Escape key drawn as a keycap; the full "Kapat (Esc)" stays its accessible name */}
                   <button
                     type="button"
                     onClick={close}
-                    className="inline-flex min-h-12 items-center rounded-sm border border-current px-4 font-mono text-label tracking-wide uppercase"
+                    className="case-close inline-flex min-h-12 items-center gap-2 rounded-full pr-2 pl-4 font-mono text-label tracking-wide uppercase"
                   >
-                    {labels.close}
+                    {/* "Kapat" shows; " (Esc)" is read, drawn as the keycap instead */}
+                    <span>{closeWord}</span>
+                    <span className="sr-only">{labels.close.slice(closeWord.length)}</span>
+                    <kbd aria-hidden="true" className="case-close-key hidden md:inline-flex">
+                      esc
+                    </kbd>
+                    <span aria-hidden="true" className="case-close-x">
+                      ×
+                    </span>
                   </button>
                 </div>
 
@@ -237,30 +250,41 @@ export function CaseStudyOverlay({
                       table, then the three highlights from the shelf card, so the page answers "what was
                       hard, what works, what I learned" before the first track */}
                   <header className="grid gap-12 border-b border-line pb-12 lg:grid-cols-12 lg:gap-8">
+                    {/* v8: the title on its own row across the page; in the left column it broke
+                        inside the word ("ErasmusM / ap") */}
+                    <Dialog.Title
+                      ref={titleRef}
+                      tabIndex={-1}
+                      className="font-display text-display font-black tracking-tight wrap-anywhere font-stretch-condensed focus:outline-none lg:col-span-12"
+                    >
+                      {study.title}
+                    </Dialog.Title>
                     <div className="flex flex-col gap-6 lg:col-span-7">
-                      <Dialog.Title
-                        ref={titleRef}
-                        tabIndex={-1}
-                        className="font-display text-display font-black tracking-tight wrap-anywhere font-stretch-condensed focus:outline-none"
-                      >
-                        {study.title}
-                      </Dialog.Title>
                       <p className="max-w-prose text-lead md:text-h3">
                         <Emphasis text={study.subtitle} />
                       </p>
                       {(study.links.live || study.links.source) && (
-                        <ul className="flex flex-wrap gap-x-6 gap-y-2">
-                          {[
-                            [study.links.live, labels.live],
-                            [study.links.source, labels.source],
-                          ].map(([href, label]) =>
+                        // v8 (user: "canlı site, kaynak kod linklerini siteye özgü temada düzenle"): two
+                        // cassette labels. The live site on the tape's colour with a "playing" light,
+                        // the source as an outlined label with code brackets
+                        <ul className="flex flex-wrap gap-3">
+                          {(
+                            [
+                              [study.links.live, labels.live, "live"],
+                              [study.links.source, labels.source, "source"],
+                            ] as const
+                          ).map(([href, label, kind]) =>
                             href ? (
                               <li key={href}>
                                 <a
                                   href={href}
                                   rel="noopener noreferrer"
-                                  className="inline-flex min-h-12 items-center gap-2 font-mono text-label tracking-wide uppercase underline underline-offset-4"
+                                  data-link={kind}
+                                  className="case-link inline-flex min-h-12 items-center gap-3 px-4 font-mono text-label tracking-wide uppercase"
                                 >
+                                  <span aria-hidden="true" className="case-link-mark">
+                                    {kind === "live" ? "●" : "</>"}
+                                  </span>
                                   {label}
                                   <span aria-hidden="true">↗</span>
                                 </a>
@@ -271,7 +295,7 @@ export function CaseStudyOverlay({
                       )}
                     </div>
 
-                    <div className="flex flex-col gap-8 lg:col-span-5 lg:col-start-8 lg:pt-6">
+                    <div className="flex flex-col gap-8 lg:col-span-5 lg:col-start-8">
                       <dl className="flex flex-col font-mono text-label tracking-wide">
                         {(["role", "year", "team"] as const).map((key) => (
                           <div

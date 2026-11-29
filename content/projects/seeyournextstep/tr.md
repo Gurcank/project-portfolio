@@ -11,32 +11,29 @@ card:
 liner: "Astro 7 · MDX · Tailwind CSS 4 · Pagefind · nanostores · Vercel"
 ---
 
-## A1 · Problem
+## A1 · Neden başladım
 
-Ürün tarafında çalışmak istediğimi biliyordum ama hangi rolde olduğumdan emin değildim: Product Manager mı, Product Designer mı, Business Analyst mı? Her rolün ne bilmesi gerektiğini de bilmiyordum. Elimdeki bilgi 15.200 satırlık düz bir markdown yığınıydı: okunuyordu ama nerede kaldığım takip edilemiyor, aranamıyor, tekrar edilemiyordu. Bu yüzden her rol için kendime bir yol çizdim.
+Ürün tarafında çalışmak istediğimi biliyordum ama hangi rolde, emin değildim: Product Manager mı, Designer mı, Business Analyst mı? Elimde 15.200 satırlık düz bir markdown yığını vardı; okunuyordu ama aranmıyor, nerede kaldığım görünmüyordu. Ben de her rol için kendime bir yol çizdim.
 
-## A2 · Kullanıcı
+## A2 · Kimin için
 
-Birincil: ben ve benim gibi ürün rolleri arasında kararsız olan öğrenci ya da yeni başlayan. Rolleri yan yana görmek, birini seçmek ve "sıradaki adımım ne?" sorusuna cevap almak istiyor.
-İkincil: mühendislerle aynı dili konuşmak isteyen ürün tasarımcısı.
+Ürün rolleri arasında kararsız kalan öğrenci ya da yeni başlayan; yani önce ben. Rolleri yan yana görüp birini seçmek ve "sıradaki adımım ne?" sorusuna cevap almak istiyor. Bir de mühendislerle aynı dili konuşmak isteyen tasarımcı.
 
-## A3 · Hedef
+## A3 · Başarı neye benzer
 
-Başarı ölçütü: "Siteyi açtığımda nerede kaldığımı üç saniyede görüyorum, aradığım terimi iki saniyede buluyorum, bitirdiğim konuyu tek tıkla işaretliyorum."
+Siteyi açınca nerede kaldığımı üç saniyede görmeliyim, bir terimi iki saniyede bulmalıyım, bitirdiğim konuyu tek tıkla işaretlemeliyim. Hesap, sertifika, video ders yok.
 
-Kapsam dışı: hesap, sertifika, video ders.
+## B1 · Kararlar
 
-## B1 · Kararlar ve ödünleşimler
+1. **React yok, sayfa başına en fazla 60 KB JS.** Bu bir okuma ürünü; hafif sayfa hızlı açılıyor ve çevrimdışı okunuyor. Bütçe her derlemede denetleniyor. Bedeli: etkileşimli parçaları framework'süz yazmak.
+2. **Tek bilgi tabanı, yedi rol merceği.** Roller aynı dersleri paylaşıyor; rol yalnız sırayı ve önceliği değiştiriyor. Asıl soru "hangi rol bana uygun?" olduğu için roller aynı zeminde kıyaslanmalı. Bedeli: her ders yedi rol düşünülerek yazılıyor.
 
-1. **React yok, JS en fazla 60 KB.** _Seçtim:_ Astro ile statik site; etkileşimler sayfaya özel küçük betiklerle. Sayfa başına 60 KB JS bütçesi her derlemede denetleniyor. _Vazgeçtim:_ React ile tek sayfalık uygulamadan. _Çünkü:_ Bu bir okuma ürünü; kullanıcı zamanının çoğunu metinde geçiriyor. Hafif sayfa hızlı açılıyor ve çevrimdışı okumayı mümkün kılıyor. _Bedeli:_ Gezegen haritası gibi etkileşimli parçaları framework yardımı olmadan yazmak daha çok emek istedi.
-2. **Tek bilgi tabanı, yedi rol merceği.** _Seçtim:_ Bütün roller aynı dersleri paylaşıyor; rol yalnızca sırayı, önceliği (temel / önerilen / isteğe bağlı) ve ders içindeki "Product Manager olarak sen" kutularını değiştiriyor. _Vazgeçtim:_ Her rol için ayrı kurstan. _Çünkü:_ Asıl soru "hangi rol bana uygun?"; kullanıcı rolleri aynı zeminde karşılaştırabilmeli. _Bedeli:_ Her ders yedi rol birden düşünülerek yazılmak zorunda.
+## B2 · Ne oldu
 
-## B2 · Sonuç
+Yayında: 7 rol yolu, 31 kategori, 335 ders, 994 terim, 40 şablon; tam metin arama ve çevrimdışı okuma. Asıl kullanıcısı benim, 1 kişiye daha gösterdim. Sonucu bir metrik değil, bir karar oldu: Product Manager olmak istediğimi bu yolları çizerken netleştirdim.
 
-SeeYourNextStep yayında: 7 rol yolu, 31 kategori, 335 ders, 994 terim ve 40 doldurulmuş şablon; tam metin arama ve çevrimdışı okuma. Asıl kullanıcısı benim; 1 kişiye daha gösterdim. Sonucu bir metrik değil, bir karar oldu: bu yolları çizerken Product Manager olmak istediğimi netleştirdim.
+## B3 · Bir dahakine
 
-## B3 · Öğrendiklerim
-
-- **Kendi problemini çözmek iyi bir başlangıç ama yetmez.** Tek kullanıcıyla neyin genel bir ihtiyaç olduğunu ayıramıyorum.
-- **İçerik ürünü ölçekte zorlaşır.** 335 ders, bir ders standardı ve otomatik doğrulama olmadan tutarlı kalmazdı.
+- **Kendi problemini çözmek iyi başlangıç, ama yetmez.** Tek kullanıcıyla neyin genel ihtiyaç olduğunu ayıramıyorum.
+- **İçerik ürünü ölçekte zorlaşır.** 335 ders, bir standart ve otomatik kontrol olmadan tutarlı kalmazdı.
 - **Performans bütçesini baştan koymak, sonradan kısmaktan kolay.**

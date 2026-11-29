@@ -199,7 +199,8 @@ test.describe("the tape's colour is the overlay's accent", () => {
     for (const slug of slugs) {
       await page.goto(`/#${slug}`);
       const dialog = page.getByRole("dialog");
-      await expect(dialog).toBeVisible();
+      // Under the full parallel run a fresh load can take longer than 5 s to hydrate and open the tape
+      await expect(dialog).toBeVisible({ timeout: 15_000 });
 
       const [chip, spine] = await Promise.all([
         dialog

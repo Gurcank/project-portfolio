@@ -106,20 +106,35 @@ export default function DeskScene({ desk }: { desk: SiteCopy["hero"]["desk"] }) 
           <Sprite grid={deskPlant} palette={plantPalette} />
 
           <div className="flex flex-col items-center">
-            {/* The monitor: Claude Code open in a terminal, the deploy notification in its corner */}
+            {/*
+              The monitor (v8, user: "bilgisayarı daha gerçekçi yap"): a thin graphite bezel with a chin and
+              a power light, glass that catches the window's light, a neck and a foot, a cable to the desk.
+              On screen, a wallpaper with Claude Code open in a terminal window, the deploy notification in
+              the corner.
+            */}
             <div className="relative">
-              <div className="desk-monitor pixel-box bg-ink p-2">
+              <div className="desk-monitor">
                 {/* Three presses and it types one more line (the easter egg) */}
                 <div
                   lang="en"
                   onClick={() => setClicks((count) => count + 1)}
-                  className="desk-screen relative flex w-48 flex-col gap-1 bg-time-night p-3 pb-16 font-mono text-label text-ink-night"
+                  className="desk-screen relative p-2 pb-12 font-mono text-label text-ink-night"
                 >
-                  <span className="text-cassette-rose">✻ Claude Code</span>
-                  {desk.terminal.map((line) => (
-                    <span key={line}>{line}</span>
-                  ))}
-                  {hired && <span className="desk-egg text-cassette-mustard">{desk.egg}</span>}
+                  <div className="desk-terminal flex flex-col gap-1">
+                    <div className="desk-titlebar flex items-center gap-1 px-2 py-1">
+                      <span className="desk-light bg-cassette-rose" />
+                      <span className="desk-light bg-cassette-mustard" />
+                      <span className="desk-light bg-cassette-olive" />
+                      <span className="ml-2 text-cassette-rose">✻ Claude Code</span>
+                    </div>
+                    <div className="flex flex-col gap-1 px-2 pb-2">
+                      {desk.terminal.map((line) => (
+                        <span key={line}>{line}</span>
+                      ))}
+                      {hired && <span className="desk-egg text-cassette-mustard">{desk.egg}</span>}
+                      <span className="desk-caret" />
+                    </div>
+                  </div>
                   {hired && (
                     <span className="desk-confetti">
                       {Array.from({ length: 14 }, (_, index) => (
@@ -127,7 +142,6 @@ export default function DeskScene({ desk }: { desk: SiteCopy["hero"]["desk"] }) 
                       ))}
                     </span>
                   )}
-                  <span className="desk-caret" />
                   <div className="desk-notification absolute right-2 bottom-2 flex flex-col gap-1 rounded-sm bg-cassette-midnight px-2 py-1 text-on-cassette-midnight">
                     <span>
                       <span className="text-cassette-mustard">● </span>
@@ -136,8 +150,13 @@ export default function DeskScene({ desk }: { desk: SiteCopy["hero"]["desk"] }) 
                     <span>{message}</span>
                   </div>
                 </div>
+                <div className="desk-chin">
+                  <span className="desk-power" />
+                </div>
               </div>
-              <span className="desk-stand mx-auto block h-3 w-6 bg-ink" />
+              <span className="desk-neck" />
+              <span className="desk-foot" />
+              <span className="desk-cable" />
               <Sticker
                 grid={peace}
                 palette={peacePalette}
@@ -146,14 +165,17 @@ export default function DeskScene({ desk }: { desk: SiteCopy["hero"]["desk"] }) 
               <Sticker
                 grid={yinYang}
                 palette={yinYangPalette}
-                className="absolute -right-3 bottom-6 w-6 rotate-12"
+                className="absolute -right-3 bottom-12 w-6 rotate-12"
               />
             </div>
-            {/* The keyboard, in front of the monitor */}
-            <span className="desk-keyboard mt-1 block h-3 w-40" />
+            {/* The keyboard and the mouse, in front of the monitor */}
+            <div className="mt-1 flex items-end gap-2">
+              <span className="desk-keyboard block h-3 w-40" />
+              <span className="desk-mouse" />
+            </div>
           </div>
           {/* Balances the plant on the other side of the monitor */}
-          <span className="w-16" />
+          <span className="w-4" />
         </div>
         {/* The desk top: the same wood as the room's shelves */}
         <div className="desk-top" />

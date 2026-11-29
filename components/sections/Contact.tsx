@@ -12,26 +12,29 @@ type ContactProps = {
 
 const EMAIL_ID = "contact-email";
 
+// v8: the three actions look alike (the copy button's outlined label), so the row reads as one set
 const linkClass =
-  "inline-flex min-h-12 items-center gap-2 font-mono text-label tracking-wide uppercase underline decoration-line underline-offset-4 transition-colors duration-(--duration-fast) hover:decoration-ink";
+  "inline-flex min-h-12 items-center gap-2 rounded-sm border border-ink px-4 font-mono text-label tracking-wide uppercase transition-colors duration-(--duration-fast) hover:bg-ink hover:text-paper";
 
 /*
  * The address itself is the biggest thing here: it works as a mailto link, and stays selectable
- * text when the clipboard is refused. Secondary actions sit in one quiet row under it.
+ * text when the clipboard is refused. Secondary actions sit in one row under it. v8 (user: "iletişim
+ * kısmını genel siteye uygun olacak şekilde gözden geçir"): the heading on its own line like every other
+ * section, the address and actions on the left, the painting hung on the right at the address's height.
  */
 export function Contact({ profile, heading, labels }: ContactProps) {
   return (
     <section id="contact" aria-labelledby="contact-heading" data-time="dusk">
-      <div className="relative mx-auto grid max-w-page gap-8 px-(--gutter) py-24 md:py-32 xl:grid-cols-12 xl:gap-12">
+      <div className="relative mx-auto grid max-w-page gap-12 px-(--gutter) py-24 md:py-32 lg:grid-cols-12 lg:gap-8">
         <DecorSlot name="contact-right" side="right" />
         <h2
           id="contact-heading"
-          className="font-display text-h1 font-black font-stretch-condensed xl:col-span-5"
+          className="font-display text-h1 font-black font-stretch-condensed lg:col-span-12"
         >
           <WaveText text={heading} />
         </h2>
 
-        <div className="flex flex-col gap-8 xl:col-span-7">
+        <div className="flex flex-col gap-8 lg:col-span-7">
           <a
             id={EMAIL_ID}
             href={`mailto:${profile.email}`}
@@ -66,8 +69,11 @@ export function Contact({ profile, heading, labels }: ContactProps) {
             </li>
           </ul>
         </div>
-        {/* v3: a painting on the dusk wall, under the heading */}
-        <RoomFrame name="contact-painting" className="xl:col-span-5" />
+        {/* v3: a painting on the dusk wall; v8: beside the address, not under the heading */}
+        <RoomFrame
+          name="contact-painting"
+          className="lg:col-span-4 lg:col-start-9 lg:justify-self-end"
+        />
       </div>
     </section>
   );

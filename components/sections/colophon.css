@@ -22,3 +22,17 @@
 .credits[open] .credits-chevron {
   rotate: 90deg;
 }
+
+/* v8: the numbers as a ruled two-by-two table, like the track grid on the back of a J-card */
+.colophon-stats > div {
+  border-top: calc(var(--spacing) * 0.25) solid var(--color-line);
+}
+
+.colophon-stats > div:nth-child(odd) {
+  padding-right: calc(var(--spacing) * 6);
+}
+
+.colophon-stats > div:nth-child(even) {
+  padding-left: calc(var(--spacing) * 6);
+  border-left: calc(var(--spacing) * 0.25) solid var(--color-line);
+}
