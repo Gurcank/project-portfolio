@@ -1,9 +1,9 @@
-## Durum: v8 "Ses" `slice/v8-voice` dalında, commit edilmedi (2026-11-29); yeni metin onaylandı ve sitede. v5 + v6 + v7 canlıda (commit `ce43971`, 2026-11-28). Kullanıcıda: SeeYourNextStep kısaltılmış kart cümlesi, GitHub metinleri ve 7 video alt yazısı onayı, IDD ORG kapak izni, Umami ID, 30 sn testi, ekran okuyucu turu, gerçek telefonda ray/sheet denemesi. PSI API 429.
+## Durum: v8 "Ses" canlıda (commit `02dc772`, 2026-11-29). Kullanıcıda: SeeYourNextStep kısaltılmış kart cümlesi ve 7 video alt yazısı onayı, IDD ORG kapak izni, Umami ID, 30 sn testi, ekran okuyucu turu, gerçek telefonda yapboz / ray / sheet denemesi. PSI API 429.
 
-**Canlı:** https://gurcankaradag.vercel.app (v7, commit `ce43971`) · **Repo:** https://github.com/Gurcank/project-portfolio (public) · Vercel projesi `project-portfolio` (takım: gurcanks-projects), production branch `main`, Node 24.x.
-**Branch:** `main` (slice/v6-desk, v5 commit'iyle birlikte fast-forward ile merge edildi).
+**Canlı:** https://gurcankaradag.vercel.app (v8, commit `02dc772`) · **Repo:** https://github.com/Gurcank/project-portfolio (public) · Vercel projesi `project-portfolio` (takım: gurcanks-projects), production branch `main`, Node 24.x.
+**Branch:** `main` (slice/v8-voice fast-forward ile merge edildi).
 
-### v8 · Ses (dalda, commit bekliyor)
+### v8 · Ses (canlıda)
 
 - **Kullanıcı istekleri (2026-11-29):** bilgisayar daha gerçekçi; Hakkımda notları masaüstünde de mobildeki gibi; Türk bayrağı siteden kalksın; tüm metin yeni bir sesle (sempatik, iyi kalpli, yabancılarla sessiz / arkadaşlarla konuşkan, zorlama espri yok, biraz havalı, zeki), sade ve okunası, proje sayfaları dahil; araçlar birbirine geçen bir yapboz; "Son güncellenen depolar" kalksın; proje sayfasında modern bir kapat düğmesi, siteye özgü canlı site / kaynak kod linkleri, ekran görüntüsü ve videoya çerçeve (video sinema temalı); beceriler tamamlanmış hissettirsin; Colophon'un sağı boş; tablolar ve pixel polaroidler iyi yerleşmemiş, polaroidler raflara; iletişimi siteye uydur. Kararlar (AskUserQuestion): önce metin taslağı sonra uygula, Kuşadası'na metin yok, beceriler için arma panosu, iletişim için sadece düzen.
 - **Metin:** `docs/drafts/v8-copy.md` (TR + EN, yaklaşık yarı uzunluk, yeni bölüm başlıkları: Neden başladım · Kimin için · Başarı neye benzer · Kararlar · Ne oldu · Bir dahakine) kullanıcı tarafından onaylandı ve `content/site` + yedi `content/projects/*/{tr,en}.md` gövdesine taşındı (proje gövdeleri taslaktan bir script ile, birebir). Kararlar artık kalın başlık + düz cümle (Seçtim/Vazgeçtim etiketleri yok). Araçlara el yazısı ipucu satırı. Telefonda hero "ben kimim" bir boy küçük ve aralıklar sıkı: 375 × 667'de "Bana yaz" dock'un üstünde kalıyor.
@@ -13,7 +13,7 @@
 - **Colophon:** sağ sütunda 2 × 2 rakam tablosu, tablo, krediler. **İletişim:** başlık kendi satırında, solda adres + aynı stilde üç düğme, sağda tablo adresin hizasında.
 - **Polaroidler:** 7 mekân çizimi raflara bantlı polaroid oldu (işler rafı 3, ilkeler rafı 4; Hakkımda rafı zaten dolu); boyutları raf pikseline bağlı, kenar boşlukları artık yalnız pusula ve küre.
 - **Doğrulama (yerel):** `format:check`, `lint`, `typecheck`, `check:tokens` (118), `test` 229/229, `build`, `test:e2e` tam koşu yeşil (yeni `v8-voice.spec.ts`; d8 testi artık görünmeyen, kapalı kredileri saymıyor: `checkVisibility`). Ağırlık: ana sayfa HTML 63,1 → 59,1 KB gzip (depo listesi gitti, metin kısaldı), CSS 18,0 → 19,4 KB gzip. Ekran görüntüleri `artifacts/v8-*` (375 / 768 / 1280), `home-*`, `en-*`.
-- **Yapılmadı:** gerçek telefonda yapboz denemesi, PSI, ekran okuyucu turu, Vercel preview (commit/push onayı bekleniyor).
+- **Yapılmadı:** gerçek telefonda yapboz denemesi, PSI, ekran okuyucu turu. Preview READY, ardından main'e merge (2026-11-29).
 
 ### v7 · Kalem ve gökyüzü (canlıda)
 
