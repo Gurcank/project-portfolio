@@ -1,9 +1,9 @@
-## Durum: v9 "El işi" `slice/v9-craft` dalında, commit edilmedi (2026-11-30). v8 canlıda (commit `02dc772`). Kullanıcıda: SeeYourNextStep kısaltılmış kart cümlesi ve 7 video alt yazısı onayı, IDD ORG kapak izni, Umami ID, 30 sn testi, ekran okuyucu turu, gerçek telefonda yapboz / çıkartma / sheet denemesi. PSI API 429.
+## Durum: v9 "El işi" canlıda (commit `ae43a35`, 2026-11-30). Kullanıcıda: SeeYourNextStep kısaltılmış kart cümlesi ve 7 video alt yazısı onayı, IDD ORG kapak izni, Umami ID, 30 sn testi, ekran okuyucu turu, gerçek telefonda yapboz / çıkartma / sheet denemesi. PSI API 429.
 
-**Canlı:** https://gurcankaradag.vercel.app (v8, commit `02dc772`) · **Repo:** https://github.com/Gurcank/project-portfolio (public) · Vercel projesi `project-portfolio` (takım: gurcanks-projects), production branch `main`, Node 24.x.
-**Branch:** `main` (slice/v8-voice fast-forward ile merge edildi).
+**Canlı:** https://gurcankaradag.vercel.app (v9, commit `ae43a35`) · **Repo:** https://github.com/Gurcank/project-portfolio (public) · Vercel projesi `project-portfolio` (takım: gurcanks-projects), production branch `main`, Node 24.x.
+**Branch:** `main` (slice/v9-craft fast-forward ile merge edildi).
 
-### v9 · El işi (dalda, commit bekliyor)
+### v9 · El işi (canlıda)
 
 - **Kullanıcı istekleri (2026-11-30):** intro perdesi daha uzun ve daha iyi; canlı site / kaynak kod yeni pencerede; kapat ve "Rafa dön" el işi gibi (kolaj, bileklik; kullanıcının son bir yılda yaptığı el işleri: maske boyama, balkabağı oyma, bileklik, kolaj); sinema perdesi daha iyi; A/B yüzü bir kaset kâğıdında yazıyormuş gibi; "Sıradaki kaset"te hover yok, harflerin etrafında ip; notlar gerçekten elle yazılmış gibi ve doğru yeri gösteren oklarla; beceriler Framer PeelableStickers gibi sürüklenebilir; yapboz gerçekten oynanabilir; GitHub son 30 gün, gün gün; hedefler ve eğitim zenginleşsin; hero masası havada durmasın, gerçek bir oda gibi; iletişim butonları ortak dilde. Kararlar (AskUserQuestion): landing = intro perdesi, ortak dil kolaj + bileklik "Rafa dön", eğitim biletler, hedef boş kaset GK-08 + yol haritası, GitHub'ın yanına başka bir şey yok.
 - **Ortak dil (`components/craft`):** `CutoutWord` (her harf ayrı kâğıt, yazı tipi, eğim), `CutoutLead` (ilk harf dergiden), `BeadWord` (boncuklu bileklik), `collage.css` (makas kesimi kenar, bant, yırtık ×). Kapat, Rafa dön, iletişimin üç butonu, Karıştır / Toparla bu dilde.
@@ -12,7 +12,7 @@
 - **Ayrı oturumlarda (aynı klasörde, birlikte doğrulandı):** intro perdesi ~4,45 sn tek sahne (şafak, lamba, oturan avatar, deck'e giren kaset, etikette üç kelime, damga, kağıt buruşması); hero masası bir oda köşesinde (zemin, süpürgelik, masa ayakları ve çekmece, halı üstünde sandalye, gölgeler).
 - **Yeni token:** `--color-ink-day` (kolaj kâğıtları ve boncuklar gece bölümünde de gündüz renklerinde kalsın diye).
 - **Doğrulama (yerel):** `format:check`, `lint`, `typecheck`, `check:tokens` (122), `test` 236/236 (yeni `puzzle.test.ts`, `github.test.ts` gün gün), `build`, `test:e2e` 233/233 (yeni `v9-craft.spec.ts`; d3 her kasette sayfayı gerçekten yeniden yüklüyor). Ağırlık: ana sayfa HTML 59,1 → 61,8 KB gzip, CSS 19,4 → 22,8 KB gzip. Ekran görüntüleri `artifacts/v9-*` (375 / 768 / 1280), `home-*`, `en-*`.
-- **Yapılmadı:** gerçek telefonda yapboz ve çıkartma denemesi, PSI, ekran okuyucu turu, Vercel preview (commit/push onayı bekleniyor).
+- **Yapılmadı:** gerçek telefonda yapboz ve çıkartma denemesi, PSI, ekran okuyucu turu. Preview READY, ardından main'e merge (2026-11-30).
 
 ### v8 · Ses (canlıda)
 
