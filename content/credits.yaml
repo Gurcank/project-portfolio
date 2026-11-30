@@ -43,6 +43,15 @@
   license: SIL OFL 1.1
   licenseUrl: https://github.com/google/fonts/blob/main/ofl/caveat/OFL.txt
   usedFor:
+    tr: Post-it'ler ve el yazısı etiketler
+    en: Sticky notes and handwritten labels
+- kind: font
+  name: Kalam
+  author: Indian Type Foundry
+  source: https://fonts.google.com/specimen/Kalam
+  license: SIL OFL 1.1
+  licenseUrl: https://github.com/google/fonts/blob/main/ofl/kalam/OFL.txt
+  usedFor:
     tr: Kenar notları
     en: Margin notes
 - kind: photo

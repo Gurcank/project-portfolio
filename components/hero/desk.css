@@ -12,7 +12,7 @@
 
 @keyframes desk-cursor-move {
   from {
-    transform: translate(calc(var(--spacing) * 24), calc(var(--spacing) * 16));
+    transform: translate(calc(var(--spacing) * -24), calc(var(--spacing) * 16));
   }
 }
 
@@ -26,7 +26,13 @@
   animation: desk-notify-in var(--duration-slow) var(--ease-out) calc(var(--duration-slow) * 2) both;
 }
 
+/*
+ * v9: the cursor comes up from the keyboard side and rests just past "$ claude", under the title bar, so
+ * its label lies on the empty end of that line (the shortest in both languages), over no other text
+ */
 .desk-cursor {
+  top: calc(var(--spacing) * 30);
+  left: calc(var(--spacing) * 58);
   animation: desk-cursor-move calc(var(--duration-slow) * 3) var(--ease-in-out)
     calc(var(--duration-slow) * 3) both;
 }
@@ -35,11 +41,209 @@
   animation: desk-click var(--duration-fast) var(--ease-out) calc(var(--duration-slow) * 6) both;
 }
 
-/* The desk top: a wooden board under the monitor, like the room's shelves */
-.desk-top {
+/*
+ * The room (v9, user: the desk "floats in the air"). Three heights, measured from the top of the scene
+ * box (h-96), place everything: the back edge of the desk top, the line where the wall meets the floor,
+ * and the line the desk and the chair stand on, a little in front of the wall. The floor reaches ten
+ * steps below the box, into the hero's bottom padding (bottom-16 from lg), and the room reaches left
+ * only below the intro lines, so nothing in it ever lies over the hero text.
+ */
+.desk-scene {
+  --desk-surface: calc(var(--spacing) * 74);
+  --desk-wall-foot: calc(var(--spacing) * 94);
+  --desk-stand-line: calc(var(--spacing) * 101);
+  /* Only the screen answers the pointer (the egg); the rest of the room never catches a click */
+  pointer-events: none;
+}
+
+/* The floor and the baseboard run wider than the desk and fade out at both ends, so the room has no edge */
+.desk-floor,
+.desk-baseboard {
+  position: absolute;
+  left: calc(var(--spacing) * -80);
+  right: 0;
+  mask-image: linear-gradient(
+    to right,
+    var(--color-transparent),
+    var(--color-ink) 45%,
+    var(--color-ink) 94%,
+    var(--color-transparent)
+  );
+}
+
+/* The same wood as the shelves and the desk (tape), thinned so the page's morning paper shows through */
+.desk-floor {
+  top: var(--desk-wall-foot);
+  height: calc(var(--spacing) * 12);
+  background-color: color-mix(in oklab, var(--color-tape) 16%, var(--color-transparent));
+  /* Floorboards: a seam every three steps, rows running away from the wall */
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--color-transparent) 0 calc(var(--spacing) * 2.75),
+    color-mix(in oklab, var(--color-tape) 22%, var(--color-transparent)) calc(var(--spacing) * 2.75)
+      calc(var(--spacing) * 3)
+  );
+  /* …and the floor fades into the page before the next section starts */
+  mask-image:
+    linear-gradient(
+      to right,
+      var(--color-transparent),
+      var(--color-ink) 45%,
+      var(--color-ink) 94%,
+      var(--color-transparent)
+    ),
+    linear-gradient(to bottom, var(--color-ink) 40%, var(--color-transparent));
+  mask-composite: intersect;
+}
+
+.desk-baseboard {
+  top: calc(var(--desk-wall-foot) - var(--spacing) * 3);
   height: calc(var(--spacing) * 3);
+  background-color: color-mix(in oklab, var(--color-tape) 14%, var(--color-paper));
+  border-top: calc(var(--spacing) * 0.5) solid
+    color-mix(in oklab, var(--color-tape) 35%, var(--color-paper));
+}
+
+/* The rug lies on the floor under the chair and the desk's leg */
+.desk-rug {
+  position: absolute;
+  left: calc(var(--spacing) * -24);
+  top: calc(var(--desk-stand-line) - var(--room-pixel) * 3);
+}
+
+/* Soft contact shadows: what keeps the desk and the chair on the floor rather than in the air */
+.desk-shadow {
+  position: absolute;
+  top: calc(var(--desk-stand-line) - var(--spacing) * 1.5);
+  height: calc(var(--spacing) * 3);
+  background-image: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--color-ink) 28%, var(--color-transparent)),
+    var(--color-transparent)
+  );
+}
+
+.desk-shadow-desk {
+  left: calc(var(--spacing) * -2);
+  right: calc(var(--spacing) * -2);
+}
+
+.desk-shadow-chair {
+  right: calc(100% + var(--spacing) * 1);
+  width: calc(var(--room-pixel) * 16);
+}
+
+/* The desk: top, leg and pedestal in the wood of the room's shelves (tape) */
+.desk-frame {
+  position: absolute;
+  inset-inline: 0;
+  top: var(--desk-surface);
+  height: calc(var(--desk-stand-line) - var(--desk-surface));
+}
+
+/* The top seen a little from above: a lighter surface going back to the wall, then the darker front edge */
+.desk-top {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: calc(var(--spacing) * 8);
+  border-radius: var(--radius-sm);
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--color-tape) 72%, var(--color-paper)) 0 calc(var(--spacing) * 5),
+    var(--color-tape) calc(var(--spacing) * 5)
+  );
+  box-shadow: var(--shadow-note);
+}
+
+.desk-leg,
+.desk-pedestal {
+  position: absolute;
+  top: calc(var(--spacing) * 8);
+  bottom: 0;
+}
+
+.desk-leg {
+  left: calc(var(--spacing) * 3);
+  width: calc(var(--spacing) * 3);
+  background-color: color-mix(in oklab, var(--color-tape) 85%, var(--color-ink));
+}
+
+/* Two drawers, each with a pale knob, under the monitor's side of the desk */
+.desk-pedestal {
+  right: calc(var(--spacing) * 3);
+  width: calc(var(--spacing) * 24);
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: calc(var(--spacing) * 1);
+  padding: calc(var(--spacing) * 1);
+  background-color: color-mix(in oklab, var(--color-tape) 85%, var(--color-ink));
+}
+
+.desk-drawer {
+  position: relative;
+  border-radius: var(--radius-sm);
   background-color: var(--color-tape);
-  box-shadow: 0 calc(var(--spacing) * 2) 0 calc(var(--spacing) * -1) var(--color-line);
+}
+
+.desk-drawer::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 1);
+  translate: -50% -50%;
+  border-radius: var(--radius-full);
+  background-color: var(--color-line);
+}
+
+/* The chair stands beside the desk, on the same line, its wheels on the rug */
+.desk-chair {
+  position: absolute;
+  right: calc(100% + var(--spacing) * 1);
+  bottom: calc(100% - var(--desk-stand-line));
+}
+
+/* The plant stands in the middle of the desk top's depth, on its left corner */
+.desk-plant {
+  position: absolute;
+  left: calc(var(--spacing) * 3);
+  bottom: calc(100% - var(--desk-surface) - var(--spacing) * 3);
+}
+
+/* The monitor's foot stands at the back of the desk top, on the right, clear of the board's notes */
+.desk-stand {
+  position: absolute;
+  left: calc(var(--spacing) * 33);
+  bottom: calc(100% - var(--desk-surface) - var(--spacing) * 1);
+}
+
+/* The keyboard and the mouse lie at the front of the desk top, centred under the screen */
+.desk-keys {
+  position: absolute;
+  left: calc(var(--spacing) * 44);
+  bottom: calc(100% - var(--desk-surface) - var(--spacing) * 4.5);
+}
+
+/*
+ * The window hangs higher than the board, as windows do: its top rises ten steps over the scene box, beside
+ * the name, never over it (the name ends left of the window at 1024, 1280 and 1440). A wooden sill under it.
+ */
+.desk-window {
+  top: calc(var(--spacing) * -10);
+}
+
+.desk-window::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(var(--spacing) * -2);
+  right: calc(var(--spacing) * -2);
+  height: calc(var(--spacing) * 2);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-tape);
+  box-shadow: var(--shadow-note);
 }
 
 /*
@@ -59,8 +263,9 @@
 
 /* The terminal answers a press (the easter egg) */
 .desk-screen {
-  /* Wide enough for the prompt on one line, so the monitor stays short of the cork board */
-  width: calc(var(--spacing) * 56);
+  /* Wide enough for the prompt on one line (v9: at 56 the label's letter spacing wrapped it), so the
+     monitor stays short and the desk under it can stand at a believable height */
+  width: calc(var(--spacing) * 60);
   pointer-events: auto;
   cursor: pointer;
   overflow: hidden;

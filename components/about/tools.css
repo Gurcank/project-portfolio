@@ -19,7 +19,8 @@
   flex-wrap: wrap;
   align-content: flex-start;
   gap: calc(var(--spacing) * 3);
-  height: calc(var(--spacing) * 80);
+  /* v9: room for a frame in the middle and nine pieces lying around it */
+  height: calc(var(--spacing) * 96);
   padding: calc(var(--spacing) * 4);
   border-radius: var(--radius-md);
   background-color: var(--color-pine);
@@ -100,14 +101,15 @@
   );
 }
 
-.tool-piece-shape path {
-  fill: var(--brick);
-  stroke: color-mix(in oklab, var(--color-ink) 30%, var(--brick));
+/* v9: the piece shows its part of the picture; the edge is a thin cut line around it */
+.tool-piece-edge {
+  fill: none;
+  stroke: color-mix(in oklab, var(--color-ink) 45%, var(--color-transparent));
   stroke-width: 1.5;
 }
 
 /* Keyboard focus follows the piece's own outline */
-.tool-piece:focus-visible .tool-piece-shape path {
+.tool-piece:focus-visible .tool-piece-edge {
   stroke: var(--color-paper);
   stroke-width: 3;
 }
@@ -140,4 +142,53 @@
 [data-brick="4"]:is(.tool-tile, .tool-piece) {
   --brick: var(--color-paper);
   --on-brick: var(--color-ink);
+}
+
+/* v9: the picture's colours (ToolPuzzle Picture): the sea from the Kuşadası window at noon */
+.pic-sky {
+  fill: var(--color-sky-day);
+}
+
+.pic-sun {
+  fill: var(--color-cassette-mustard);
+}
+
+.pic-hill {
+  fill: var(--color-cassette-olive);
+}
+
+.pic-sea {
+  fill: var(--color-cassette-petrol);
+}
+
+.pic-wave {
+  fill: color-mix(in oklab, var(--color-paper) 55%, var(--color-cassette-petrol));
+}
+
+.pic-sand {
+  fill: color-mix(in oklab, var(--color-paper) 70%, var(--color-cassette-mustard));
+}
+
+/* The tool's name on a scrap of paper on its piece, so it reads over any part of the picture */
+.tool-piece-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1);
+  padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 1.5);
+  border-radius: var(--radius-sm);
+  background-color: color-mix(in oklab, var(--color-paper) 92%, var(--color-transparent));
+  color: var(--color-ink);
+}
+
+/* Where the finished puzzle goes: a dashed pencil outline on the felt */
+.tool-frame {
+  position: absolute;
+  border: calc(var(--spacing) * 0.5) dashed
+    color-mix(in oklab, var(--color-paper) 40%, var(--color-transparent));
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+}
+
+.tool-mat[data-solved="true"] .tool-frame {
+  border-color: var(--color-cassette-mustard);
 }

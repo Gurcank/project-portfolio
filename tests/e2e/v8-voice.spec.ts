@@ -38,7 +38,7 @@ test.describe("about", () => {
     await page.waitForLoadState("networkidle");
     const mat = page.locator("#about .tool-mat");
     await expect(mat).toHaveAttribute("data-ready", "true");
-    const pieces = mat.locator("> li");
+    const pieces = mat.locator("> li.tool-piece");
     await pieces.first().scrollIntoViewIfNeeded();
     const first = (await pieces.nth(0).boundingBox())!;
     const second = (await pieces.nth(1).boundingBox())!;
@@ -63,12 +63,13 @@ test.describe("about", () => {
 });
 
 test.describe("case study", () => {
-  test("a close pill with the Escape keycap, still named 'Kapat (Esc)'", async ({ page }) => {
+  // v9: the pill became a collage scrap (cut-out letters, torn cross); the name is unchanged
+  test("the close button is still named 'Kapat (Esc)' and closes the tape", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/#erasmusmap");
     const close = page.getByRole("button", { name: "Kapat (Esc)" });
     await expect(close).toBeVisible();
-    await expect(close.locator("kbd")).toHaveText("esc");
+    await expect(close.locator(".cutout-letter")).toHaveCount(5);
     await close.click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
@@ -94,6 +95,7 @@ test.describe("colophon and contact", () => {
     await expect(stats.locator("dd")).toHaveText(["9", "29", "1", "212"]);
   });
 
+  // v9: the shared style is now the collage label
   test("contact: the heading on its own row, three actions in one style", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
@@ -103,7 +105,7 @@ test.describe("colophon and contact", () => {
     expect(email.y).toBeGreaterThan(heading.y + heading.height - 1);
     for (const name of ["E-postayı kopyala", "LinkedIn", "GitHub"]) {
       const action = contact.getByRole(name === "E-postayı kopyala" ? "button" : "link", { name });
-      await expect(action).toHaveCSS("border-top-style", "solid");
+      await expect(action).toHaveClass(/collage-btn/);
     }
   });
 });

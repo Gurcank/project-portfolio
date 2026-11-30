@@ -91,10 +91,14 @@ export function CaseStudyPanel({ project, labels }: CaseStudyPanelProps) {
       {/* v5: the product moving. Nothing downloads until the reader presses play (preload none); no
           autoplay, so reduced motion needs nothing extra. Muted and silent by nature: no captions track
           is needed, the visible caption says what it shows */}
-      {/* v8 (user: "videoya sinema gibi bir tema"): the loop plays on a cinema screen between two
-          curtains, its caption a ticket stub */}
+      {/* v8 (user: "videoya sinema gibi bir tema"); v9 ("perdeyi geliştir"): a small picture house.
+          A valance with a fringe, two velvet curtains gathered by gold cords, a spotlit screen, a stage
+          edge; the caption is the ticket stub */}
       {video && (
         <figure className="cinema flex flex-col items-center gap-4">
+          <span aria-hidden="true" className="cinema-valance" />
+          <span aria-hidden="true" className="cinema-curtain cinema-curtain-left" />
+          <span aria-hidden="true" className="cinema-curtain cinema-curtain-right" />
           <div className="cinema-screen w-full">
             <video
               controls
@@ -117,6 +121,7 @@ export function CaseStudyPanel({ project, labels }: CaseStudyPanelProps) {
             </span>
             <span>{video.label}</span>
           </figcaption>
+          <span aria-hidden="true" className="cinema-stage" />
         </figure>
       )}
       <div className="grid gap-12 lg:grid-cols-12">

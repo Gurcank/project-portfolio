@@ -141,6 +141,7 @@ export function HomeView({
           openLabel={copy.microcopy.cassette.open}
           portrait={portrait}
           githubUrl={profile.github}
+          locale={locale}
         />
         <DayNightSeam />
         <Colophon

@@ -7,7 +7,13 @@ import { PixelCanvas } from "@/components/pixel/canvas";
 import { PixelSprite } from "@/components/pixel/PixelSprite";
 import { gridSize, pixelFill, type PixelGrid, type PixelPalette } from "@/components/pixel/pixel";
 import { plantBase, plantLeaves, plantPalette } from "@/components/pixel/sprites/plant";
-import { morningWindow, windowPalette } from "@/components/pixel/sprites/room";
+import {
+  deskChair,
+  morningWindow,
+  roomPalette,
+  rug,
+  windowPalette,
+} from "@/components/pixel/sprites/room";
 import { peace, peacePalette, yinYang, yinYangPalette } from "@/components/pixel/sprites/symbols";
 import type { SiteCopy } from "@/lib/content";
 
@@ -70,9 +76,16 @@ const CLICKS_TO_HIRE = 3;
 /**
  * The hero's work desk (INS-04 + INS-23, SPEC §8; v6 user: "masam üzerinde bitki ve setupım, önümde
  * pencere, masaüstümde Claude Code açık, bir de mantar pano ve post-it'ler"; v7: the ticket and the mug
- * are gone). On the wall: a cork board with four notes, the morning window. On the desk: the plant, the
- * monitor with Claude Code open and the Vercel notification in its corner, the keyboard. The "Claude"
- * cursor drifts to the screen and taps it, once.
+ * are gone). v9 (user: the desk "floats in the air"): a corner of the room, with a floor, a baseboard, a
+ * desk on a leg and a drawer pedestal, a chair beside it on a rug, shadows on the floor. On the wall, hung
+ * above the desk and partly behind the monitor as they would be: the cork board with four notes, and the
+ * morning window on its sill, higher up. On the desk: the plant, the monitor with Claude Code open and
+ * the Vercel notification in its corner, the keyboard and the mouse. The "Claude" cursor drifts to the
+ * screen and taps it, once.
+ *
+ * The scene's box stays 384 × 384, the room the hero leaves beside its text. The floor, the rug and the
+ * chair reach past it, left into the empty space under the intro lines and down into the hero's bottom
+ * padding, and the window up beside the name; none of them over any text (desk.css has the measures).
  *
  * Easter egg: press the terminal three times and it types one more line, "hire gurcan ✓", while a little
  * pixel confetti falls (not with reduced motion). Decor: hidden from assistive tech and never in the tab
@@ -85,8 +98,17 @@ export default function DeskScene({ desk }: { desk: SiteCopy["hero"]["desk"] }) 
 
   return (
     <div aria-hidden="true" className="desk-scene relative h-96 w-96" data-hired={hired}>
-      {/* The wall: the cork board on the left, the window on the right */}
-      <div className="desk-board absolute top-0 left-0 grid w-48 grid-cols-2 gap-2 p-3">
+      {/* The room: where the wall meets the floor, the rug, the shadows the furniture casts */}
+      <span className="desk-baseboard" />
+      <span className="desk-floor" />
+      <span className="desk-rug">
+        <Sprite grid={rug} palette={roomPalette} />
+      </span>
+      <span className="desk-shadow desk-shadow-desk" />
+      <span className="desk-shadow desk-shadow-chair" />
+
+      {/* The wall: the cork board on the left, the window on its sill on the right */}
+      <div className="desk-board absolute top-0 left-2 grid w-36 grid-cols-2 gap-2 p-2">
         {desk.board.map((note, index) => (
           <p
             key={note}
@@ -96,92 +118,99 @@ export default function DeskScene({ desk }: { desk: SiteCopy["hero"]["desk"] }) 
           </p>
         ))}
       </div>
-      <div className="desk-window absolute top-0 right-0">
+      <div className="desk-window absolute right-0">
         <Sprite grid={morningWindow} palette={windowPalette} />
       </div>
 
-      {/* The desk: plant, monitor and keyboard, standing on the wooden top */}
-      <div className="absolute inset-x-0 bottom-0">
-        <div className="flex items-end justify-between gap-3 px-2">
-          <Sprite grid={deskPlant} palette={plantPalette} />
-
-          <div className="flex flex-col items-center">
-            {/*
-              The monitor (v8, user: "bilgisayarı daha gerçekçi yap"): a thin graphite bezel with a chin and
-              a power light, glass that catches the window's light, a neck and a foot, a cable to the desk.
-              On screen, a wallpaper with Claude Code open in a terminal window, the deploy notification in
-              the corner.
-            */}
-            <div className="relative">
-              <div className="desk-monitor">
-                {/* Three presses and it types one more line (the easter egg) */}
-                <div
-                  lang="en"
-                  onClick={() => setClicks((count) => count + 1)}
-                  className="desk-screen relative p-2 pb-12 font-mono text-label text-ink-night"
-                >
-                  <div className="desk-terminal flex flex-col gap-1">
-                    <div className="desk-titlebar flex items-center gap-1 px-2 py-1">
-                      <span className="desk-light bg-cassette-rose" />
-                      <span className="desk-light bg-cassette-mustard" />
-                      <span className="desk-light bg-cassette-olive" />
-                      <span className="ml-2 text-cassette-rose">✻ Claude Code</span>
-                    </div>
-                    <div className="flex flex-col gap-1 px-2 pb-2">
-                      {desk.terminal.map((line) => (
-                        <span key={line}>{line}</span>
-                      ))}
-                      {hired && <span className="desk-egg text-cassette-mustard">{desk.egg}</span>}
-                      <span className="desk-caret" />
-                    </div>
-                  </div>
-                  {hired && (
-                    <span className="desk-confetti">
-                      {Array.from({ length: 14 }, (_, index) => (
-                        <span key={index} style={{ ["--i" as string]: index }} />
-                      ))}
-                    </span>
-                  )}
-                  <div className="desk-notification absolute right-2 bottom-2 flex flex-col gap-1 rounded-sm bg-cassette-midnight px-2 py-1 text-on-cassette-midnight">
-                    <span>
-                      <span className="text-cassette-mustard">● </span>
-                      <span className="font-bold">{source}</span>
-                    </span>
-                    <span>{message}</span>
-                  </div>
-                </div>
-                <div className="desk-chin">
-                  <span className="desk-power" />
-                </div>
-              </div>
-              <span className="desk-neck" />
-              <span className="desk-foot" />
-              <span className="desk-cable" />
-              <Sticker
-                grid={peace}
-                palette={peacePalette}
-                className="absolute -top-4 -left-4 w-8 -rotate-6"
-              />
-              <Sticker
-                grid={yinYang}
-                palette={yinYangPalette}
-                className="absolute -right-3 bottom-12 w-6 rotate-12"
-              />
-            </div>
-            {/* The keyboard and the mouse, in front of the monitor */}
-            <div className="mt-1 flex items-end gap-2">
-              <span className="desk-keyboard block h-3 w-40" />
-              <span className="desk-mouse" />
-            </div>
-          </div>
-          {/* Balances the plant on the other side of the monitor */}
-          <span className="w-4" />
-        </div>
-        {/* The desk top: the same wood as the room's shelves */}
-        <div className="desk-top" />
+      {/* The desk: a wooden top with depth, a leg on the left, a drawer pedestal on the right */}
+      <div className="desk-frame">
+        <span className="desk-top" />
+        <span className="desk-leg" />
+        <span className="desk-pedestal">
+          <span className="desk-drawer" />
+          <span className="desk-drawer" />
+        </span>
       </div>
 
-      <div className="desk-cursor absolute top-24 left-48 flex items-start gap-1">
+      {/* The chair, pulled out beside the desk */}
+      <div className="desk-chair">
+        <Sprite grid={deskChair} palette={roomPalette} />
+      </div>
+
+      <div className="desk-plant">
+        <Sprite grid={deskPlant} palette={plantPalette} />
+      </div>
+
+      {/*
+        The monitor (v8, user: "bilgisayarı daha gerçekçi yap"): a thin graphite bezel with a chin and a
+        power light, glass that catches the window's light, a neck and a foot, a cable to the desk. On
+        screen, a wallpaper with Claude Code open in a terminal window, the deploy notification in the
+        corner. Its foot stands at the back of the desk top.
+      */}
+      <div className="desk-stand">
+        <div className="desk-monitor">
+          {/* Three presses and it types one more line (the easter egg) */}
+          <div
+            lang="en"
+            onClick={() => setClicks((count) => count + 1)}
+            className="desk-screen relative p-2 pb-12 font-mono text-label text-ink-night"
+          >
+            <div className="desk-terminal flex flex-col gap-1">
+              <div className="desk-titlebar flex items-center gap-1 px-2 py-1">
+                <span className="desk-light bg-cassette-rose" />
+                <span className="desk-light bg-cassette-mustard" />
+                <span className="desk-light bg-cassette-olive" />
+                <span className="ml-2 text-cassette-rose">✻ Claude Code</span>
+              </div>
+              <div className="flex flex-col gap-1 px-2 pb-2">
+                {desk.terminal.map((line) => (
+                  <span key={line}>{line}</span>
+                ))}
+                {hired && <span className="desk-egg text-cassette-mustard">{desk.egg}</span>}
+                <span className="desk-caret" />
+              </div>
+            </div>
+            {hired && (
+              <span className="desk-confetti">
+                {Array.from({ length: 14 }, (_, index) => (
+                  <span key={index} style={{ ["--i" as string]: index }} />
+                ))}
+              </span>
+            )}
+            <div className="desk-notification absolute right-2 bottom-2 flex flex-col gap-1 rounded-sm bg-cassette-midnight px-2 py-1 text-on-cassette-midnight">
+              <span>
+                <span className="text-cassette-mustard">● </span>
+                <span className="font-bold">{source}</span>
+              </span>
+              <span>{message}</span>
+            </div>
+          </div>
+          <div className="desk-chin">
+            <span className="desk-power" />
+          </div>
+        </div>
+        <span className="desk-neck" />
+        <span className="desk-foot" />
+        <span className="desk-cable" />
+        <Sticker
+          grid={peace}
+          palette={peacePalette}
+          className="absolute -top-4 -left-4 w-8 -rotate-6"
+        />
+        <Sticker
+          grid={yinYang}
+          palette={yinYangPalette}
+          className="absolute -right-3 bottom-12 w-6 rotate-12"
+        />
+      </div>
+
+      {/* The keyboard and the mouse, at the front of the desk top */}
+      <div className="desk-keys flex items-end gap-2">
+        <span className="desk-keyboard block h-3 w-40" />
+        <span className="desk-mouse" />
+      </div>
+
+      <div className="desk-cursor absolute flex items-start gap-1">
         <PixelSprite
           grid={ARROW}
           palette={{ k: pixelFill.ink, w: pixelFill.paper }}

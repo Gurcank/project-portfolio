@@ -98,14 +98,25 @@ about:
     heading: Eğitim
     stops:
       - name: İstanbul Okan Üniversitesi, Bilişim Sistemleri ve Teknolojileri
+        place: İstanbul
         dates: 2023 – 2027
       - name: University of Lodz, Erasmus+ öğrenim hareketliliği
+        place: Łódź
         dates: Ekim 2026 – Şubat 2027
+    fields: [NEREDE, NE, NE ZAMAN]
   goalsHeading: Hedeflerim
   goals: >-
     Şubat 2027'den itibaren İstanbul'da tam zamanlı, uzun dönem bir Product stajı arıyorum; yaz
     boyunca da devam edebilirim. Kullanıcıyla konuşmayı, önceliklendirmeyi ve karar vermeyi gerçek
     bir ekipte öğrenmek istiyorum. Uzun vadede mi? Kullanıcısı olan bir ürünün PM'i olmak.
+  # v9 (approved with the plan, 2026-11-30): the goals as a blank tape and a roadmap
+  goalsTape:
+    label: "GK-08 · Şubat 2027 · İstanbul"
+    note: Henüz kaydedilmedi
+  roadmap:
+    - "Şimdi · Łódź'da Erasmus+"
+    - "Şubat 2027 · İstanbul'da Product stajı"
+    - "Uzun vade · Kullanıcısı olan bir ürünün PM'i"
   skills:
     heading: Beceriler
     groups:
@@ -121,11 +132,12 @@ about:
   # v3 (R6): build-time GitHub calendar; {count} is filled in. Shown only if GitHub answers at build
   github:
     heading: GitHub
-    summary: "Son bir yılda {count} katkı"
+    summary: "Son 30 günde {count} katkı"
   tools:
     heading: Araçlar
     items: [Jira, Figma, Miro, React, Next.js, TypeScript, Supabase, Vercel, Claude]
     tidy: Toparla
+    shuffle: Karıştır
     hint: Sürükle, birbirine tak.
   portraitCaption: "Mustafa Kemal Atatürk, 1922. Fotoğraf: Agence Meurisse · Kaynak: Bibliothèque nationale de France"
 
@@ -185,6 +197,7 @@ microcopy:
     readTime: "{time} okuma"
     live: Canlı site
     source: Kaynak kod
+    newTab: "(yeni sekmede açılır)"
     next: "Sıradaki kaset: {project}"
     back: Rafa dön
     credits:

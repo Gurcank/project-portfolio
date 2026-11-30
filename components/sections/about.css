@@ -1,38 +1,44 @@
 /*
- * Margin notes (INS-13), v5b/v7: as on the reference site the idea came from: no paper, no tape, just a
- * pen. Small handwritten capitals that write themselves, then a thin hand-drawn arrow towards what the
- * note is about.
+ * Margin notes (INS-13), v5b/v7/v9: as on the reference site the idea came from: no paper, no tape, just
+ * a pen. Handwriting that writes itself, then a thin hand-drawn arrow to the cassette it is about.
  * They are real text inside the paragraph, right after the chip they talk about, so they read in order
  * for everyone. Each note is its own line under that sentence, the arrow pointing up at it (v8: on wide
  * screens too; in the margin it read as an aside nobody looked at).
  */
 .margin-note {
   position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: calc(var(--spacing) * 2);
+  display: block;
   max-width: calc(var(--spacing) * 64);
-  margin-block: calc(var(--spacing) * 3);
-  font-family: var(--font-hand);
-  font-size: var(--text-body);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
+  margin-block: calc(var(--spacing) * 4) calc(var(--spacing) * 3);
+  /* Room on the left for the pen to start its arrow */
+  padding-left: calc(var(--spacing) * 12);
+  /* v9: a pen hand in its own words' case (it was a font in capitals and read as a label) */
+  font-family: var(--font-note);
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-snug);
   color: var(--color-ink-muted);
+  rotate: -1.5deg;
+}
+
+.margin-note:nth-of-type(2n) {
+  rotate: 1deg;
 }
 
 .margin-note-text {
-  padding-top: calc(var(--spacing) * 2);
+  display: inline-block;
 }
 
+/* The arrow's coordinates start at the note's top-left corner; NoteWriter draws towards the chip */
 .margin-note-arrow {
-  flex-shrink: 0;
-  width: calc(var(--spacing) * 12);
-  /* On a phone the note sits under its sentence: the arrow points up and back at the chip */
-  rotate: 70deg;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--spacing) * 1);
+  height: calc(var(--spacing) * 1);
+  overflow: visible;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -228,4 +234,233 @@
     calc(var(--spacing) * 1.5) 100%,
     0 50%
   );
+}
+
+/*
+ * v9: the patches are stickers (PatchBoard). A grab cursor where a mouse can drag; while one is held it
+ * casts a larger shadow (Motion lifts and tilts it); on hover a corner curls up, the way a sticker
+ * starts to peel. The page still scrolls past the board on a phone: only a touch on a sticker drags.
+ */
+.skill-patch {
+  position: relative;
+  touch-action: none;
+  user-select: none;
+}
+
+@media (pointer: fine) {
+  .skill-patch {
+    cursor: grab;
+  }
+
+  .skill-patch:active {
+    cursor: grabbing;
+    box-shadow:
+      0 0 0 calc(var(--spacing) * 0.5) var(--patch),
+      var(--shadow-lift);
+  }
+
+  .skill-patch::after {
+    content: "";
+    position: absolute;
+    right: calc(var(--spacing) * 1);
+    bottom: calc(var(--spacing) * 0.5);
+    width: 0;
+    height: 0;
+    border-radius: 0 0 var(--radius-lg) 0;
+    background: linear-gradient(
+      315deg,
+      var(--color-transparent) 50%,
+      color-mix(in oklab, var(--color-paper) 85%, var(--patch)) 50%
+    );
+    box-shadow: calc(var(--spacing) * -0.5) calc(var(--spacing) * -0.5) calc(var(--spacing) * 1)
+      color-mix(in oklab, var(--color-ink) 25%, var(--color-transparent));
+    transition:
+      width var(--duration-fast) var(--ease-out),
+      height var(--duration-fast) var(--ease-out);
+  }
+
+  .skill-patch:hover::after {
+    width: calc(var(--spacing) * 3);
+    height: calc(var(--spacing) * 3);
+  }
+}
+
+.skill-patch:focus-visible {
+  outline-offset: calc(var(--spacing) * 1);
+}
+
+/* v9: the last 30 days as square days, a little rounded like the pins on the education trail */
+.github-day {
+  aspect-ratio: 1;
+  border-radius: var(--radius-sm);
+}
+
+/*
+ * v9: the goals tape (GK-08). A cassette shell drawn in CSS: ink body, a paper label written in pen,
+ * the window with two empty reels, and a small "not recorded yet" line where a title would go.
+ */
+.blank-tape {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2);
+  width: calc(var(--spacing) * 64);
+  max-width: 100%;
+  padding: calc(var(--spacing) * 3);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+  box-shadow: var(--shadow-lift);
+  rotate: -2deg;
+}
+
+.blank-tape-label {
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-paper);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--color-transparent) 0 calc(var(--spacing) * 5.75),
+    color-mix(in oklab, var(--color-cassette-midnight) 20%, var(--color-transparent))
+      calc(var(--spacing) * 5.75) calc(var(--spacing) * 6)
+  );
+  color: var(--color-ink);
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-snug);
+}
+
+.blank-tape-reels {
+  display: flex;
+  justify-content: space-around;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 8);
+  border-radius: var(--radius-full);
+  background-color: color-mix(in oklab, var(--color-paper) 12%, var(--color-ink));
+}
+
+.blank-tape-reels > span {
+  width: calc(var(--spacing) * 8);
+  height: calc(var(--spacing) * 8);
+  border: calc(var(--spacing) * 1.5) dotted var(--color-paper);
+  border-radius: var(--radius-full);
+}
+
+.blank-tape-note {
+  align-self: center;
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-wide);
+  color: color-mix(in oklab, var(--color-paper) 75%, var(--color-ink));
+}
+
+/* The roadmap: three pins on a dashed trail, sideways from md, down the page on a phone */
+.roadmap {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 6);
+  padding-left: calc(var(--spacing) * 6);
+  border-left: calc(var(--spacing) * 0.5) dashed var(--color-line);
+}
+
+.roadmap-stop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 1);
+}
+
+.roadmap-stop::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--spacing) * 1);
+  left: calc(var(--spacing) * -8);
+  width: calc(var(--spacing) * 3.5);
+  height: calc(var(--spacing) * 3.5);
+  border-radius: var(--radius-full);
+  background-color: var(--color-pine);
+  box-shadow: 0 0 0 calc(var(--spacing) * 1) var(--color-paper);
+}
+
+.roadmap-stop:last-child::before {
+  background-color: var(--color-cassette-mustard);
+}
+
+@media (width >= 48rem) {
+  .roadmap {
+    flex-direction: row;
+    padding-left: 0;
+    padding-top: calc(var(--spacing) * 6);
+    border-left: 0;
+    border-top: calc(var(--spacing) * 0.5) dashed var(--color-line);
+  }
+
+  .roadmap-stop {
+    flex: 1;
+  }
+
+  .roadmap-stop::before {
+    top: calc(var(--spacing) * -8);
+    left: 0;
+  }
+}
+
+/*
+ * v9: education tickets. A paper ticket with a coloured header, three fields in mono, a perforated stub
+ * at the right end with a punch hole, the two tickets in different tape colours.
+ */
+.ticket {
+  --ticket: var(--color-cassette-petrol);
+  --on-ticket: var(--color-on-cassette-petrol);
+  position: relative;
+  overflow: hidden;
+  padding-right: calc(var(--spacing) * 12);
+  border-radius: var(--radius-md);
+  background-color: var(--color-paper);
+  box-shadow: var(--shadow-note);
+}
+
+.ticket[data-ticket="1"] {
+  --ticket: var(--color-cassette-burgundy);
+  --on-ticket: var(--color-on-cassette-burgundy);
+  rotate: 1deg;
+}
+
+.ticket-head {
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  background-color: var(--ticket);
+  color: var(--on-ticket);
+}
+
+.ticket-body {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 4);
+}
+
+.ticket-body dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-ink-muted);
+}
+
+.ticket-stub {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: calc(var(--spacing) * 12);
+  border-left: calc(var(--spacing) * 0.5) dashed var(--color-line);
+  background-color: color-mix(in oklab, var(--ticket) 14%, var(--color-paper));
+}
+
+.ticket-stub::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+  translate: -50% -50%;
+  border-radius: var(--radius-full);
+  background-color: color-mix(in oklab, var(--color-ink) 12%, var(--color-paper));
+  box-shadow: inset 0 calc(var(--spacing) * 0.5) calc(var(--spacing) * 1)
+    color-mix(in oklab, var(--color-ink) 30%, var(--color-transparent));
 }

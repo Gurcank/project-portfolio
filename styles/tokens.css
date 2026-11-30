@@ -15,6 +15,9 @@
   --color-paper: #eee8da; /* morning paper, the default ground */
   --color-ink: #1c241b; /* forest black — 13.1:1 on paper */
   --color-ink-muted: #575e50; /* 5.5:1 on paper */
+  /* v9: the day ink, kept when a dusk section swaps --color-ink, for things that stay paper-coloured
+     there (collage labels, beads) */
+  --color-ink-day: #1c241b;
   --color-line: #cfc6b4; /* dividers and frames only; carries no information */
   /* v4 (user, 2026-11-28: "yeşil mavi renklerini severim"): lake blue leads, pine green follows. Lake on
    * every day ground: morning 6.0 · noon 6.4 · afternoon 5.7 · sunset 5.2; paper on lake 6.0 (CTA fill) */
@@ -102,6 +105,7 @@
     var(--font-instrument-serif), ui-serif, Georgia, serif; /* one accent word per heading */
   --font-mono: var(--font-fragment-mono), ui-monospace, monospace;
   --font-hand: var(--font-caveat), cursive;
+  --font-note: var(--font-kalam), cursive; /* v9: margin notes, a pen hand */
 
   /*
    * Fluid modular scale between 375px and 1280px viewports:

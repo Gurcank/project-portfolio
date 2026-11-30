@@ -141,13 +141,31 @@ const site = defineCollection({
         // v5b: where I study, as a two-stop trail (the all-caps credentials line before it)
         education: s.object({
           heading: button,
+          // v9: each stop is a ticket: "School, programme" + city + dates under three field labels
           stops: s
-            .array(s.object({ name: s.string().max(70), dates: s.string().max(30) }))
+            .array(
+              s.object({
+                name: s.string().max(70),
+                place: s.string().max(24),
+                dates: s.string().max(30),
+              }),
+            )
             .min(1)
             .max(4),
+          fields: s.array(s.string().max(12)).length(3),
         }),
         goalsHeading: button,
         goals: words(60),
+        // v9: the goals as a blank tape on the shelf (GK-08) and a three-stop roadmap ("when · what")
+        goalsTape: s.object({ label: s.string().max(40), note: s.string().max(30) }),
+        roadmap: s
+          .array(
+            s
+              .string()
+              .max(60)
+              .refine((value) => value.split(" · ").length === 2, "roadmap stop needs WHEN · WHAT"),
+          )
+          .length(3),
         // From the CV (user decision, 2026-11-27): one row per group, the items as one written list
         skills: s.object({
           heading: button,
@@ -170,6 +188,8 @@ const site = defineCollection({
           items: s.array(s.string().max(20)).min(1).max(12),
           // v4: the desk toggle that squares the scattered cards ("Toparla" / "Tidy up")
           tidy: button,
+          // v9: scatters the puzzle again
+          shuffle: button,
           // v8: one line under the heading that says the pieces fit together
           hint: s.string().max(40),
         }),
@@ -234,6 +254,8 @@ const site = defineCollection({
           readTime: withPlaceholder("time"),
           live: button,
           source: button,
+          // v9: read after a link that opens in a new tab
+          newTab: s.string().max(40),
           next: withPlaceholder("project"),
           // no word budget: the approved "Back to the shelf" is four words
           back: s.string().max(24),

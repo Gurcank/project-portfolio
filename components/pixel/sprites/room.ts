@@ -298,3 +298,50 @@ export const morningWindow: PixelGrid = (() => {
 })();
 
 export const windowPalette: PixelPalette = { ...paintingPalette, q: pixelFill.skyDay };
+
+/* ── The hero desk's corner (v9) ───────────────────────────────────────── */
+
+/**
+ * A desk chair seen from the side (v9, user: the desk "floats in the air"), 16 × 25: a tall petrol back,
+ * an armrest, the seat, a gas lift and a five-star base on wheels, facing the desk on its right. The seat
+ * sits a little over half the desk's height, so the two read at one scale.
+ */
+export const deskChair: PixelGrid = [
+  "..bpp...........",
+  ".bpppp..........",
+  ".bpppp..........",
+  ".bpppp..........",
+  ".bpppp..........",
+  ".bpppp..........",
+  ".bpppp..........",
+  ".bpppp..........",
+  "..bppp..........",
+  "...kk.kkkkkk....",
+  "...kk......k....",
+  "...kk......k....",
+  "..bppppppppppp..",
+  ".bpppppppppppppp",
+  "..kkkkkkkkkkkkk.",
+  ".......kk.......",
+  ".......kk.......",
+  ".......kk.......",
+  ".......kk.......",
+  ".......kk.......",
+  ".......mm.......",
+  ".......mm.......",
+  "..kkkkkkkkkkkk..",
+  "..k....kk....k..",
+  ".mm....mm....mm.",
+];
+
+/**
+ * A flat-woven rug seen from standing height (v9), 60 × 4: olive with a petrol border and a row of
+ * mustard diamonds, a short fringe at both ends. Almost edge-on, so it lies on the floor, not on the wall.
+ */
+export const rug: PixelGrid = (() => {
+  const canvas = new PixelCanvas(60, 4);
+  canvas.rect(2, 0, 56, 4, "v").rect(2, 0, 56, 1, "p").rect(2, 3, 56, 1, "p");
+  for (let x = 6; x < 56; x += 6) canvas.rect(x, 1, 2, 2, "y");
+  for (const y of [0, 2]) canvas.rect(0, y, 2, 1, "l").rect(58, y, 2, 1, "l");
+  return canvas.grid();
+})();

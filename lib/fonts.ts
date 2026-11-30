@@ -4,6 +4,7 @@ import {
   Fragment_Mono,
   Instrument_Sans,
   Instrument_Serif,
+  Kalam,
 } from "next/font/google";
 
 /*
@@ -11,7 +12,8 @@ import {
  * 75%), Instrument Serif Italic for each heading's one accent word, Instrument Sans for body text,
  * Fragment Mono for labels. All first-screen faces are preloaded (ADR-15): without preload the hero
  * reflowed when they arrived (mobile Lighthouse CLS 0.177 in D1). Caveat sits far below the fold, so it
- * stays lazy.
+ * stays lazy. v9: Kalam, a pen hand with uneven strokes, for the margin notes (user: "elle not almışım
+ * gibi"); also lazy, and only the regular weight.
  */
 export const bricolage = Bricolage_Grotesque({
   subsets: ["latin", "latin-ext"],
@@ -48,6 +50,21 @@ export const caveat = Caveat({
   preload: false,
 });
 
-export const fontVariables = [bricolage, instrumentSerif, instrumentSans, fragmentMono, caveat]
+export const kalam = Kalam({
+  subsets: ["latin", "latin-ext"],
+  weight: "400",
+  variable: "--font-kalam",
+  display: "swap",
+  preload: false,
+});
+
+export const fontVariables = [
+  bricolage,
+  instrumentSerif,
+  instrumentSans,
+  fragmentMono,
+  caveat,
+  kalam,
+]
   .map((font) => font.variable)
   .join(" ");

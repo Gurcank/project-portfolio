@@ -1,4 +1,5 @@
 import { DecorSlot, RoomFrame } from "@/components/experience/DecorSlot";
+import { CutoutLead } from "@/components/craft/Cutout";
 import { CopyEmailButton } from "@/components/sections/CopyEmailButton";
 import { analyticsEvents } from "@/lib/analytics";
 import type { Profile, SiteCopy } from "@/lib/content";
@@ -12,9 +13,8 @@ type ContactProps = {
 
 const EMAIL_ID = "contact-email";
 
-// v8: the three actions look alike (the copy button's outlined label), so the row reads as one set
-const linkClass =
-  "inline-flex min-h-12 items-center gap-2 rounded-sm border border-ink px-4 font-mono text-label tracking-wide uppercase transition-colors duration-(--duration-fast) hover:bg-ink hover:text-paper";
+// v8: the three actions look alike; v9: as taped collage labels, like every button on the site
+const linkClass = "collage-btn font-mono text-label tracking-wide";
 
 /*
  * The address itself is the biggest thing here: it works as a mailto link, and stays selectable
@@ -50,22 +50,27 @@ export function Contact({ profile, heading, labels }: ContactProps) {
               <CopyEmailButton email={profile.email} targetId={EMAIL_ID} labels={labels} />
             </li>
             <li>
-              <a
-                href={profile.linkedin}
-                data-umami-event={analyticsEvents.contactLinkedinClick}
-                lang="en"
-                className={linkClass}
-              >
-                {labels.linkedin}
-                <span aria-hidden="true">↗</span>
-              </a>
+              <span className="collage-tape">
+                <a
+                  href={profile.linkedin}
+                  data-umami-event={analyticsEvents.contactLinkedinClick}
+                  lang="en"
+                  className={linkClass}
+                  data-paper="sky"
+                >
+                  <CutoutLead text={labels.linkedin} />
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </span>
             </li>
             <li>
               {/* Brand names: lang="en" keeps Turkish uppercasing from turning them into "LİNKEDİN" */}
-              <a href={profile.github} lang="en" className={linkClass}>
-                {labels.github}
-                <span aria-hidden="true">↗</span>
-              </a>
+              <span className="collage-tape">
+                <a href={profile.github} lang="en" className={linkClass} data-paper="rose">
+                  <CutoutLead text={labels.github} />
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </span>
             </li>
           </ul>
         </div>

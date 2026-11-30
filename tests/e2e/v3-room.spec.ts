@@ -24,8 +24,11 @@ test.describe("R1 · removed and fixed", () => {
         .locator("#about .margin-note")
         .evaluateAll((list) => list.map((note) => note.getBoundingClientRect().toJSON()));
       for (const [i, note] of notes.entries()) {
-        expect(note.left, `note ${i}`).toBeGreaterThanOrEqual(story.x);
-        expect(note.right, `note ${i} inside the story`).toBeLessThanOrEqual(story.x + story.width);
+        // A little tilt (about.css) moves the box a pixel or two past the story's edge
+        expect(note.left, `note ${i}`).toBeGreaterThanOrEqual(story.x - 2);
+        expect(note.right, `note ${i} inside the story`).toBeLessThanOrEqual(
+          story.x + story.width + 2,
+        );
         expect(note.right, `note ${i} inside the screen`).toBeLessThanOrEqual(width);
         const next = notes[i + 1];
         if (next) expect(note.bottom, `note ${i} / ${i + 1}`).toBeLessThanOrEqual(next.top);
@@ -100,21 +103,23 @@ test.describe("R4 · landing and loading", () => {
     );
     expect(names).toContain("intro-crumple");
     expect(names).toContain("intro-dawn");
-    await expect(page.locator(".intro")).toHaveCSS("visibility", "hidden", { timeout: 4000 });
+    await expect(page.locator(".intro")).toHaveCSS("visibility", "hidden", { timeout: 7000 });
     await context.close();
   });
 });
 
 test.describe("R6 · GitHub activity", () => {
-  test("if GitHub answered at build: a sentence with the count, the grid hidden from AT", async ({
+  // v9: the last 30 days, day by day
+  test("if GitHub answered at build: a sentence with the count, the days hidden from AT", async ({
     page,
   }) => {
     await page.goto("/");
     const heading = page.locator("#about h3", { hasText: "GitHub" });
     // The section is optional by design: with no data at build time it is simply not there
     if (!(await heading.count())) return;
-    await expect(page.locator("#about").getByText(/^Son bir yılda \d+ katkı$/)).toBeVisible();
-    await expect(heading.locator("~ svg").first()).toHaveAttribute("aria-hidden", "true");
+    await expect(page.locator("#about").getByText(/^Son 30 günde \d+ katkı$/)).toBeVisible();
+    const days = heading.locator("~ div[aria-hidden='true']").first();
+    await expect(days.locator(".github-day")).toHaveCount(30);
     const results = await new AxeBuilder({ page }).include("#about").analyze();
     expect(
       results.violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")),

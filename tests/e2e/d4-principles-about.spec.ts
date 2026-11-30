@@ -94,7 +94,8 @@ test.describe("about", () => {
     const story = (await page.locator("#about p").first().boundingBox())!;
     const note = (await page.locator("#about .margin-note").first().boundingBox())!;
     const chip = (await page.locator('#about a[href="#seeyournextstep"]').boundingBox())!;
-    expect(note.x).toBeGreaterThanOrEqual(story.x);
+    // A little tilt (about.css) moves the box a pixel or two past the story's edge
+    expect(note.x).toBeGreaterThanOrEqual(story.x - 2);
     expect(note.x + note.width).toBeLessThanOrEqual(story.x + story.width);
     expect(note.y).toBeGreaterThanOrEqual(chip.y + chip.height - 1);
   });
@@ -104,7 +105,8 @@ test.describe("about", () => {
     await page.goto("/");
     const story = (await page.locator("#about p").first().boundingBox())!;
     const note = (await page.locator("#about .margin-note").first().boundingBox())!;
-    expect(note.x).toBeGreaterThanOrEqual(story.x);
+    // A little tilt (about.css) moves the box a pixel or two past the story's edge
+    expect(note.x).toBeGreaterThanOrEqual(story.x - 2);
   });
 
   // v8 (user: "türk bayrağını kaldır siteden"): the portrait hangs alone
@@ -141,22 +143,23 @@ test.describe("about", () => {
       await page.goto(path);
       const about = page.locator("#about");
       await expect(about.getByRole("heading", { name: heading, level: 3 })).toBeVisible();
-      await expect(about.locator("dl dt")).toHaveCount(4);
-      await expect(about.locator("dl dt").first()).toHaveText(first);
-      await expect(about.locator("dl dd").last()).toContainText(english);
+      // v9: the education tickets are description lists too; this is the patch board's
+      const board = about.locator(".patch-board");
+      await expect(board.locator("dt")).toHaveCount(4);
+      await expect(board.locator("dt").first()).toHaveText(first);
+      await expect(board.locator("dd").last()).toContainText(english);
       await expect(about).not.toContainText(/GANO|GPA/);
     }
   });
 
-  test("v5b: education is a two-stop trail; a date range never breaks at its dash", async ({
-    page,
-  }) => {
+  // v9: the trail became two tickets; the dates still never break at the dash
+  test("education is two tickets; a date range never breaks at its dash", async ({ page }) => {
     for (const width of [375, 768, 1024, 1280, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/");
-      const stops = page.locator("#about .education-stop");
+      const stops = page.locator("#about .ticket");
       await expect(stops).toHaveCount(2);
-      const split = await stops.locator(".font-mono").evaluateAll((spans) =>
+      const split = await stops.locator(".ticket-body > div:last-child dd").evaluateAll((spans) =>
         spans.map((span) => {
           const node = span.firstChild!;
           const text = node.textContent ?? "";
@@ -168,9 +171,12 @@ test.describe("about", () => {
             return range.getClientRects()[0]!.top;
           };
           const [from, to] = text.split(/\s\u2013/);
+          // The second ticket is tilted: a line's words sit a pixel apart, a broken line is a line apart
           return (
-            top(from!.trim().split(" ").at(-1)!) !==
-            top(to!.replace("\u2060", "").trim().split(" ")[0]!)
+            Math.abs(
+              top(from!.trim().split(" ").at(-1)!) -
+                top(to!.replace("\u2060", "").trim().split(" ")[0]!),
+            ) > 4
           );
         }),
       );

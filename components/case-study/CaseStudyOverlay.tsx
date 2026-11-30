@@ -16,6 +16,7 @@ import {
 import { TapeProgress } from "@/components/case-study/TapeProgress";
 import { TrackIndicator } from "@/components/case-study/TrackIndicator";
 import { cassetteSurface } from "@/components/cassette/cassette-colors";
+import { BeadWord, CutoutWord } from "@/components/craft/Cutout";
 import { ExperienceBoundary } from "@/components/experience/ExperienceBoundary";
 import { Emphasis } from "@/components/markdown/Emphasis";
 import { trackCaseStudyOpen, type CaseStudySource } from "@/lib/analytics";
@@ -55,6 +56,24 @@ const DEPTH_KEY = "caseStudyDepth";
 function currentDepth(): number {
   const depth = (window.history.state as Record<string, unknown> | null)?.[DEPTH_KEY];
   return typeof depth === "number" ? depth : 0;
+}
+
+const STRING_PATH =
+  "M0 13 C 6 3, 12 3, 18 11 S 30 21, 36 12 S 48 1, 54 11 S 66 22, 72 12 S 84 2, 90 10 S 98 16, 100 12";
+
+/** The "next tape" string (v9): decoration over the link text, drawn with the path's own length. */
+function NextString({ layer }: { layer: "back" | "front" }) {
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      viewBox="0 0 100 24"
+      preserveAspectRatio="none"
+      className={`case-next-string case-next-string-${layer}`}
+    >
+      <path d={STRING_PATH} pathLength={1} vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
 }
 
 /**
@@ -223,23 +242,17 @@ export function CaseStudyOverlay({
                       containerRef={panelRef}
                     />
                   </ExperienceBoundary>
-                  {/* v8 (user: "kapat esc butonunu modern bir şey yap"): a pill with a cross and the
-                      Escape key drawn as a keycap; the full "Kapat (Esc)" stays its accessible name */}
-                  <button
-                    type="button"
-                    onClick={close}
-                    className="case-close inline-flex min-h-12 items-center gap-2 rounded-full pr-2 pl-4 font-mono text-label tracking-wide uppercase"
-                  >
-                    {/* "Kapat" shows; " (Esc)" is read, drawn as the keycap instead */}
-                    <span>{closeWord}</span>
-                    <span className="sr-only">{labels.close.slice(closeWord.length)}</span>
-                    <kbd aria-hidden="true" className="case-close-key hidden md:inline-flex">
-                      esc
-                    </kbd>
-                    <span aria-hidden="true" className="case-close-x">
-                      ×
-                    </span>
-                  </button>
+                  {/* v9 (user: "el işiyle yapılmış bir şey gibi olsun"): "Kapat" in magazine-cut
+                      letters on a taped scrap of paper, a torn paper cross; " (Esc)" is still read */}
+                  <span className="collage-tape">
+                    <button type="button" onClick={close} className="collage-btn case-close">
+                      <CutoutWord text={closeWord} />
+                      <span className="sr-only">{labels.close.slice(closeWord.length)}</span>
+                      <span aria-hidden="true" className="collage-x">
+                        ×
+                      </span>
+                    </button>
+                  </span>
                 </div>
 
                 {/* <article>, not <div>: it scopes the header and footer below to the case study; otherwise
@@ -276,8 +289,10 @@ export function CaseStudyOverlay({
                           ).map(([href, label, kind]) =>
                             href ? (
                               <li key={href}>
+                                {/* v9: the product opens beside the case study, not instead of it */}
                                 <a
                                   href={href}
+                                  target="_blank"
                                   rel="noopener noreferrer"
                                   data-link={kind}
                                   className="case-link inline-flex min-h-12 items-center gap-3 px-4 font-mono text-label tracking-wide uppercase"
@@ -287,6 +302,7 @@ export function CaseStudyOverlay({
                                   </span>
                                   {label}
                                   <span aria-hidden="true">↗</span>
+                                  <span className="sr-only"> {labels.newTab}</span>
                                 </a>
                               </li>
                             ) : null,
@@ -334,20 +350,29 @@ export function CaseStudyOverlay({
                   </ExperienceBoundary>
 
                   <footer className="mt-24 flex flex-col gap-4 border-t border-line pt-8 md:flex-row md:items-center md:justify-between">
+                    {/* v9 (user: "ipler dolaşsın harflerin etrafında"): a string in the tape's colour
+                        winds over and under the words, drawn once as it comes into view. No hover
+                        change and the plain arrow cursor (user: "pointer'da hover efekti oluşuyor") */}
                     <a
                       href={`#${study.next.slug}`}
                       data-case-source="next"
-                      className="font-display text-h3 font-black font-stretch-condensed underline decoration-2 underline-offset-8"
+                      className="case-next relative self-start font-display text-h3 font-black font-stretch-condensed"
                     >
-                      {fillTemplate(labels.next, { project: study.next.title })}
-                      <span aria-hidden="true"> →</span>
+                      <NextString layer="back" />
+                      <span className="relative">
+                        {fillTemplate(labels.next, { project: study.next.title })}
+                        <span aria-hidden="true"> →</span>
+                      </span>
+                      <NextString layer="front" />
                     </a>
+                    {/* v9: a friendship bracelet, one letter bead per character */}
                     <button
                       type="button"
                       onClick={close}
-                      className="inline-flex min-h-12 items-center self-start rounded-sm bg-ink px-6 font-mono text-label tracking-wide text-paper uppercase md:self-auto"
+                      aria-label={labels.back}
+                      className="bead-btn self-start md:self-auto"
                     >
-                      {labels.back}
+                      <BeadWord text={labels.back} />
                     </button>
                   </footer>
                 </article>

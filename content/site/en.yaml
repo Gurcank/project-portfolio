@@ -99,14 +99,25 @@ about:
     heading: Education
     stops:
       - name: Istanbul Okan University, Information Systems and Technologies
+        place: Istanbul
         dates: 2023 – 2027
       - name: University of Lodz, Erasmus+ study mobility
+        place: Łódź
         dates: Oct 2026 – Feb 2027
+    fields: [WHERE, WHAT, WHEN]
   goalsHeading: Goals
   goals: >-
     From February 2027 I'm looking for a full-time, long-term Product internship in Istanbul, and I
     can carry on through the summer. I want to learn talking to users, prioritising and deciding
     inside a real team. Long term? PM of a product people actually use.
+  # v9 (approved with the plan, 2026-11-30): the goals as a blank tape and a roadmap
+  goalsTape:
+    label: "GK-08 · Feb 2027 · Istanbul"
+    note: Not recorded yet
+  roadmap:
+    - "Now · Erasmus+ in Łódź"
+    - "Feb 2027 · Product internship in Istanbul"
+    - "Long term · PM of a product people use"
   skills:
     heading: Skills
     groups:
@@ -122,11 +133,12 @@ about:
   # v3 (R6): build-time GitHub calendar; {count} is filled in. Shown only if GitHub answers at build
   github:
     heading: GitHub
-    summary: "{count} contributions in the last year"
+    summary: "{count} contributions in the last 30 days"
   tools:
     heading: Tools
     items: [Jira, Figma, Miro, React, Next.js, TypeScript, Supabase, Vercel, Claude]
     tidy: Tidy up
+    shuffle: Shuffle
     hint: Drag them, snap them together.
   portraitCaption: "Mustafa Kemal Atatürk, 1922. Photo: Agence Meurisse · Source: Bibliothèque nationale de France"
 
@@ -186,6 +198,7 @@ microcopy:
     readTime: "{time} read"
     live: Live site
     source: Source code
+    newTab: "(opens in a new tab)"
     next: "Next tape: {project}"
     back: Back to the shelf
     credits:

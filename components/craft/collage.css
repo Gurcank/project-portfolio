@@ -1,0 +1,326 @@
+/*
+ * v9 "El işi": the handmade button language (components/craft/Cutout.tsx).
+ *
+ * .collage-btn   a scrap of paper cut with scissors (a slightly uneven edge), held by a strip of tape
+ * .cutout-letter one magazine letter: its own paper, typeface and tilt
+ * .collage-x     a torn paper disc with a cross
+ * .bead-word     letter beads on a knotted cord ("Rafa dön")
+ *
+ * Every colour pairs a tape colour with its AA text colour. Hover lifts the paper a little; press presses
+ * it flat. Durations are tokens, so reduced motion and "pause motion" make both instant.
+ */
+
+/*
+ * Collage scraps and beads are paper and stay paper in the dusk sections (contact), where the section
+ * swaps --color-paper and --color-ink for night colours: these pin them back to the day pair.
+ */
+.collage-btn,
+.bead-word {
+  --color-paper: var(--color-time-noon);
+  --color-ink: var(--color-ink-day);
+}
+
+.collage-btn {
+  --paper: var(--color-paper);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  min-height: calc(var(--spacing) * 12);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  background-color: var(--paper);
+  color: var(--color-ink);
+  /* Scissors never cut straight: a few small steps along every edge */
+  clip-path: polygon(
+    0 6%,
+    18% 0,
+    41% 4%,
+    63% 0,
+    86% 3%,
+    100% 0,
+    98% 38%,
+    100% 71%,
+    97% 100%,
+    74% 96%,
+    52% 100%,
+    27% 97%,
+    4% 100%,
+    2% 64%,
+    0 35%
+  );
+  filter: drop-shadow(
+    0 calc(var(--spacing) * 0.5) 0
+      color-mix(in oklab, var(--color-ink) 30%, var(--color-transparent))
+  );
+  rotate: -1deg;
+  transition:
+    translate var(--duration-fast) var(--ease-out),
+    rotate var(--duration-fast) var(--ease-out);
+}
+
+/* The tape sits outside the clipped paper, on a wrapper-free pseudo-element of the button's parent row */
+.collage-tape {
+  position: relative;
+  display: inline-block;
+}
+
+.collage-tape::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--spacing) * -2);
+  left: 50%;
+  width: calc(var(--spacing) * 10);
+  height: calc(var(--spacing) * 4);
+  translate: -50% 0;
+  rotate: 4deg;
+  background-color: color-mix(
+    in oklab,
+    var(--color-cassette-mustard) 45%,
+    var(--color-transparent)
+  );
+  pointer-events: none;
+}
+
+.collage-btn:hover {
+  translate: 0 calc(var(--spacing) * -0.5);
+  rotate: 0deg;
+}
+
+.collage-btn:active {
+  translate: 0 0;
+}
+
+.collage-btn[data-paper="mustard"] {
+  --paper: var(--color-cassette-mustard);
+  color: var(--color-on-cassette-mustard);
+}
+
+.collage-btn[data-paper="sky"] {
+  --paper: var(--color-sky-day);
+}
+
+.collage-btn[data-paper="rose"] {
+  --paper: var(--color-cassette-rose);
+  color: var(--color-on-cassette-rose);
+}
+
+/* Magazine letters */
+.cutout-word {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 0.5);
+}
+
+.cutout-space {
+  width: calc(var(--spacing) * 1.5);
+}
+
+.cutout-letter {
+  --scrap: var(--color-paper);
+  --scrap-ink: var(--color-ink);
+  display: inline-block;
+  padding: 0 calc(var(--spacing) * 1);
+  background-color: var(--scrap);
+  color: var(--scrap-ink);
+  font-size: var(--text-body);
+  line-height: var(--leading-snug);
+  text-transform: none;
+  letter-spacing: normal;
+  box-shadow: 0 calc(var(--spacing) * 0.25) 0
+    color-mix(in oklab, var(--color-ink) 25%, var(--color-transparent));
+}
+
+.cutout-letter[data-paper="0"] {
+  --scrap: var(--color-ink);
+  --scrap-ink: var(--color-paper);
+  rotate: -6deg;
+}
+
+.cutout-letter[data-paper="1"] {
+  --scrap: var(--color-cassette-mustard);
+  --scrap-ink: var(--color-on-cassette-mustard);
+  rotate: 4deg;
+}
+
+.cutout-letter[data-paper="2"] {
+  --scrap: var(--color-paper);
+  rotate: -2deg;
+}
+
+.cutout-letter[data-paper="3"] {
+  --scrap: var(--color-cassette-rose);
+  --scrap-ink: var(--color-on-cassette-rose);
+  rotate: 7deg;
+}
+
+.cutout-letter[data-paper="4"] {
+  --scrap: var(--color-sky-day);
+  rotate: -4deg;
+}
+
+.cutout-letter[data-paper="5"] {
+  --scrap: var(--color-cassette-burgundy);
+  --scrap-ink: var(--color-on-cassette-burgundy);
+  rotate: 3deg;
+}
+
+.cutout-letter[data-face="0"] {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-black);
+}
+
+.cutout-letter[data-face="1"] {
+  font-family: var(--font-accent);
+  font-style: italic;
+}
+
+.cutout-letter[data-face="2"] {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+}
+
+.cutout-letter[data-face="3"] {
+  font-family: var(--font-sans);
+  font-weight: var(--font-weight-bold);
+}
+
+/* A torn paper disc with a cross */
+.collage-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--spacing) * 8);
+  height: calc(var(--spacing) * 8);
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-display);
+  font-size: var(--text-body-lg);
+  font-weight: var(--font-weight-black);
+  line-height: var(--leading-tight);
+  clip-path: polygon(
+    50% 0,
+    68% 6%,
+    84% 14%,
+    96% 32%,
+    100% 50%,
+    93% 69%,
+    85% 86%,
+    66% 95%,
+    50% 100%,
+    31% 96%,
+    14% 86%,
+    5% 67%,
+    0 50%,
+    6% 30%,
+    17% 13%,
+    33% 4%
+  );
+  rotate: 8deg;
+}
+
+/* The bracelet: a cord through the beads' middles, a knot at each end */
+.bead-word {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 0.5);
+  padding-inline: calc(var(--spacing) * 1);
+}
+
+.bead-word::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: calc(var(--spacing) * 0.5);
+  translate: 0 -50%;
+  background-color: var(--color-cassette-terracotta);
+  border-radius: var(--radius-full);
+  z-index: var(--z-behind);
+}
+
+.bead-knot {
+  width: calc(var(--spacing) * 2.5);
+  height: calc(var(--spacing) * 2.5);
+  border-radius: var(--radius-full);
+  background-color: var(--color-cassette-terracotta);
+}
+
+.bead {
+  --bead: var(--color-paper);
+  --bead-ink: var(--color-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--spacing) * 7);
+  height: calc(var(--spacing) * 7);
+  border-radius: var(--radius-md);
+  background-color: var(--bead);
+  color: var(--bead-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  box-shadow:
+    inset 0 calc(var(--spacing) * -1) 0 color-mix(in oklab, var(--color-ink) 18%, var(--bead)),
+    0 calc(var(--spacing) * 0.5) 0
+      color-mix(in oklab, var(--color-ink) 25%, var(--color-transparent));
+}
+
+.bead-spacer {
+  width: calc(var(--spacing) * 3);
+  height: calc(var(--spacing) * 3);
+  border-radius: var(--radius-full);
+  background-color: var(--color-cassette-mustard);
+}
+
+.bead[data-bead="1"] {
+  --bead: var(--color-cassette-mustard);
+  --bead-ink: var(--color-on-cassette-mustard);
+  border-radius: var(--radius-full);
+}
+
+.bead[data-bead="2"] {
+  --bead: var(--color-cassette-petrol);
+  --bead-ink: var(--color-on-cassette-petrol);
+}
+
+.bead[data-bead="3"] {
+  --bead: var(--color-cassette-rose);
+  --bead-ink: var(--color-on-cassette-rose);
+  border-radius: var(--radius-full);
+}
+
+.bead[data-bead="4"] {
+  --bead: var(--color-cassette-olive);
+  --bead-ink: var(--color-on-cassette-olive);
+}
+
+/* Pressing the bracelet makes the beads bump along the cord, once */
+@keyframes bead-bump {
+  40% {
+    translate: 0 calc(var(--spacing) * -1.5);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="paused"]) .bead-btn:is(:hover, :focus-visible) .bead {
+    animation: bead-bump var(--duration-slow) var(--ease-out)
+      calc(var(--i) * var(--duration-fast) * 0.3);
+  }
+}
+
+.bead-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--spacing) * 12);
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+  border-radius: var(--radius-md);
+}
+
+.cutout-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1);
+}

@@ -154,12 +154,24 @@ export const worstCopy: SiteCopy = {
       stops: [
         {
           name: "İstanbul Okan Üniversitesi, Bilişim Sistemleri ve Teknolojileri",
+          place: "Kuşadası üzerinden İstanbul",
           dates: "Eylül 2023 – Haziran 2027",
         },
-        { name: "Erasmus+ Łódź Teknik Üniversitesi", dates: "Ekim 2026 – Şubat 2027" },
+        {
+          name: "Erasmus+ Łódź Teknik Üniversitesi",
+          place: "Łódź, Polonya",
+          dates: "Ekim 2026 – Şubat 2027",
+        },
       ],
+      fields: ["NEREDEYDİM", "NE OKUDUM", "NE ZAMANDI"],
     },
     goalsHeading: "Kısaca hedeflerim",
+    goalsTape: { label: "GK-08 · Şubat 2027 · İstanbul · Kadıköy", note: "Henüz kaydı yapılmadı" },
+    roadmap: [
+      "Şimdi · Łódź'da Erasmus+ ve bir portfolyo",
+      "Şubat 2027 · İstanbul'da uzun dönem bir Product stajı",
+      "Uzun vade · Gerçek kullanıcısı olan bir ürünün PM'i olmak",
+    ],
     // 59 words, limit 60
     goals:
       "Şubat 2027'den itibaren İstanbul'da tam zamanlı, uzun dönem bir Product stajı arıyorum; yaz boyunca kesintisiz devam edebilirim ve gerekirse hibrit çalışmaya da açığım. Bir ürün ekibinde kullanıcıyla konuşmayı, önceliklendirmeyi, ödünleşimleri yazmayı ve karar vermeyi gerçek sonuçlarla öğrenmek istiyorum. Uzun vadede hedefim, gerçekten kullanıcısı olan ve her gün açılan bir ürünün PM'i olmak.",
@@ -183,6 +195,7 @@ export const worstCopy: SiteCopy = {
     tools: {
       heading: "Kullandığım araçlar",
       tidy: "Masayı toparla",
+      shuffle: "Yeniden karıştır",
       hint: "Parçaları sürükle ve birbirine tak, bitir.",
       items: [
         "Jira",
@@ -252,6 +265,7 @@ export const worstCopy: SiteCopy = {
       readTime: "{time} okuma süresi",
       live: "Canlı siteyi aç",
       source: "Kaynak kodu gör",
+      newTab: "(bağlantı yeni bir sekmede açılır)",
       next: "Sıradaki kaset: {project}",
       back: "Rafa geri dön",
       credits: { role: "Rol", year: "Yıl", team: "Ekip" },

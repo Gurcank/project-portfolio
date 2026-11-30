@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { analyticsEvents } from "@/lib/analytics";
+import { CutoutLead } from "@/components/craft/Cutout";
 
 type CopyState = "idle" | "copied" | "failed";
 
@@ -48,15 +49,18 @@ export function CopyEmailButton({ email, targetId, labels }: CopyEmailButtonProp
 
   return (
     <span className="inline-flex flex-col gap-2">
-      <button
-        type="button"
-        onClick={copy}
-        data-umami-event={analyticsEvents.contactEmailClick}
-        data-umami-event-method="copy"
-        className="inline-flex min-h-12 items-center rounded-sm border border-ink px-4 font-mono text-label tracking-wide uppercase transition-colors duration-(--duration-fast) hover:bg-ink hover:text-paper"
-      >
-        {state === "copied" ? labels.copied : labels.copyEmail}
-      </button>
+      {/* v9: a taped collage label like the site's other buttons (components/craft) */}
+      <span className="collage-tape">
+        <button
+          type="button"
+          onClick={copy}
+          data-umami-event={analyticsEvents.contactEmailClick}
+          data-umami-event-method="copy"
+          className="collage-btn font-mono text-label tracking-wide"
+        >
+          <CutoutLead text={state === "copied" ? labels.copied : labels.copyEmail} />
+        </button>
+      </span>
       <span role="status" className={state === "failed" ? "text-small text-ink-muted" : "sr-only"}>
         {state === "copied" ? labels.copied : state === "failed" ? labels.copyFailed : ""}
       </span>

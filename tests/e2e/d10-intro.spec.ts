@@ -9,7 +9,7 @@ const introState = (page: Page) => page.evaluate(() => document.documentElement.
 test.describe("intro", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test("plays on the first visit and is gone within 2.5 s of starting", async ({ page }) => {
+  test("plays on the first visit and is gone within 5 s of starting (D7)", async ({ page }) => {
     await page.goto("/");
     expect(await introState(page)).toBe("play");
     await expect(intro(page)).toBeVisible();
@@ -21,8 +21,38 @@ test.describe("intro", () => {
       const timing = curtain.effect!.getComputedTiming();
       return Number(timing.endTime);
     });
-    expect(end).toBeLessThanOrEqual(2500);
-    await expect(intro(page)).toHaveCSS("visibility", "hidden", { timeout: 4000 });
+    expect(end).toBeLessThan(5000);
+    await expect(intro(page)).toHaveCSS("visibility", "hidden", { timeout: 7000 });
+  });
+
+  test("one beat at a time: cassette in, three words on its label, the stamp, then the curtain", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(intro(page).locator(".intro-label .intro-word")).toHaveCount(3);
+    const beats = await page.evaluate(() => {
+      const spans = (name: string) =>
+        document
+          .getAnimations()
+          .filter((a) => (a as CSSAnimation).animationName === name)
+          .map((a) => {
+            const timing = a.effect!.getComputedTiming();
+            return { start: Number(timing.delay), end: Number(timing.endTime) };
+          })
+          .sort((a, b) => a.start - b.start);
+      return {
+        insert: spans("intro-insert")[0]!,
+        words: spans("intro-word"),
+        stamp: spans("intro-stamp")[0]!,
+        crumple: spans("intro-crumple")[0]!,
+      };
+    });
+    expect(beats.words).toHaveLength(3);
+    expect(beats.insert.end).toBeLessThanOrEqual(beats.words[0]!.start);
+    for (let i = 1; i < beats.words.length; i += 1)
+      expect(beats.words[i - 1]!.end).toBeLessThanOrEqual(beats.words[i]!.start);
+    expect(beats.words[2]!.end).toBeLessThanOrEqual(beats.stamp.start);
+    expect(beats.stamp.end).toBeLessThanOrEqual(beats.crumple.start);
   });
 
   test("words change slower than three times a second (WCAG 2.3.1)", async ({ page }) => {
@@ -78,7 +108,7 @@ test.describe("intro", () => {
     await expect(intro(page)).toHaveAttribute("aria-hidden", "true");
     expect(await intro(page).locator("a, button, [tabindex]").count()).toBe(0);
     // Audit the page it uncovers: mid-fade words would read as low contrast
-    await expect(intro(page)).toHaveCSS("visibility", "hidden", { timeout: 4000 });
+    await expect(intro(page)).toHaveCSS("visibility", "hidden", { timeout: 7000 });
     const results = await new AxeBuilder({ page }).analyze();
     expect(
       results.violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")),

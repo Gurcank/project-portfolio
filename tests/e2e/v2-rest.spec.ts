@@ -108,7 +108,7 @@ test.describe("V6 · About", () => {
     await page.goto("/");
     const about = page.locator("#about");
     await expect(about.getByRole("heading", { name: "Araçlar" })).toBeVisible();
-    const items = about.locator(".tool-mat > li");
+    const items = about.locator(".tool-mat > li:not(.tool-frame)");
     await expect(items).toHaveCount(9);
     await expect(items.first()).toHaveText("Jira");
     const logos = items.locator(".tool-logo");
@@ -140,7 +140,7 @@ test.describe("V6 · About", () => {
     const mat = page.locator("#about .tool-mat");
     await expect(mat).toHaveAttribute("data-ready", "true");
     await expect(mat).toHaveAttribute("data-solved", "false");
-    const brick = page.locator("#about .tool-mat > li").first();
+    const brick = page.locator("#about .tool-mat > li:not(.tool-frame)").first();
     await brick.scrollIntoViewIfNeeded();
     const start = (await brick.boundingBox())!;
     await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
@@ -152,7 +152,7 @@ test.describe("V6 · About", () => {
     const dragged = (await brick.boundingBox())!;
     expect(dragged.x - start.x).toBeGreaterThan(60);
 
-    const second = page.locator("#about .tool-mat > li").nth(1);
+    const second = page.locator("#about .tool-mat > li:not(.tool-frame)").nth(1);
     const before = (await second.boundingBox())!;
     await second.focus();
     await page.keyboard.press("ArrowRight");
@@ -169,7 +169,7 @@ test.describe("V6 · About", () => {
     await page.getByRole("button", { name: "Toparla" }).click();
     await expect(mat).toHaveAttribute("data-solved", "true");
     const boxes = await page
-      .locator("#about .tool-mat > li")
+      .locator("#about .tool-mat > li:not(.tool-frame)")
       .evaluateAll((list) => list.map((piece) => piece.getBoundingClientRect().toJSON()));
     expect(Math.round(boxes[1].left - boxes[0].left)).toBe(
       Math.round(boxes[2].left - boxes[1].left),

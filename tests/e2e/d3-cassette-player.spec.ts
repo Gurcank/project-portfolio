@@ -197,6 +197,9 @@ test.describe("the tape's colour is the overlay's accent", () => {
     expect(slugs).toHaveLength(7);
 
     for (const slug of slugs) {
+      // A real load per tape: going from /#a to /#b is only a hash change, and under the full parallel
+      // run the open dialog sometimes missed it
+      await page.goto("about:blank");
       await page.goto(`/#${slug}`);
       const dialog = page.getByRole("dialog");
       // Under the full parallel run a fresh load can take longer than 5 s to hydrate and open the tape

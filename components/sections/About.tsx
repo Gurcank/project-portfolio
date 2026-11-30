@@ -1,5 +1,6 @@
 import { GithubActivity } from "@/components/about/GithubActivity";
 import { NoteWriter } from "@/components/about/NoteWriter";
+import { PatchBoard } from "@/components/about/PatchBoard";
 import { ToolPuzzle } from "@/components/about/ToolPuzzle";
 import "@/components/sections/about.css";
 import { Fragment } from "react";
@@ -25,6 +26,7 @@ type AboutProps = {
   portrait?: Portrait;
   /** The GitHub profile, for the activity grid and recent repositories (v3; v5b refreshed weekly) */
   githubUrl: string;
+  locale: "tr" | "en";
 };
 
 /**
@@ -39,14 +41,15 @@ function NoteText({ text }: { text: string }) {
 
 /**
  * A hand-drawn arrow, a single pen stroke with a two-line head (v5b, INS-13 as on the reference site):
- * it draws itself when the note scrolls into view (about.css). Decoration: the note's place says where
- * it points.
+ * it draws itself when the note scrolls into view (about.css). v9 (user: "oklar doğru yeri
+ * göstermiyor"): NoteWriter measures where the note's chip really is and redraws both strokes to it;
+ * these are only the shapes until script runs. Decoration: the note's place says what it is about.
  */
 function NoteArrow() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 64 40" className="margin-note-arrow" focusable="false">
-      <path d="M60 30 C 46 34, 22 30, 10 10" pathLength={1} />
-      <path d="M10 10 l 1 11 M10 10 l 10 5" pathLength={1} />
+    <svg aria-hidden="true" className="margin-note-arrow" focusable="false">
+      <path d="M6 18 C 4 8, 10 -6, 24 -18" pathLength={1} />
+      <path d="M24 -18 l -10 2 M24 -18 l -1 10" pathLength={1} />
     </svg>
   );
 }
@@ -95,20 +98,21 @@ function MarginNote({ text }: { text: string }) {
   );
 }
 
-/** "Ürün yönetimi, proje yönetimi, Agile" → one patch per skill */
-const patches = (items: string) =>
-  items
-    .split(/,\s*/)
-    .map((item) => item.trim())
-    .filter(Boolean);
-
 /*
  * About (v5b; v8: no flag, notes under their sentence at every width). From lg: the Atatürk portrait in
  * its own frame on the left, near the top; the story, goals, education and the skill patch board beside
  * it. The portrait stays apart from any decor (SPEC §6). Below the story, the collection: the GitHub
  * year, the tool puzzle and the record shelf. On a phone it is one column in reading order.
  */
-export function About({ heading, about, projects, openLabel, portrait, githubUrl }: AboutProps) {
+export function About({
+  heading,
+  about,
+  projects,
+  openLabel,
+  portrait,
+  githubUrl,
+  locale,
+}: AboutProps) {
   const items = withNotes(parseStory(about.story), about.notes);
 
   // Where each text piece starts in the story, so the brightening runs through it as one passage
@@ -173,57 +177,96 @@ export function About({ heading, about, projects, openLabel, portrait, githubUrl
             })}
           </p>
 
+          {/* v9 (user: "hedeflerim ve eğitim çok düz kalmış"): the goals as the next tape on the
+              shelf, still blank (GK-08), its label written by hand; beside it the paragraph, under it
+              the road there in three stops */}
           <h3 className={`mt-16 ${h3}`}>{about.goalsHeading}</h3>
-          <p className="mt-4 max-w-prose">{about.goals}</p>
-
-          {/* v5b: where I study, as two stops on a trail (it was an all-caps line under the story) */}
-          <h3 className={`mt-16 ${h3}`}>{about.education.heading}</h3>
-          <ol className="education-trail mt-6">
-            {about.education.stops.map((stop) => (
-              <li key={stop.name} className="education-stop">
-                <span className="font-bold">{stop.name}</span>
-                <span className="font-mono text-label tracking-wide text-ink-muted">
-                  {/* "2023 –" alone at a line end reads as unfinished: a word joiner after the dash */}
-                  {stop.dates.replaceAll(" – ", "\u00a0\u2013\u2060\u00a0")}
-                </span>
-              </li>
-            ))}
+          <div className="mt-6 flex flex-col gap-6 md:flex-row md:items-start">
+            <div aria-hidden="true" className="blank-tape shrink-0">
+              <span className="blank-tape-label font-note">{about.goalsTape.label}</span>
+              <span className="blank-tape-reels">
+                <span />
+                <span />
+              </span>
+              <span className="blank-tape-note font-mono">{about.goalsTape.note}</span>
+            </div>
+            <p className="max-w-prose">{about.goals}</p>
+          </div>
+          {/* The label is decoration over the paragraph; its words are read here, with the roadmap */}
+          <p className="sr-only">
+            {about.goalsTape.label} · {about.goalsTape.note}
+          </p>
+          <ol className="roadmap mt-8">
+            {about.roadmap.map((stop) => {
+              const [when = "", what = ""] = stop.split(" · ");
+              return (
+                <li key={stop} className="roadmap-stop">
+                  <span className="font-mono text-label tracking-wide text-ink-muted uppercase">
+                    {when}
+                  </span>
+                  <span className="font-note text-body-lg">{what}</span>
+                </li>
+              );
+            })}
           </ol>
+
+          {/* v5b trail; v9: each place I study as a ticket, with a perforated stub and a punch hole */}
+          <h3 className={`mt-16 ${h3}`}>{about.education.heading}</h3>
+          <ul className="mt-6 grid gap-6 md:grid-cols-2">
+            {about.education.stops.map((stop, index) => {
+              const [school = stop.name, programme = ""] = stop.name.split(/,\s*/);
+              const [where, what, when] = about.education.fields;
+              return (
+                <li key={stop.name} className="ticket" data-ticket={index % 2}>
+                  <p className="ticket-head font-display font-bold font-stretch-semi-condensed">
+                    {school}
+                  </p>
+                  <dl className="ticket-body">
+                    <div>
+                      <dt>{where}</dt>
+                      <dd>{stop.place}</dd>
+                    </div>
+                    {programme && (
+                      <div>
+                        <dt>{what}</dt>
+                        <dd>{programme}</dd>
+                      </div>
+                    )}
+                    <div>
+                      <dt>{when}</dt>
+                      {/* "2023 –" alone at a line end reads as unfinished: a word joiner after the dash */}
+                      <dd>{stop.dates.replaceAll(" – ", "\u00a0\u2013\u2060\u00a0")}</dd>
+                    </div>
+                  </dl>
+                  <span aria-hidden="true" className="ticket-stub" />
+                </li>
+              );
+            })}
+          </ul>
 
           {/* v5b: skills as patches; v8 (user: "tamamlanmış gibi hissettirmiyor"): all of them sewn on one
               canvas board, each group under its own woven label. No levels or bars: a self-rated
               "80% React" says nothing a reader can check */}
           <h3 className={`mt-16 ${h3}`}>{about.skills.heading}</h3>
-          <dl className="patch-board mt-6 flex flex-col gap-6 p-6 md:p-8">
-            {about.skills.groups.map((group, groupIndex) => (
-              <div key={group.label} className="flex flex-col items-start gap-3">
-                <dt className="patch-label font-mono text-label tracking-wide uppercase">
-                  {group.label}
-                </dt>
-                <dd>
-                  <ul className="flex flex-wrap gap-3" data-patch-group={groupIndex % 4}>
-                    {patches(group.items).map((skill) => (
-                      <li key={skill} className="skill-patch">
-                        {skill}
-                      </li>
-                    ))}
-                  </ul>
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <PatchBoard groups={about.skills.groups} />
         </div>
 
         {/* The collection (v4): things gathered over the years, each in its own cell */}
         <div className="grid gap-16 lg:col-span-12 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-6">
-            <GithubActivity profileUrl={githubUrl} copy={about.github} headingClass={h3} />
+            <GithubActivity
+              profileUrl={githubUrl}
+              copy={about.github}
+              headingClass={h3}
+              locale={locale}
+            />
           </div>
           <div className="lg:col-span-5 lg:col-start-8">
             <ToolPuzzle
               heading={about.tools.heading}
               items={about.tools.items}
               tidyLabel={about.tools.tidy}
+              shuffleLabel={about.tools.shuffle}
               hint={about.tools.hint}
             />
           </div>
