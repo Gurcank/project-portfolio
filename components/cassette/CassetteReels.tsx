@@ -8,6 +8,8 @@ import {
 } from "motion/react";
 import * as m from "motion/react-m";
 
+import { REEL_HUB, REEL_PACK, ReelHub, TapeWindowGlass } from "@/components/cassette/CassetteShell";
+
 type CassetteReelsProps = {
   /** 0 → all tape on the left reel, 1 → all on the right. Omitted: an unplayed tape. */
   progress?: MotionValue<number>;
@@ -16,15 +18,12 @@ type CassetteReelsProps = {
   className?: string;
 };
 
-// Radii in viewBox units: a full tape pack and the bare hub it winds on
-const PACK = 9;
-const HUB = 4.5;
 // Three turns over a whole case study: enough to read as turning, slow enough not to whirl
 const TURNS_PER_READ = 3;
 
 /** The tape area is conserved, so a reel holding `share` of it has radius √(hub² + share·(pack² − hub²)). */
 function packScale(share: number): number {
-  return Math.sqrt(HUB ** 2 + share * (PACK ** 2 - HUB ** 2)) / PACK;
+  return Math.sqrt(REEL_HUB ** 2 + share * (REEL_PACK ** 2 - REEL_HUB ** 2)) / REEL_PACK;
 }
 
 /**
@@ -46,31 +45,16 @@ export function CassetteReels({ progress, spinning = false, className }: Cassett
   return (
     <div aria-hidden="true" className={className}>
       <svg viewBox="0 0 100 24" focusable="false" className="block w-full">
-        <rect x="18" y="2" width="64" height="20" rx="10" className="fill-tape-window" />
-        {/* The tape between the reels, along the bottom of the window */}
-        <rect x="30" y="18.6" width="40" height="1.2" className="fill-tape" />
+        <TapeWindowGlass />
         {[
           { cx: 30, scale: leftScale },
           { cx: 70, scale: rightScale },
         ].map(({ cx, scale }) => (
           <g key={cx} transform={`translate(${cx} 12)`}>
-            <m.circle r={PACK} className="cassette-pack fill-tape" style={{ scale }} />
+            <m.circle r={REEL_PACK} className="cassette-pack fill-tape" style={{ scale }} />
             <g className={spinning ? "reel-spin" : undefined}>
               <m.g style={{ rotate }}>
-                <circle r={HUB} strokeWidth="0.8" className="fill-paper stroke-ink" />
-                {/* Six teeth, as on a real hub */}
-                {[0, 60, 120, 180, 240, 300].map((angle) => (
-                  <rect
-                    key={angle}
-                    x="-0.6"
-                    y={-HUB}
-                    width="1.2"
-                    height="1.8"
-                    transform={`rotate(${angle})`}
-                    className="fill-ink"
-                  />
-                ))}
-                <circle r="1.2" className="fill-ink" />
+                <ReelHub />
               </m.g>
             </g>
           </g>

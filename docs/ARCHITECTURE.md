@@ -498,7 +498,7 @@ interface Credit {
 | PixelDecor | Client | `next/dynamic`, ≥ 1024, idle sonrası | yok | D8 |
 | HeroDesk | Client | idle sonrası, ≥ 1024 animasyonlu | statik ticket (server) | D9 |
 | CustomCursor | Client | `next/dynamic`, `pointer: fine` | yok | D9 |
-| Intro | Client | `next/dynamic`, ≥ 1024, reduced-motion kapalı, oturumda bir kez | yok | D10 |
+| Intro | Server (yalnız CSS) | HTML'de baştan; reduced-motion ve "hareketi durdur" kapalıyken, oturumda bir kez; v11'den beri her genişlikte | yok | D10 |
 
 ## 6. Durumlar: yükleniyor / hata / boş
 

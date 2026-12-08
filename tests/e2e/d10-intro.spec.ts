@@ -9,61 +9,103 @@ const introState = (page: Page) => page.evaluate(() => document.documentElement.
 test.describe("intro", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test("plays on the first visit and is gone within 5 s of starting (D7)", async ({ page }) => {
-    await page.goto("/");
-    expect(await introState(page)).toBe("play");
-    await expect(intro(page)).toBeVisible();
-    // Timed from the curtain's own start, not from navigation (a cold browser paints late)
-    const end = await page.evaluate(() => {
-      const curtain = document
-        .getAnimations()
-        .find((a) => (a as CSSAnimation).animationName === "intro-crumple") as CSSAnimation;
-      const timing = curtain.effect!.getComputedTiming();
-      return Number(timing.endTime);
-    });
-    expect(end).toBeLessThan(5000);
-    await expect(intro(page)).toHaveCSS("visibility", "hidden", { timeout: 7000 });
-  });
-
-  test("one beat at a time: cassette in, three words on its label, the stamp, then the curtain", async ({
+  test("plays on the first visit and is gone about 3 s after it starts (v11; D7 allows 5 s)", async ({
     page,
   }) => {
     await page.goto("/");
-    await expect(intro(page).locator(".intro-label .intro-word")).toHaveCount(3);
-    const beats = await page.evaluate(() => {
-      const spans = (name: string) =>
-        document
-          .getAnimations()
-          .filter((a) => (a as CSSAnimation).animationName === name)
-          .map((a) => {
-            const timing = a.effect!.getComputedTiming();
-            return { start: Number(timing.delay), end: Number(timing.endTime) };
-          })
-          .sort((a, b) => a.start - b.start);
-      return {
-        insert: spans("intro-insert")[0]!,
-        words: spans("intro-word"),
-        stamp: spans("intro-stamp")[0]!,
-        crumple: spans("intro-crumple")[0]!,
-      };
+    expect(await introState(page)).toBe("play");
+    await expect(intro(page)).toBeVisible();
+    // Timed from the animations' own start, not from navigation (a cold browser paints late)
+    const end = await page.evaluate(() => {
+      const iris = document
+        .getAnimations()
+        .find((a) => (a as CSSAnimation).animationName === "intro-iris") as CSSAnimation;
+      const timing = iris.effect!.getComputedTiming();
+      return Number(timing.endTime);
     });
-    expect(beats.words).toHaveLength(3);
-    expect(beats.insert.end).toBeLessThanOrEqual(beats.words[0]!.start);
-    for (let i = 1; i < beats.words.length; i += 1)
-      expect(beats.words[i - 1]!.end).toBeLessThanOrEqual(beats.words[i]!.start);
-    expect(beats.words[2]!.end).toBeLessThanOrEqual(beats.stamp.start);
-    expect(beats.stamp.end).toBeLessThanOrEqual(beats.crumple.start);
+    expect(end).toBeLessThanOrEqual(3200);
+    await expect(intro(page)).toHaveCSS("visibility", "hidden", { timeout: 7000 });
   });
 
-  test("words change slower than three times a second (WCAG 2.3.1)", async ({ page }) => {
+  test("one beat at a time: the tape slides in, drops, the door shuts, play, then the window opens", async ({
+    page,
+  }) => {
     await page.goto("/");
-    const step = await page.evaluate(() => {
-      const word = document
-        .getAnimations()
-        .find((a) => (a as CSSAnimation).animationName === "intro-word")!;
-      return Number(word.effect!.getComputedTiming().duration);
+    const beats = await page.evaluate(() => {
+      const span = (name: string) => {
+        const animation = document
+          .getAnimations()
+          .find((a) => (a as CSSAnimation).animationName === name)!;
+        const timing = animation.effect!.getComputedTiming();
+        return { start: Number(timing.delay), end: Number(timing.endTime) };
+      };
+      return {
+        slide: span("intro-slide"),
+        drop: span("intro-drop"),
+        door: span("intro-door"),
+        press: span("intro-press"),
+        spin: span("intro-spin"),
+        iris: span("intro-iris"),
+      };
     });
-    expect(1000 / step).toBeLessThan(3);
+    expect(beats.slide.end).toBeLessThanOrEqual(beats.drop.start);
+    expect(beats.drop.end).toBeLessThanOrEqual(beats.door.start);
+    expect(beats.door.end).toBeLessThanOrEqual(beats.press.start);
+    expect(beats.press.start).toBeLessThanOrEqual(beats.spin.start);
+    expect(beats.spin.start).toBeLessThan(beats.iris.start);
+  });
+
+  test("the tape is the site's own cassette, and the window opens where its window is", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(intro(page).locator(".intro-hub")).toHaveCount(2);
+    // The iris is centred on the tape's window once the tape is in (intro.css works it out from the
+    // scene's numbers; a change to the drawing that forgets it would open the hole somewhere else)
+    const gap = await page.evaluate(() => {
+      // Seeked, not waited for: the moment the tape is in and playing, before the window opens
+      for (const animation of document.getAnimations()) {
+        // Motion's own animations on the page have no CSS name
+        if (!((animation as CSSAnimation).animationName ?? "").startsWith("intro-")) continue;
+        animation.pause();
+        animation.currentTime = 1500;
+      }
+      // The window's centre is halfway between its two hubs
+      const hubs = [...document.querySelectorAll(".intro .intro-hub")].map((hub) => {
+        const box = hub.getBoundingClientRect();
+        return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+      });
+      const style = getComputedStyle(document.querySelector(".intro")!);
+      const probe = document.createElement("div");
+      probe.style.position = "fixed";
+      probe.style.left = style.getPropertyValue("--intro-iris-x");
+      probe.style.top = style.getPropertyValue("--intro-iris-y");
+      document.body.append(probe);
+      const at = probe.getBoundingClientRect();
+      probe.remove();
+      return {
+        x: Math.abs(at.left - (hubs[0]!.x + hubs[1]!.x) / 2),
+        y: Math.abs(at.top - (hubs[0]!.y + hubs[1]!.y) / 2),
+      };
+    });
+    expect(gap.x).toBeLessThan(6);
+    expect(gap.y).toBeLessThan(6);
+  });
+
+  test("nothing flashes: the light comes on once, and the reels turn slower than 3 times a second (WCAG 2.3.1)", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const timing = await page.evaluate(() => {
+      const of = (name: string) =>
+        document
+          .getAnimations()
+          .find((a) => (a as CSSAnimation).animationName === name)!
+          .effect!.getComputedTiming();
+      return { light: of("intro-light").iterations, turn: Number(of("intro-spin").duration) };
+    });
+    expect(timing.light).toBe(1);
+    expect(1000 / timing.turn).toBeLessThan(3);
   });
 
   test("once per session: a reload doesn't play it again", async ({ page }) => {
@@ -116,15 +158,22 @@ test.describe("intro", () => {
   });
 });
 
-test.describe("when there is no intro", () => {
-  test("phones and tablets never see it", async ({ page }) => {
-    for (const width of [375, 768]) {
-      await page.setViewportSize({ width, height: 900 });
+test.describe("phones and tablets (v11)", () => {
+  for (const width of [375, 768]) {
+    test(`it plays at ${width} px too, the scene fits, and a tap skips it`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 812 });
       await page.goto("/");
+      await expect(intro(page)).toBeVisible();
+      const scene = await intro(page).locator(".intro-scene").boundingBox();
+      expect(scene!.x).toBeGreaterThanOrEqual(0);
+      expect(scene!.x + scene!.width).toBeLessThanOrEqual(width);
+      await page.mouse.click(width / 2, 400);
       await expect(intro(page)).toBeHidden();
-    }
-  });
+    });
+  }
+});
 
+test.describe("when there is no intro", () => {
   test("reduced motion never sees it", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.emulateMedia({ reducedMotion: "reduce" });

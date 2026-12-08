@@ -277,11 +277,11 @@ test.describe("second round", () => {
     await expect.poll(async () => (await label.boundingBox())!.width).toBeGreaterThan(20);
   });
 
-  test("the intro shows no words, only the counter's digits", async ({ page }) => {
+  test("the intro shows no words", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
     const text = await page.locator(".intro").evaluate((el) => el.textContent ?? "");
-    expect(text.replace(/[\d\s]/g, "")).toBe("");
+    expect(text.trim()).toBe("");
   });
 
   test("the two sentences are the portrait's speech bubble", async ({ page }) => {

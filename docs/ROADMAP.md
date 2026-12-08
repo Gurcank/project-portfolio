@@ -112,6 +112,7 @@
 - **Kapsam:** ≤ 2,5 sn; kaset sayacı dönerken "Harita. Belgesel. El kitabı." → "Hepsi birer ürün."; oturumda bir kez; her tıklama ya da tuş atlatır; içerik arkada render edilmiş durumda; yalnız ≥ 1024 ve reduced-motion kapalıyken.
 - **Erişilebilirlik:** saniyede 3'ten fazla değişim yok; atlama talimatı görünür metin; odak intro'da sıkışmaz.
 - **Kabul testleri:** aynı oturumda ikinci ziyarette intro yok; tuşla atlanıyor; reduced-motion'da hiç yok; mobil Lighthouse değişmedi.
+- **v11 (2026-12-08):** kaset → deck → PLAY → bandın penceresinden sayfaya; ~3 sn; telefon ve tablette de oynar, dokunuş atlatır. Kabul: bitiş ≤ 3,2 sn; adımlar sırayla (kaset kayar, iner, kapak, PLAY, makaralar, pencere); pencere kasetin penceresinin ortasından açılır; ışık bir kez yanar, makaralar saniyede 3 turdan yavaş; sahne 375 ve 768 px'te ekrana sığar.
 
 ### S16 · Kalite kapıları + yayın (Faz 7–8)
 - `/web-quality-audit` (performans, WCAG 2.2 AA, SEO, best practices), `/mobile-native`, ekran okuyucu turu, lisans ve atıf kontrolü, 30 sn testi (3/3), analytics'te 3 event canlıda, sayıların tazelenmesi (CONTENT §10), "Bu site nasıl yapıldı" metninin son hali, güvenlik başlıkları, production domain. SPEC §14'ün sekiz maddesi kanıtla.

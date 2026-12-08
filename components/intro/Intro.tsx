@@ -1,138 +1,93 @@
 import "@/components/intro/intro.css";
 
-import type { CSSProperties, ReactNode } from "react";
-
-import { PixelCanvas } from "@/components/pixel/canvas";
-import { PixelSprite } from "@/components/pixel/PixelSprite";
-import { gridSize, pixelFill, type PixelGrid, type PixelPalette } from "@/components/pixel/pixel";
-import { avatarPalette, avatarPortrait } from "@/components/pixel/sprites/avatar";
-import { lamp, morningWindow, roomPalette, windowPalette } from "@/components/pixel/sprites/room";
-
-/*
- * The intro's own drawings: a tape deck and the cassette that goes into it. They live here, not in
- * sprites/, because nothing else on the page uses them. Positions below are in intro pixels
- * (intro.css: --intro-pixel), the same unit the sprites are drawn in, so everything lines up.
- */
-const deckPalette: PixelPalette = { ...roomPalette, g: pixelFill.accentNight };
-/* The lamp's wooden stem is drawn for paper; on the night curtain it would vanish, leaving a floating
-   shade, so here it is metal grey */
-const lampPalette: PixelPalette = { ...roomPalette, w: pixelFill.inkMuted };
-
-/** 68 × 36: a midnight body, a cassette well on the left, a counter window and keys on the right. */
-const deck: PixelGrid = new PixelCanvas(68, 36)
-  .rect(0, 0, 68, 34, "b")
-  .rect(0, 0, 68, 1, "m")
-  .rect(2, 2, 50, 30, "m")
-  .rect(3, 3, 48, 28, "k")
-  .rect(54, 4, 11, 6, "k")
-  .rect(54, 20, 2, 1, "y")
-  .rect(60, 21, 2, 1, "m")
-  // Rewind, fast-forward, record. Play is drawn on its own so it can be pressed
-  .rect(54, 24, 2, 5, "l")
-  .rect(57, 24, 2, 5, "l")
-  .rect(63, 24, 2, 5, "t")
-  .rect(4, 34, 6, 2, "k")
-  .rect(58, 34, 6, 2, "k")
-  .grid();
-
-const playKey: PixelGrid = ["ll", "ll", "ll", "ll", "ll"];
-const playLight: PixelGrid = ["gg"];
-
-/** 44 × 26: a petrol shell, a paper label with a terracotta band, a tape window, the head opening. */
-const cassette: PixelGrid = (() => {
-  const canvas = new PixelCanvas(44, 26)
-    .rect(1, 0, 42, 26, "p")
-    .rect(0, 1, 44, 24, "p")
-    .rect(4, 2, 36, 1, "t")
-    .rect(4, 3, 36, 10, "o")
-    .rect(12, 15, 20, 5, "k")
-    .rect(18, 16, 8, 3, "w")
-    .rect(10, 21, 24, 1, "b")
-    .rect(9, 22, 26, 4, "b")
-    .set(13, 23, "k")
-    .set(30, 23, "k");
-  for (const [x, y] of [
-    [2, 2],
-    [41, 2],
-    [2, 23],
-    [41, 23],
-  ] as const)
-    canvas.set(x, y, "k");
-  return canvas.grid();
-})();
-
-/** A reel hub with one gap in its ring: turned in quarter steps, the gap is what shows it spinning. */
-const reelHub: PixelGrid = [".ooo.", "o...o", "o....", "o...o", ".ooo."];
-
-function At({
-  x,
-  y,
-  className = "",
-  children,
-}: {
-  x: number;
-  y: number;
-  className?: string;
-  children?: ReactNode;
-}) {
-  return (
-    <span className={`intro-at ${className}`} style={{ "--x": x, "--y": y } as CSSProperties}>
-      {children}
-    </span>
-  );
-}
-
-function Sprite({
-  grid,
-  palette,
-  x,
-  y,
-  className = "",
-}: {
-  grid: PixelGrid;
-  palette: PixelPalette;
-  /** Omit to leave the sprite in the flow, where it gives its group (an `At`) its size */
-  x?: number;
-  y?: number;
-  className?: string;
-}) {
-  const placed = x !== undefined && y !== undefined;
-  return (
-    <span
-      className={`${placed ? "intro-at" : "relative"} intro-sprite ${className}`}
-      style={{ "--x": x, "--y": y, "--cols": gridSize(grid).width } as CSSProperties}
-    >
-      <PixelSprite grid={grid} palette={palette} className="block w-full" />
-    </span>
-  );
-}
+import {
+  CassetteShell,
+  REEL_HUB,
+  REEL_PACK,
+  ReelHub,
+  TAPE_WINDOW,
+  TapeWindowGlass,
+} from "@/components/cassette/CassetteShell";
 
 /*
- * Three lines of handwriting with no letters in them (v10, user 2026-12-08: "yabancı biri anlamaz, yazı
- * olmasın"): a visitor from anywhere reads "something is being written on the label", in no language.
- * Joined loops and humps on one baseline, a word's worth each; the last is two short words.
+ * The scene in its own units (viewBox 0 -8 200 124; intro.css works out where the tape's window lands
+ * on screen from the same numbers). The deck stands at the bottom; the room above it is where the tape
+ * comes in from.
  */
-const SCRIBBLES = [
-  "M5 7 C6 3 7 2 7.4 5 C7.6 7.6 8.6 7.4 9.4 5.6 C10 4.4 11 4.6 11 6 C11 7.4 12.4 7.2 13.2 5.8 C13.8 3 15 1.6 15.4 3.6 C15.6 5.4 14.6 7.6 16.2 7 C17.2 6.6 17.8 5 18.8 5.2 C19.8 5.4 19 7.4 20.4 7.2 C21.6 7 22 5.4 23.2 5.6 C24.4 5.8 24 7.6 25.6 7 C27 6.4 28.6 6.2 30.4 6.8",
-  "M3 6.6 C4.4 6.2 4.8 4.4 5.8 4.6 C6.8 4.8 6 7.2 7.4 7 C8.6 6.8 9 2.6 10 2.4 C11 2.2 10.4 6 9.8 7 C10.8 5.2 12 4.8 12.4 5.8 C12.8 6.8 12 7.6 13.6 7 C14.6 6.6 15.2 5 16.4 5.2 C17.4 5.4 16.6 7.6 18 7.2 C19 6.8 19.4 5.4 20.4 5.4 C21.4 5.4 21 7 22 7 C23.4 7 23.6 2.8 24.6 2.8 C25.4 2.8 24.8 6 24.4 7 C25.6 5.6 26.6 5.2 27.2 6 C27.8 6.8 28.4 7.2 29.6 6.6 C30.8 6 31.6 5.6 33 6.2",
-  "M4 6.8 C5 5 6.2 3 7 3.6 C7.8 4.2 6.2 6.6 7.2 7 C8.2 7.4 9 5.4 9.8 5.6 C10.6 5.8 10.2 7.2 11.4 6.8 C12 6.6 12.4 6.2 13 6.4 M16 7 C16.8 4.6 18 2.2 18.6 3 C19.2 3.8 17.4 6.6 18.6 7 C19.6 7.4 20.2 5.2 21.2 5.4 C22.2 5.6 21.2 7.4 22.6 7.2 C23.8 7 24.2 3 25.2 3 C26 3 25.2 6.2 25 7 C26 5.6 27 5.2 27.6 6 C28.2 6.8 29 7.2 30.2 6.6 C31 6.2 31.4 5.8 32.4 6.2",
+const WELL = { x: 30, y: 40, width: 88, height: 60 };
+// The tape at 80 % sits in the well with an even margin
+const TAPE = { x: 34, y: 44.4, width: 80, height: 51.2 };
+const METERS = [126, 151] as const;
+const KEYS = [
+  { x: 126, icon: "M129 83 L125.6 85 L129 87 Z M132.4 83 L129 85 L132.4 87 Z" },
+  { x: 138, icon: "M141.4 82.6 L146.4 85 L141.4 87.4 Z", play: true },
+  { x: 150, icon: "M153 83 L156.4 85 L153 87 Z M156.4 83 L159.8 85 L156.4 87 Z" },
+  { x: 162, icon: "M165 83 H169 V87 H165 Z" },
 ] as const;
 
-/** The stamp: a round rubber stamp with a star, the same "done" in every language. */
-function StampMark() {
+/** The deck's VU meter: a cream face, its scale arc and a needle that swings once the tape plays */
+function Meter({ x, late }: { x: number; late: boolean }) {
   return (
-    <svg viewBox="0 0 48 48" focusable="false" className="block size-full">
-      <circle cx="24" cy="24" r="21" className="intro-stamp-ring" />
-      <circle cx="24" cy="24" r="16.5" className="intro-stamp-ring intro-stamp-ring-inner" />
+    <g>
+      <rect x={x} y="40" width="21" height="16" rx="1" className="fill-paper" />
       <path
-        className="intro-stamp-star"
-        d="M24 12.5 L27.2 20.4 L35.6 20.9 L29.1 26.3 L31.2 34.5 L24 30 L16.8 34.5 L18.9 26.3 L12.4 20.9 L20.8 20.4 Z"
+        d={`M${x + 3} 50 Q${x + 10.5} 42 ${x + 18} 50`}
+        fill="none"
+        strokeWidth="0.6"
+        className="stroke-ink/50"
       />
-    </svg>
+      <path
+        d={`M${x + 15.5} 46.6 Q${x + 17} 48 ${x + 18} 50`}
+        fill="none"
+        strokeWidth="1"
+        className="stroke-cassette-terracotta"
+      />
+      <rect
+        x={x + 10.2}
+        y="44"
+        width="0.6"
+        height="10"
+        className={`intro-needle fill-ink ${late ? "intro-needle-late" : ""}`}
+      />
+      <circle cx={x + 10.5} cy="54" r="1.2" className="fill-ink" />
+    </g>
   );
 }
 
-/** "Click anywhere to skip", without words: a pointer clicking, with a fast-forward mark beside it. */
+/** The tape: the site's own cassette (CassetteShell), petrol, with a scribble for a label and its reels */
+function Tape() {
+  return (
+    <CassetteShell color="petrol" {...TAPE}>
+      {/* The label's coloured strip and a pen scribble where the title would go: the intro has no
+          words (v10 second round, user: "yabancı biri anlamaz, yazı olmasın") */}
+      <rect x="7" y="5" width="86" height="2.6" className="fill-cassette-mustard" />
+      <path
+        d="M14 14 c3 -4 5 4 8 0 s5 -4 8 0 s4 3 7 -1 s5 -3 8 1 s4 2 6 -1 s4 -2 6 1"
+        fill="none"
+        strokeWidth="1"
+        strokeLinecap="round"
+        className="stroke-ink"
+      />
+      <svg viewBox="0 0 100 24" {...TAPE_WINDOW}>
+        <TapeWindowGlass />
+        {/* An unplayed tape: all of it on the left reel */}
+        {[
+          { cx: 30, r: REEL_PACK },
+          { cx: 70, r: REEL_HUB + 0.8 },
+        ].map(({ cx, r }) => (
+          <g key={cx} transform={`translate(${cx} 12)`}>
+            <circle r={r} className="fill-tape" />
+            <g className="intro-hub">
+              <ReelHub />
+            </g>
+          </g>
+        ))}
+      </svg>
+    </CassetteShell>
+  );
+}
+
+/** "Click or press a key to skip", drawn: a pointer and the skip-forward sign (the intro has no words) */
 function SkipHint() {
   return (
     <svg viewBox="0 0 40 20" focusable="false" className="intro-skip block w-16">
@@ -148,95 +103,64 @@ function SkipHint() {
 }
 
 /**
- * The once-per-session opening (SPEC §8, D10; v9: longer and told as one scene). The same room as the
- * hero, dark: dawn comes up in the window, the lamp clicks on and lights the desk, the avatar sits down,
- * and a cassette drops into the deck. Play goes down, the reels turn, the counter rolls, and three
- * lines of handwriting pass one by one on the cassette's label. A star is stamped on the sheet, and the
- * sheet crumples like paper with the page underneath. No words anywhere (v10): the page under it opens in
- * Turkish, and the opening shouldn't ask a visitor to read it.
- * Decorative and short, so it is hidden from assistive tech and holds nothing focusable. Skipping is
- * handled by the pre-paint script (lib/intro-preference.ts), so this component ships no JavaScript.
+ * The once-per-session opening (SPEC §8, D10). v11 (user 2026-12-08: the old night room was dark, small
+ * and hard to follow, and the site appeared out of nowhere after it): one deck on the hero's own morning
+ * paper. The site's cassette slides in and drops into the well, the door shuts, play goes down, the
+ * reels turn and the needles swing; then the tape's window opens out over the whole screen and the page
+ * is underneath it, as if you went in through the tape. About 3 s; any click, tap or key ends it.
+ * Decor: hidden from assistive tech, nothing in it can take focus.
  */
 export function Intro() {
   return (
     <div
       aria-hidden="true"
-      className="intro fixed inset-0 z-(--z-cursor) flex-col items-center justify-center gap-8 bg-time-night text-ink-night"
+      className="intro fixed inset-0 z-(--z-cursor) items-center justify-center bg-time-morning"
     >
-      <div className="intro-scene">
-        <At x={4} y={6}>
-          <Sprite grid={morningWindow} palette={windowPalette} />
-          {/* Night over the glass, lifting as the sun comes up */}
-          <span className="intro-night absolute inset-0 bg-time-night" />
-        </At>
+      <svg viewBox="0 -8 200 124" focusable="false" className="intro-scene">
+        {/* A soft shadow on the desk, so the deck stands on something */}
+        <ellipse cx="100" cy="112" rx="88" ry="3" className="fill-ink/10" />
+        <rect x="30" y="106" width="12" height="5" rx="1" className="fill-ink" />
+        <rect x="158" y="106" width="12" height="5" rx="1" className="fill-ink" />
+        <rect x="20" y="30" width="160" height="78" rx="4" className="fill-ink" />
+        <rect x="20" y="30" width="160" height="5" rx="2" className="fill-paper/10" />
+        <rect {...WELL} rx="2" className="fill-time-night" />
 
-        <span className="intro-lamp-light intro-at bg-cassette-mustard" />
+        <g className="intro-tape-drop">
+          <g className="intro-tape-slide">
+            <Tape />
+          </g>
+        </g>
 
-        {/* Everything the lamp lights: dim until it clicks on */}
-        <div className="intro-lit absolute inset-0">
-          <Sprite
-            grid={avatarPortrait}
-            palette={avatarPalette}
-            x={12}
-            y={34}
-            className="intro-sitter"
-          />
-          <Sprite grid={lamp} palette={lampPalette} x={124} y={42} />
+        {/* The well's smoked door: it lies folded open until the tape is in, then swings shut */}
+        <g className="intro-door">
+          <rect {...WELL} rx="2" strokeWidth="0.8" className="fill-paper/10 stroke-paper/40" />
+          <path d="M40 98 L58 42 H66 L48 98 Z" className="fill-paper/10" />
+        </g>
 
-          <At x={54} y={22}>
-            <Sprite grid={deck} palette={deckPalette} />
-            <Sprite grid={playKey} palette={deckPalette} x={60} y={24} className="intro-play" />
-            <Sprite
-              grid={playLight}
-              palette={deckPalette}
-              x={60}
-              y={21}
-              className="intro-play-light"
-            />
-            <At
-              x={54}
-              y={4}
-              className="intro-counter flex items-center justify-center font-mono text-label text-ink-night"
-            >
-              <span>00</span>
-              {/* One digit tall window over a 0–9 strip */}
-              <span className="intro-counter-window inline-block">
-                <span className="intro-digit flex flex-col">
-                  {Array.from({ length: 10 }, (_, digit) => (
-                    <span key={digit}>{digit}</span>
-                  ))}
-                </span>
-              </span>
-            </At>
+        {METERS.map((x, index) => (
+          <Meter key={x} x={x} late={index === 1} />
+        ))}
+        {/* The speaker grille under the meters */}
+        {[62, 65, 68, 71, 74].map((y) => (
+          <path key={y} d={`M126 ${y} H160`} strokeWidth="1" className="stroke-paper/15" />
+        ))}
+        {/* The play light: off, then lit once with a soft glow around it */}
+        <circle cx="167" cy="68" r="2" className="fill-paper/20" />
+        <g className="intro-light">
+          <circle cx="167" cy="68" r="4" className="fill-cassette-mustard/40" />
+          <circle cx="167" cy="68" r="2" className="fill-cassette-mustard" />
+        </g>
 
-            <At x={5} y={4} className="intro-cassette">
-              <Sprite grid={cassette} palette={roomPalette} />
-              <Sprite grid={reelHub} palette={roomPalette} x={13} y={15} className="intro-reel" />
-              <Sprite grid={reelHub} palette={roomPalette} x={26} y={15} className="intro-reel" />
-              <At x={4} y={3} className="intro-label grid place-items-center">
-                {SCRIBBLES.map((path) => (
-                  <svg
-                    key={path}
-                    viewBox="0 0 36 10"
-                    focusable="false"
-                    className="intro-word size-full"
-                  >
-                    <path pathLength={1} d={path} />
-                  </svg>
-                ))}
-              </At>
-            </At>
-          </At>
-
-          <span className="intro-desk" />
-        </div>
-
-        <span className="intro-stamp">
-          <StampMark />
-        </span>
+        {KEYS.map((key) => (
+          <g key={key.x} className={"play" in key ? "intro-play" : undefined}>
+            <rect x={key.x} y="80" width="10" height="10" rx="1" className="fill-paper/85" />
+            <path d={key.icon} className="fill-ink" />
+          </g>
+        ))}
+      </svg>
+      <div className="absolute inset-x-0 bottom-12 flex justify-center">
+        <SkipHint />
       </div>
-
-      <SkipHint />
     </div>
   );
 }

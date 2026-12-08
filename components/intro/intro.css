@@ -1,362 +1,203 @@
 /*
- * Intro (D10, INS-01 + INS-22, /animate; v9: one scene, ~4.5 s). Once per session, any click or key
- * skips it. Pure CSS, in the HTML from the start: it is already on screen at first paint, so the hero is
- * never seen and then covered. Shown only for html[data-intro="play"].
+ * Intro (D10, INS-01, /animate; v11: the tape goes in and the site plays, ~3 s). Once per session, any
+ * click, tap or key skips it. Pure CSS, in the HTML from the start: it is already on screen at first
+ * paint, so the hero is never seen and then covered. Shown only for html[data-intro="play"].
  *
- * One beat per step (--intro-step, 0.5 s), so the eye always has one thing to follow:
- *   0    dawn starts in the window, the avatar is standing
- *   0.5  the lamp clicks on and lights the desk
- *   0.75 the avatar sits down
- *   1.0  a cassette drops into the deck; play goes down as it lands
- *   1.5  the reels turn, the counter rolls, the three words pass on the label (one each, 2 changes a
- *        second, under the WCAG 2.3.1 limit of 3)
- *   3.0  the closing line is stamped on the sheet and stays a full second to be read
- *   4.0  the sheet crumples; gone by ~4.45 s, under D7's 5 s for motion nobody asked for
+ * One thing to follow at a time, in beats of --intro-beat (0.25 s):
+ *   0     the tape slides in from the right, over the deck
+ *   0.5   it drops into the well
+ *   0.875 the door swings shut on it
+ *   1.125 play goes down; the light comes on, the reels turn, the needles swing
+ *   2.125 the tape's window opens out over the whole screen while the deck comes towards you: the page
+ *         is underneath, on the same morning paper, so there is no jump in colour
+ *   3.0   gone, under D7's 5 s for motion nobody asked for
+ * Nothing flashes: the light comes on once, the rest is turning and swinging (WCAG 2.3.1).
  */
+@property --intro-iris {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0;
+}
+
 .intro {
-  --intro-step: calc(var(--duration-base) * 2);
-  /* One pixel of the intro's drawing. Larger than the shelves' pixel: the cassette's label has to hold
-     a handwritten word at heading size */
-  --intro-pixel: calc(var(--spacing) * 1.5);
+  --intro-beat: var(--duration-base);
+  /* The scene's width: most of a phone, about 60 % of a laptop, and never taller than the screen
+     leaves room for (the scene is 200 × 124) */
+  --intro-width: min(92vw, 48rem, (100svh - var(--spacing) * 32) * 50 / 31);
+  /* The tape's window on screen, from the scene's centre (100, 54) to the window's (74, 66.1) */
+  --intro-iris-x: calc(50% - var(--intro-width) * 0.13);
+  --intro-iris-y: calc(50% + var(--intro-width) * 0.0605);
   display: none;
+  mask-image: radial-gradient(
+    circle at var(--intro-iris-x) var(--intro-iris-y),
+    transparent calc(var(--intro-iris) - var(--spacing)),
+    black var(--intro-iris)
+  );
 }
 
-/* Short laptop screens: the scene shrinks a step instead of pushing the skip hint off screen */
-@media (height < 45rem) {
-  .intro {
-    --intro-pixel: calc(var(--spacing) * 1.25);
-  }
-}
-
-@media (width >= 64rem) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
   :root[data-intro="play"]:not([data-motion="paused"]) .intro {
     display: flex;
-    animation: intro-crumple var(--duration-slow) var(--ease-in-out) calc(var(--intro-step) * 8)
-      forwards;
+    animation: intro-iris calc(var(--intro-beat) * 3.5) var(--ease-in-out)
+      calc(var(--intro-beat) * 8.5) forwards;
   }
 }
 
-/* The curtain crumples: its outline folds in to a small jagged ball, which turns, shrinks and is gone.
-   Eight points in every frame, so the browser can morph between them */
-@keyframes intro-crumple {
-  0% {
-    clip-path: polygon(0% 0%, 50% 0%, 100% 0%, 100% 50%, 100% 100%, 50% 100%, 0% 100%, 0% 50%);
-  }
-  55% {
-    clip-path: polygon(8% 6%, 54% 16%, 94% 9%, 82% 52%, 96% 92%, 47% 80%, 5% 95%, 19% 47%);
-    transform: rotate(-3deg) scale(0.92);
+/* The window opens out to past every corner. Where @property isn't supported the hole can't grow, so
+   the fade carries the exit instead */
+@keyframes intro-iris {
+  70% {
+    opacity: 1;
   }
   100% {
-    clip-path: polygon(46% 43%, 51% 47%, 56% 42%, 54% 50%, 57% 57%, 50% 54%, 43% 58%, 47% 50%);
-    transform: rotate(-14deg) scale(0.5);
+    --intro-iris: 150vmax;
     opacity: 0;
     visibility: hidden;
   }
 }
 
-/* ── Layout: everything is placed on the drawing's own pixel grid ─────── */
-
 .intro-scene {
-  position: relative;
-  width: calc(var(--intro-pixel) * 136);
-  height: calc(var(--intro-pixel) * 64);
+  width: var(--intro-width);
+  overflow: visible;
+  transform-origin: 37% 59.76%;
+  animation: intro-zoom calc(var(--intro-beat) * 3.5) var(--ease-in-out)
+    calc(var(--intro-beat) * 8.5) forwards;
 }
 
-.intro-at {
-  position: absolute;
-  left: calc(var(--intro-pixel) * var(--x, 0));
-  top: calc(var(--intro-pixel) * var(--y, 0));
+/* Towards the window, as the iris opens: you go in through the tape */
+@keyframes intro-zoom {
+  to {
+    scale: 4;
+  }
 }
 
-.intro-sprite {
-  display: block;
-  width: calc(var(--intro-pixel) * var(--cols));
+/* Every moving piece turns or slides about its own box (SVG would use the canvas' origin otherwise) */
+.intro-tape-slide,
+.intro-tape-drop,
+.intro-door,
+.intro-play,
+.intro-hub,
+.intro-needle {
+  transform-box: fill-box;
 }
 
-/* The desk the deck stands on: a plank with a warm lit edge, like the shelves */
-.intro-desk {
-  position: absolute;
-  inset-inline: 0;
-  top: calc(var(--intro-pixel) * 58);
-  height: calc(var(--intro-pixel) * 6);
-  background-color: var(--color-tape);
-  border-top: var(--intro-pixel) solid var(--color-cassette-terracotta);
+/* ── The tape goes in ─────────────────────────────────── */
+
+.intro-tape-slide {
+  animation: intro-slide calc(var(--intro-beat) * 2) var(--ease-out) both;
 }
 
-.intro-counter {
-  width: calc(var(--intro-pixel) * 11);
-  height: calc(var(--intro-pixel) * 6);
+@keyframes intro-slide {
+  from {
+    translate: 140% -30%;
+    rotate: 10deg;
+  }
 }
 
-/* Exactly one line of the counter's text tall, whatever its font size */
-.intro-counter-window {
-  height: 1lh;
-  overflow: hidden;
-}
-
-/* The writable part of the cassette's paper label */
-.intro-label {
-  width: calc(var(--intro-pixel) * 36);
-  height: calc(var(--intro-pixel) * 10);
-}
-
-/* The stamp lands on the empty wall, top right: on the sheet itself, which then crumples */
-.intro-stamp {
-  position: absolute;
-  width: calc(var(--intro-pixel) * 22);
-  aspect-ratio: 1;
-  top: calc(var(--intro-pixel) * 6);
-  right: calc(var(--intro-pixel) * 2);
-  opacity: 0;
-  animation: intro-stamp var(--duration-base) var(--ease-in-out) calc(var(--intro-step) * 6)
+.intro-tape-drop {
+  translate: 0 -100%;
+  animation: intro-drop calc(var(--intro-beat) * 1.5) var(--ease-in-out) calc(var(--intro-beat) * 2)
     forwards;
 }
 
-/* ── Beats ───────────────────────────────────────────────────────────── */
-
-@keyframes intro-on {
+@keyframes intro-drop {
   to {
-    opacity: 1;
+    translate: 0 0;
   }
 }
 
-@keyframes intro-off {
+.intro-door {
+  transform-origin: 50% 100%;
+  scale: 1 0.08;
+  animation: intro-door var(--intro-beat) var(--ease-out) calc(var(--intro-beat) * 3.5) forwards;
+}
+
+@keyframes intro-door {
   to {
-    opacity: 0;
+    scale: 1 1;
   }
 }
 
-/* Dawn: night lifts from the window over the first three steps */
-@keyframes intro-dawn {
-  to {
-    opacity: 0;
-  }
-}
+/* ── Play ─────────────────────────────────────────────── */
 
-.intro-night {
-  opacity: 0.85;
-  animation: intro-dawn calc(var(--intro-step) * 3) var(--ease-in-out) forwards;
-}
-
-/* The lamp: a click (two steps, no fade) that lights the cone and the desk at once */
-.intro-lamp-light {
-  --x: 80;
-  --y: 46;
-  width: calc(var(--intro-pixel) * 56);
-  height: calc(var(--intro-pixel) * 12);
-  /* A cone of light falling from the lamp's shade onto the desk */
-  clip-path: polygon(80% 0%, 98% 0%, 100% 100%, 0% 100%);
-  opacity: 0;
-  animation: intro-lamp var(--duration-fast) steps(2) var(--intro-step) forwards;
-}
-
-@keyframes intro-lamp {
-  to {
-    opacity: 0.25;
-  }
-}
-
-.intro-lit {
-  filter: brightness(0.45);
-  animation: intro-lit var(--duration-fast) steps(2) var(--intro-step) forwards;
-}
-
-@keyframes intro-lit {
-  to {
-    filter: brightness(1);
-  }
-}
-
-/* The avatar comes in standing (head up in the window) and sinks behind the desk into the chair.
-   Hair and shirt are ink, which disappears on the night curtain, so the figure is drawn by its light:
-   a cool one-pixel rim from the window on the left, and a warm one from the lamp on the right that
-   comes on with the lamp */
-.intro-sitter {
-  opacity: 0;
-  filter: drop-shadow(calc(var(--intro-pixel) * -1) 0 0 var(--color-sky-day))
-    drop-shadow(var(--intro-pixel) 0 0 var(--color-transparent));
-  animation:
-    intro-on var(--duration-slow) var(--ease-out) forwards,
-    intro-sit var(--duration-slow) var(--ease-out) calc(var(--intro-step) * 1.5) both,
-    intro-rim var(--duration-fast) steps(2) var(--intro-step) forwards;
-}
-
-@keyframes intro-sit {
-  from {
-    transform: translateY(calc(var(--intro-pixel) * -4));
-  }
-  to {
-    transform: none;
-  }
-}
-
-@keyframes intro-rim {
-  to {
-    filter: drop-shadow(calc(var(--intro-pixel) * -1) 0 0 var(--color-sky-day))
-      drop-shadow(var(--intro-pixel) 0 0 var(--color-cassette-mustard));
-  }
-}
-
-/* The cassette drops in from above and settles in the well */
-.intro-cassette {
-  opacity: 0;
-  animation: intro-insert var(--duration-slow) var(--ease-out) calc(var(--intro-step) * 2) forwards;
-}
-
-@keyframes intro-insert {
-  from {
-    opacity: 0;
-    transform: translateY(calc(var(--intro-pixel) * -24));
-  }
-  30% {
-    opacity: 1;
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* Play goes down and its light comes on the moment the cassette lands */
 .intro-play {
-  animation: intro-press var(--duration-fast) steps(1, jump-start)
-    calc(var(--intro-step) * 2 + var(--duration-slow)) forwards;
+  animation: intro-press var(--intro-beat) var(--ease-out) calc(var(--intro-beat) * 4.5) forwards;
 }
 
+/* Down and it stays down, as play does on a real deck */
 @keyframes intro-press {
   to {
-    transform: translateY(var(--intro-pixel));
+    translate: 0 20%;
   }
 }
 
-.intro-play-light {
+/* The light comes on once (opacity, so the colour never passes through anything in between) */
+.intro-light {
   opacity: 0;
-  animation: intro-on var(--duration-fast) steps(1, jump-start)
-    calc(var(--intro-step) * 2 + var(--duration-slow)) forwards;
+  animation: intro-light var(--intro-beat) var(--ease-out) calc(var(--intro-beat) * 5) forwards;
 }
 
-/* The reels turn a quarter at a time while the tape plays, and stop before the curtain goes */
-.intro-reel {
-  animation: intro-spin var(--intro-step) steps(4) calc(var(--intro-step) * 3) 5;
+@keyframes intro-light {
+  to {
+    opacity: 1;
+  }
+}
+
+/* One turn every 0.75 s: clearly turning, nowhere near a whirl */
+.intro-hub {
+  transform-origin: center;
+  animation: intro-spin calc(var(--intro-beat) * 3) linear calc(var(--intro-beat) * 5) infinite;
 }
 
 @keyframes intro-spin {
   to {
-    transform: rotate(1turn);
+    rotate: 360deg;
   }
 }
 
-/* The tape counter: its last digit rolls 0 → 9 while the words play, and stays on 9 */
-.intro-digit {
-  animation: intro-roll calc(var(--intro-step) * 3) steps(9) calc(var(--intro-step) * 3) forwards;
+/* The needles follow the music: a slow, uneven swing, each meter a little behind the other */
+.intro-needle {
+  transform-origin: 50% 100%;
+  rotate: -50deg;
+  animation: intro-needle calc(var(--intro-beat) * 4) var(--ease-in-out) calc(var(--intro-beat) * 5)
+    2 alternate both;
 }
 
-@keyframes intro-roll {
-  to {
-    transform: translateY(-90%);
+.intro-needle-late {
+  animation-delay: calc(var(--intro-beat) * 5.5);
+}
+
+@keyframes intro-needle {
+  0% {
+    rotate: -50deg;
+  }
+  30% {
+    rotate: 20deg;
+  }
+  55% {
+    rotate: -5deg;
+  }
+  80% {
+    rotate: 35deg;
+  }
+  100% {
+    rotate: 10deg;
   }
 }
 
-/* A word is visible only while its own step plays (no fill), with a short fade at each end */
-.intro-word {
-  grid-area: 1 / 1;
-  opacity: 0;
-  animation: intro-word var(--intro-step) linear;
-}
-
-/* The pen draws each line as it appears: its own beat, inherited from the word it belongs to */
-.intro-word path {
-  fill: none;
-  stroke: var(--color-ink);
-  stroke-width: 0.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: intro-scribble calc(var(--intro-step) * 0.7) var(--ease-out) forwards;
-}
-
-.intro-word:nth-child(1) path {
-  animation-delay: calc(var(--intro-step) * 3);
-}
-.intro-word:nth-child(2) path {
-  animation-delay: calc(var(--intro-step) * 4);
-}
-.intro-word:nth-child(3) path {
-  animation-delay: calc(var(--intro-step) * 5);
-}
-
-@keyframes intro-scribble {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-.intro-stamp-ring {
-  fill: none;
-  stroke: var(--color-accent-night);
-  stroke-width: 3;
-}
-
-.intro-stamp-ring-inner {
-  stroke-width: 1.2;
-  stroke-dasharray: 2 1.6;
-}
-
-.intro-stamp-star {
-  fill: var(--color-accent-night);
-}
-
-.intro-skip-fill {
-  fill: var(--color-ink-muted-night);
-}
-
-.intro-skip-ray {
-  fill: none;
-  stroke: var(--color-ink-muted-night);
-  stroke-width: 1.2;
-  stroke-linecap: round;
-}
+/* ── Skip hint ────────────────────────────────────────── */
 
 .intro-skip {
   overflow: visible;
 }
 
-.intro-word:nth-child(1) {
-  animation-delay: calc(var(--intro-step) * 3);
-}
-.intro-word:nth-child(2) {
-  animation-delay: calc(var(--intro-step) * 4);
-}
-.intro-word:nth-child(3) {
-  animation-delay: calc(var(--intro-step) * 5);
+.intro-skip-fill {
+  fill: var(--color-ink-muted);
 }
 
-@keyframes intro-word {
-  0% {
-    opacity: 0;
-  }
-  15%,
-  85% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-/* A rubber stamp: it comes down large, overshoots as it hits, and sits a little crooked */
-@keyframes intro-stamp {
-  0% {
-    opacity: 0;
-    transform: rotate(-4deg) scale(1.8);
-  }
-  60% {
-    opacity: 1;
-    transform: rotate(-4deg) scale(0.94);
-  }
-  100% {
-    opacity: 1;
-    transform: rotate(-4deg) scale(1);
-  }
+.intro-skip-ray {
+  fill: none;
+  stroke: var(--color-ink-muted);
+  stroke-width: 1.2;
+  stroke-linecap: round;
 }

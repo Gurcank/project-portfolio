@@ -89,7 +89,9 @@ test.describe("R4 · landing and loading", () => {
     await expect(page.locator("#work-heading .wave")).toHaveAttribute("aria-hidden", "true");
   });
 
-  test("the loading room plays on a first desktop visit and crumples away", async ({ browser }) => {
+  test("the intro plays on a first desktop visit and opens onto the page (v11)", async ({
+    browser,
+  }) => {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const page = await context.newPage();
     await page.goto("/");
@@ -97,8 +99,8 @@ test.describe("R4 · landing and loading", () => {
     const names = await page.evaluate(() =>
       document.getAnimations().map((a) => (a as CSSAnimation).animationName),
     );
-    expect(names).toContain("intro-crumple");
-    expect(names).toContain("intro-dawn");
+    expect(names).toContain("intro-iris");
+    expect(names).toContain("intro-drop");
     await expect(page.locator(".intro")).toHaveCSS("visibility", "hidden", { timeout: 7000 });
     await context.close();
   });

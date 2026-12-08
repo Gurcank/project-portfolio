@@ -1,7 +1,16 @@
-## Durum: v10 "UI/UX" canlıda (2026-12-08, `main` = `f666020`, fast-forward). Kullanıcıda: font yükü kararı (preload 638,9 KB). Sıradaki iş kullanıcıdan gelecek.
+## Durum: v11 "Intro" `slice/v11-intro` dalında, yerelde doğrulandı; commit / push / preview kullanıcı onayını bekliyor. Canlıda v10 (`main` = `bd8ac63`). Kullanıcıda: font yükü kararı (preload 638,9 KB); intro'dan sonra kullanılmayan `morningWindow` / `windowPalette` sprite'larının silinmesi.
 
 **Canlı:** https://gurcankaradag.vercel.app (v10, commit `f666020`; production deploy project-portfolio-eswg1ovuw, READY) · **Repo:** https://github.com/Gurcank/project-portfolio (public) · Vercel projesi `project-portfolio` (takım: gurcanks-projects), production branch `main`, Node 24.x.
 **Branch:** `slice/v10-ui` main'e alındı (turlar `fe47863`, `6d4c1fe`, `0e14f91`, `f666020`; son preview https://project-portfolio-olps0920q-gurcanks-projects.vercel.app). `main` = v10.
+
+### v11 · Intro (dalda)
+
+- **Kullanıcı isteği (2026-12-08):** "loading landing ekranını … yeniden düzenle". Kararlar (AskUserQuestion): sorunlar hikâyenin anlaşılmaması, karanlık / küçük sahne, siteye kopuk geçiş; konsept kaset → deck; süre 3 sn; telefonda da oynasın; yazı yine yok.
+- **Yeni intro (`components/intro`):** hero'nun sabah kâğıdında tek bir deck. Sitenin kaseti (petrol, karalamalı etiket) sağdan kayar, yuvaya iner, kapak kapanır, PLAY basılır; ışık bir kez yanar, makaralar döner, VU iğneleri sallanır; 2,125 sn'de bandın penceresinden dairesel bir delik (`@property --intro-iris` + `mask-image`) ekranı kaplarken sahne pencereye doğru büyür; 3,0 sn'de biter. Desteklemeyen tarayıcıda çıkış solmayla. Hepsi CSS, HTML'de baştan; tıklama / dokunuş / tuş atlatır.
+- **Paylaşılan kaset çizimi:** `components/cassette/CassetteShell.tsx` (gövde, etiket, vidalar, kafa açıklığı, pencere camı, makara göbeği); `Cassette` ve `CassetteReels` onu kullanıyor, intro da aynı çizimi script'siz basıyor.
+- **Kural:** `lib/intro-preference.ts` genişlik koşulunu bıraktı (telefon ve tablette de oynar); reduced-motion ve "hareketi durdur"da yine yok. SPEC §8, ROADMAP S15, ARCHITECTURE bileşen tablosu güncellendi.
+- **Doğrulama (yerel):** `format:check`, `lint`, `typecheck`, `check:tokens` (124), `test` 287/287, `build`, `test:e2e` 267/268 (düşen d7 maskot testi tek başına 3/3 geçti; yük altında kararsız). d10 intro testleri yeniden yazıldı (süre ≤ 3,2 sn, adım sırası, pencere merkezi, flaş yok, 375/768'de oynuyor ve dokunuş atlatıyor); v3-room ve v10-ui intro beklentileri güncellendi. Telefonda LCP (Pixel 5, 4× CPU, 5 tekrar, yerel): intro'lu medyan 784 ms, intro'suz 548 ms; LCP öğesi ikisinde de hero'daki aynı metin. Kareler: scratchpad `v11b-{375,768,1280}-*.png`; ekran görüntüleri `artifacts/home-*`, `en-*`.
+- **Yapılmadı:** gerçek telefon, Safari / Firefox'ta maske deliği, PSI / Lighthouse (yerel ölçüm yapıldı), Vercel preview.
 
 ### v10 · UI/UX (canlıda)
 

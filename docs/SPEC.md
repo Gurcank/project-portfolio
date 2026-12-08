@@ -132,7 +132,7 @@ Tip ölçeği: akışkan; gövde 17–18 px; oran mobilde 1.25, masaüstünde 1.
 - **v2 katmanları (V3–V8, 2026-11-27):** hero'da fotoğraftan çizilen 32 × 28 pixel portre ve iki "ben kimim" cümlesi · başlıklar kaydırmayla hafifçe girer, hero rol cümlesi kelime kelime gelir (intro oynamıyorsa) · ≥ 1024 px'te film greni, ilkelerin arkasında topografik çizgiler ve altında yürüyen pixel kalabalık, işler başlığından çarka kendini çizen ok · bitki maskotunun yerine sol kenarda okudukça aşağı yürüyen küçük avatar (İletişim'de el sallar, footer'da kampa bırakır) · Hakkımda'da Araçlar (logo + ad), üç proje polaroidi (ATAMap asla), walkman yerine CD çalar · bağlama göre 4 halli imleç (halka, yazıda çekilir, bağlantıda büyür, kasette "▶ Aç", footer'da yaprak izi) · footer'da gece manzarası, kamp ateşi, ziyaretçinin saatine göre gökyüzü. Hepsi reduced motion ve "hareketi durdur"da durur.
 
 ### Yerleşim akışı
-1. **Intro** (INS-01, INS-22): ≤ 2,5 sn, oturum başına bir kez, her tıklama/tuş atlatır. Kaset sayacı dönerken "Harita. Belgesel. El kitabı." → "Hepsi birer ürün." İçerik arkada render edilir (LCP beklemez). Mobilde ve reduced-motion'da yok.
+1. **Intro** (INS-01; v11, 2026-12-08): ~3 sn, oturum başına bir kez, her tıklama, dokunuş ya da tuş atlatır. Hero'nun sabah kâğıdında tek bir deck: sitenin kaseti girer, kapak kapanır, PLAY'e basılır, makaralar döner; sonra bandın penceresi tüm ekrana açılır ve sayfa altından görünür. Yazı yok (v10). İçerik arkada render edilir (LCP beklemez). v11'den beri telefonda da oynar (kullanıcı kararı); reduced-motion ve "hareketi durdur"da yok. İlk sürüm (≤ 2,5 sn, kaset sayacı ve kelimeler) v9–v10'da gece odası sahnesine dönmüştü.
 2. **Hero** (INS-17, INS-04, INS-23): dev isim; rol cümlesi tek kelime italik vurguyla ("Dağınık bilgiyi *dokunulabilir* ürünlere çeviriyorum"); mono etiket `PRODUCT MANAGER ADAYI · İSTANBUL · ● ŞUBAT 2027'DEN İTİBAREN MÜSAİT`; CTA. Masaüstünde sağda hafif bir "çalışma masası" katmanı: tek ticket kartı ("GRCN-1 · Product stajyeri bul · In review"), bir deploy bildirimi, "Claude" etiketli imleç. Mobilde yalnızca ticket, statik. Hero bilgisi bu katmanın arkasında asla kalmaz.
 3. **Seçili işler:** kaset rafı (imza öğe).
 4. **Ürün ilkelerim:** tek cümlelik bir ekranla açılır (INS-18); maddeler "Şu olduğunda → şunu yaparım" kalıbında, her biri bir kasete bağlı (INS-14).
@@ -154,7 +154,7 @@ Tip ölçeği: akışkan; gövde 17–18 px; oran mobilde 1.25, masaüstünde 1.
 - Yanıp sönme saniyede 3'ü geçmez (WCAG 2.3.1).
 
 ### Mobil (INS-02)
-İçerik aynı, deneyim katmanı farklı: intro yok, özel imleç yok, pixel dekor yok, hero katmanı statik, kaset rafı dikey liste olur (her kaset tam genişlik bir etiket kartı), walkman footer'da.
+İçerik aynı, deneyim katmanı farklı: intro aynı ama ekrana göre küçülür (v11), özel imleç yok, pixel dekor yok, hero katmanı statik, kaset rafı dikey liste olur (her kaset tam genişlik bir etiket kartı), walkman footer'da.
 
 ### Görsel üretim kaynakları
 Elle çizim yok. Kaynaklar: (1) kod ve tipografi, programla üretilen pixel/SVG; (2) hazır component'ler ve lisansı uygun asset paketleri; (3) Gemini ile görsel üretimi; (4) kendi fotoğraflarım ve proje ekran görüntüleri.
