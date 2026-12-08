@@ -41,6 +41,7 @@ type Offset = { x: MotionValue<number>; y: MotionValue<number> };
 
 function Piece({
   name,
+  tools,
   index,
   count,
   width,
@@ -52,6 +53,8 @@ function Piece({
   onStep,
 }: {
   name: string;
+  /** Every tool, in order: the picture draws one object per cell */
+  tools: readonly string[];
   index: number;
   count: number;
   width: number;
@@ -112,7 +115,7 @@ function Piece({
         {/* Its part of the picture: the whole scene, shifted so this piece's cell shows through */}
         <g clipPath={`url(#${clip})`}>
           <g transform={`translate(${KNOB - column * width} ${KNOB - row * PIECE_HEIGHT})`}>
-            <PuzzlePicture width={3 * width} height={3 * PIECE_HEIGHT} />
+            <PuzzlePicture width={3 * width} height={3 * PIECE_HEIGHT} tools={tools} />
           </g>
         </g>
         <path className="tool-piece-edge" d={shape} />
@@ -133,7 +136,7 @@ function Piece({
 
 /*
  * The tools I work with as a real jigsaw (v8 shapes; v9, user: "gerçekten oynanabilir bir puzzle").
- * Nine pieces of one picture (v10: the pixel desk, PuzzlePicture) start scattered on a wooden table around
+ * Nine pieces of one picture (v10: each piece a tool's object, together a desk from above; PuzzlePicture) start scattered on a wooden table around
  * a faint pencil frame. A piece brought next to a
  * neighbour it belongs with clicks in and the two move together from then on; a group brought near its
  * place in the frame settles into it. "Shuffle" scatters them again, "Tidy up" finishes it. Drag with a
@@ -254,6 +257,7 @@ export function ToolPuzzle({ heading, items, tidyLabel, shuffleLabel, hint }: To
             <Piece
               key={name}
               name={name}
+              tools={items}
               index={index}
               count={count}
               width={width}

@@ -215,3 +215,67 @@ test.describe("contact", () => {
     await expect(contact.getByRole("button", { name: "E-postayı kopyala" })).toBeVisible();
   });
 });
+
+// v10 second round (2026-12-08): the folder turned the other way and whole, the dock that folds, an
+// intro with no words, the speech bubble, the desk from behind with the RGB tower, the laptop, the
+// puzzle of tool objects
+test.describe("second round", () => {
+  for (const [width, height] of [
+    [375, 812],
+    [768, 1024],
+    [1280, 800],
+  ] as const) {
+    test(`the folder is whole on screen and turned clockwise at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+      const folder = page.locator("#top .dossier");
+      const box = (await folder.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+      expect(
+        parseFloat(await folder.evaluate((el) => getComputedStyle(el).rotate)),
+      ).toBeGreaterThan(0);
+    });
+  }
+
+  test("the dock folds its names on wide screens and unfolds them on hover", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    const label = page.locator(".dock .dock-label").nth(1);
+    await expect.poll(async () => (await label.boundingBox())?.width ?? 0).toBeLessThan(2);
+    await page.locator("nav.dock").hover();
+    await expect.poll(async () => (await label.boundingBox())!.width).toBeGreaterThan(20);
+  });
+
+  test("the intro shows no words, only the counter's digits", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    const text = await page.locator(".intro").evaluate((el) => el.textContent ?? "");
+    expect(text.replace(/[\d\s]/g, "")).toBe("");
+  });
+
+  test("the two sentences are the portrait's speech bubble", async ({ page }) => {
+    await page.goto("/");
+    const bubble = page.locator("#top .speech-bubble");
+    await expect(bubble.locator("p")).toHaveCount(2);
+    await expect(bubble).toContainText("Ben Gürcan.");
+  });
+
+  test("the desk: no cork board, the notes on the RGB tower's glass", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    const desk = page.locator("#top .desk-scene");
+    await expect(desk).toBeVisible({ timeout: 8000 });
+    await expect(desk.locator(".desk-board")).toHaveCount(0);
+    await expect(desk.locator(".desk-case .desk-postit")).toHaveCount(4);
+    await expect(desk.locator(".desk-case .desk-fan")).toHaveCount(3);
+  });
+
+  test("skills sit on a whole laptop; hinge and base are decor", async ({ page }) => {
+    await page.goto("/");
+    const laptop = page.locator("#about .laptop");
+    await expect(laptop.locator("dl.patch-board")).toHaveCount(1);
+    await expect(laptop.locator(".laptop-hinge")).toHaveAttribute("aria-hidden", "true");
+    await expect(laptop.locator(".laptop-base")).toHaveAttribute("aria-hidden", "true");
+  });
+});

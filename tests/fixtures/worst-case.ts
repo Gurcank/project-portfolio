@@ -77,11 +77,6 @@ export const worstCopy: SiteCopy = {
       "Ben Gürcan Karadağ. Şu an Erasmus+ programıyla Łódź'dayım; Şubat 2027'de İstanbul'a dönüp ürün yönetiminde tam zamanlı çalışmak isterim.",
       "Doğa yürüyüşleri, psikoloji, sinema, retro objeler ve müzik: ürünlere bakışım, kullanıcıyı dinleme alışkanlığım hep buradan geliyor.",
     ],
-    intro: {
-      words: ["Haritalar.", "Belgeseller.", "El kitapları."],
-      closing: "Hepsi gerçekten birer ürün.",
-      skip: "Geçmek için ekranın herhangi bir yerine tıkla ya da bir tuşa bas",
-    },
     // 59 characters, limit 60
     desk: {
       notification: "Vercel · Production deployment ready",

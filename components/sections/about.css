@@ -279,47 +279,122 @@
 }
 
 /*
- * The board (v8 canvas; v10 laptop lid): dark brushed aluminium, a soft light falling across it from the
- * top left, a bright chamfer along the edge, and the site's cassette embossed in the middle. Each group's
- * name is written by hand on a strip of paper tape.
+ * The board (v8 canvas; v10 laptop lid; second round: the whole laptop). An open laptop seen from
+ * behind: silver aluminium with the light falling across it from the top left and a fine brushed grain,
+ * a bright chamfer round the edge, larger radii at the top corners like a real lid, and the site's
+ * cassette lit from inside where the logo goes. Under it the dark hinge, then the base's back edge,
+ * a little wider than the lid, standing on two rubber feet with its shadow on the table.
  */
+.laptop {
+  --lid: color-mix(in oklab, var(--color-time-noon) 70%, var(--color-ink-muted));
+  --lid-edge: color-mix(in oklab, var(--lid) 70%, var(--color-ink));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  filter: drop-shadow(
+    0 calc(var(--spacing) * 4) calc(var(--spacing) * 4)
+      color-mix(in oklab, var(--color-ink) 22%, var(--color-transparent))
+  );
+}
+
 .patch-board {
-  /* Midnight anodised: the shelf's blue tape darkened, so the lid is a colour from the room, not grey */
-  --lid: color-mix(in oklab, var(--color-cassette-midnight) 45%, var(--color-ink));
   position: relative;
   isolation: isolate;
-  border-radius: calc(var(--radius-lg) * 2);
+  align-self: stretch;
+  border-radius: calc(var(--radius-lg) * 3) calc(var(--radius-lg) * 3) var(--radius-md)
+    var(--radius-md);
   background-color: var(--lid);
   background-image:
+    radial-gradient(
+      120% 90% at 15% 0%,
+      color-mix(in oklab, var(--color-time-noon) 55%, var(--color-transparent)),
+      var(--color-transparent) 60%
+    ),
     linear-gradient(
-      135deg,
-      color-mix(in oklab, var(--color-paper) 12%, var(--color-transparent)),
-      var(--color-transparent) 45%,
-      color-mix(in oklab, var(--color-ink) 30%, var(--color-transparent))
+      to bottom,
+      var(--color-transparent) 70%,
+      color-mix(in oklab, var(--color-ink) 10%, var(--color-transparent))
     ),
     repeating-linear-gradient(
       90deg,
-      color-mix(in oklab, var(--color-paper) 3%, var(--color-transparent)) 0 var(--hairline),
-      var(--color-transparent) var(--hairline) calc(var(--spacing) * 1)
+      color-mix(in oklab, var(--color-time-noon) 18%, var(--color-transparent)) 0 var(--hairline),
+      var(--color-transparent) var(--hairline) calc(var(--spacing) * 0.75)
     );
   box-shadow:
-    inset 0 0 0 var(--hairline)
-      color-mix(in oklab, var(--color-paper) 22%, var(--color-transparent)),
-    var(--shadow-lift);
+    inset 0 0 0 calc(var(--hairline) * 2) var(--lid-edge),
+    inset 0 calc(var(--hairline) * 3) 0 0
+      color-mix(in oklab, var(--color-time-noon) 80%, var(--color-transparent));
 }
 
+/* The logo, lit from inside the lid: a soft white glow behind the cut-out cassette */
 .patch-lid-logo {
   position: absolute;
   inset: 50% auto auto 50%;
   z-index: -1;
   width: calc(var(--spacing) * 24);
   translate: -50% -50%;
-  fill: color-mix(in oklab, var(--color-paper) 9%, var(--color-transparent));
+  fill: color-mix(in oklab, var(--color-time-noon) 85%, var(--color-transparent));
+  filter: drop-shadow(0 0 calc(var(--spacing) * 3) var(--color-time-noon));
   pointer-events: none;
 }
 
 .patch-lid-cut {
   fill: var(--lid);
+}
+
+/* The hinge: a dark rounded bar a little narrower than the lid */
+.laptop-hinge {
+  width: 88%;
+  height: calc(var(--spacing) * 3);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--color-ink) 80%, var(--lid)),
+    color-mix(in oklab, var(--color-ink) 55%, var(--lid))
+  );
+}
+
+/* The base's back edge, wider than the lid, a vent slot along it and a rubber foot at each end */
+.laptop-base {
+  position: relative;
+  width: 104%;
+  height: calc(var(--spacing) * 3);
+  border-radius: var(--radius-sm) var(--radius-sm) calc(var(--radius-lg) * 2)
+    calc(var(--radius-lg) * 2);
+  background-image:
+    linear-gradient(
+      to right,
+      var(--color-transparent) 30%,
+      color-mix(in oklab, var(--color-ink) 35%, var(--color-transparent)) 30% 70%,
+      var(--color-transparent) 70%
+    ),
+    linear-gradient(to bottom, var(--lid), var(--lid-edge));
+  background-size:
+    100% var(--hairline),
+    100% 100%;
+  background-position:
+    0 50%,
+    0 0;
+  background-repeat: no-repeat;
+}
+
+.laptop-base::before,
+.laptop-base::after {
+  content: "";
+  position: absolute;
+  bottom: calc(var(--spacing) * -1);
+  width: calc(var(--spacing) * 8);
+  height: calc(var(--spacing) * 1.5);
+  border-radius: var(--radius-full);
+  background-color: color-mix(in oklab, var(--color-ink) 75%, var(--lid));
+}
+
+.laptop-base::before {
+  left: calc(var(--spacing) * 6);
+}
+
+.laptop-base::after {
+  right: calc(var(--spacing) * 6);
 }
 
 /* A strip of paper tape with the group's name on it in pen */

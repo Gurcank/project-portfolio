@@ -62,7 +62,7 @@ function Sticker({
   );
 }
 
-// The cork board's notes, each its own paper colour, a little turned like hand-pinned notes
+// The notes stuck on the case's glass, each its own paper colour, a little turned like hand-stuck notes
 const NOTE_SKINS = [
   "bg-cassette-mustard text-on-cassette-mustard -rotate-3",
   "bg-cassette-rose text-on-cassette-rose rotate-2",
@@ -74,15 +74,16 @@ const NOTE_SKINS = [
 const CLICKS_TO_HIRE = 3;
 
 /**
- * The hero's work desk (INS-04 + INS-23, SPEC §8; v6 cork board, window, Claude Code; v9 a room with a
- * floor). v10 (user 2026-12-07: "pc ve diğerleri birbirine orantılı olsun, ben masabaşında olayım, Claude
+ * The hero's work desk (INS-04 + INS-23, SPEC §8; v6 window, Claude Code; v9 a room with a floor). v10 (user 2026-12-07: "pc ve diğerleri birbirine orantılı olsun, ben masabaşında olayım, Claude
  * Code'da çalışıyor olayım, stickerları başka yerlere koy, bitkiyi güncelle, küçük hareketler olsun"):
  * the whole room is laid out on one grid, the room pixel, so the desk, the chair, the monitor, the plant
- * and Gürcan himself compare at their real sizes (desk.css has the measures). He sits on the chair at the
- * desk's left end, typing; the monitor shows Claude Code thinking, the deploy toast in its corner. The
- * stickers moved to the drawer and the board, the plant is a pothos spilling over the desk's edge.
+ * and Gürcan himself compare at their real sizes (desk.css has the measures). Second round (2026-12-08:
+ * "pc'yi daha gerçekçi yap, sırtım dönük oturayım, mantar panoyu kaldır, kasa ekle rgb, onun üzerine
+ * yapıştır"): the view is from behind him, over his right shoulder. The desk faces us with its top in a
+ * little perspective, the monitor glows on the wall, the plant spills over the desk's right end, and an
+ * RGB tower stands under the desk with the four notes and the stickers on its glass.
  *
- * Small motions keep going (typing, the caret, the thinking star, the vines, a cloud): the footer's
+ * Small motions keep going (typing, the caret, the thinking star, the vines, a cloud, the RGB): the footer's
  * "pause motion" and reduced motion stop all of them on a still frame. The terminal's lines arrive once.
  *
  * Easter egg: press the terminal three times and it types one more line, "hire gurcan ✓", while a little
@@ -96,57 +97,69 @@ export default function DeskScene({ desk }: { desk: SiteCopy["hero"]["desk"] }) 
 
   return (
     <div aria-hidden="true" className="desk-scene relative" data-hired={hired}>
-      {/* The room: where the wall meets the floor, the rug, the shadows the furniture casts */}
+      {/* The room: where the wall meets the floor, the rug under the chair, the shadows things cast */}
       <span className="desk-baseboard" />
       <span className="desk-floor" />
-      <span className="desk-at desk-rug" style={at(-14, 93)}>
-        <Sprite grid={rug} palette={roomPalette} />
-      </span>
       <span className="desk-shadow desk-shadow-desk" />
       <span className="desk-shadow desk-shadow-chair" />
+      <span className="desk-at desk-rug" style={at(-6, 97)}>
+        <Sprite grid={rug} palette={roomPalette} />
+      </span>
 
-      {/* The wall: the cork board over the plant, the window higher up behind the monitor */}
-      <div className="desk-at desk-window" style={at(72, -18)}>
+      {/* The wall: the window up on the left, the monitor's light on the wall behind it */}
+      <div className="desk-at desk-window" style={at(4, -16)}>
         <Sprite grid={deskWindowView} />
         <span className="desk-cloud">
           <Sprite grid={windowCloud} />
         </span>
         <Sprite grid={deskWindowFrame} className="desk-window-frame" />
       </div>
-      <div className="desk-at desk-board grid w-32 grid-cols-2 gap-2 p-1" style={at(24, -10)}>
-        {desk.board.map((note, index) => (
-          <p
-            key={note}
-            className={`desk-postit p-1 font-hand text-label leading-tight ${NOTE_SKINS[index % NOTE_SKINS.length]}`}
-          >
-            {note}
-          </p>
-        ))}
+      <span className="desk-glow" />
+
+      {/* The desk, facing us: black steel legs and a back panel, the wooden top seen a little from above */}
+      <span className="desk-leg desk-leg-left" />
+      <span className="desk-leg desk-leg-right" />
+      <span className="desk-modesty" />
+      <span className="desk-top" />
+      <span className="desk-edge" />
+
+      {/* The tower under the desk: glass with the fans and their light, the notes stuck on the glass */}
+      <div className="desk-case">
+        <span className="desk-case-glass">
+          <span className="desk-rgb" />
+          <span className="desk-fans">
+            <span className="desk-fan" />
+            <span className="desk-fan" />
+            <span className="desk-fan" />
+          </span>
+        </span>
+        <span className="desk-case-front">
+          <span className="desk-case-power" />
+        </span>
+        <div className="desk-case-notes grid grid-cols-2 gap-1">
+          {desk.board.map((note, index) => (
+            <p
+              key={note}
+              className={`desk-postit p-1 font-hand text-label leading-tight ${NOTE_SKINS[index % NOTE_SKINS.length]}`}
+            >
+              {note}
+            </p>
+          ))}
+        </div>
         <Sticker
           grid={yinYang}
           palette={yinYangPalette}
-          className="absolute -top-3 -left-3 w-6 -rotate-12"
+          className="absolute -top-2 -left-2 w-6 -rotate-12"
+        />
+        <Sticker
+          grid={peace}
+          palette={peacePalette}
+          className="absolute right-12 bottom-1 w-5 rotate-6"
         />
       </div>
 
-      {/* The desk: a wooden top with depth, a leg on the left, a drawer pedestal on the right */}
-      <div className="desk-frame">
-        <span className="desk-top" />
-        <span className="desk-leg" />
-        <span className="desk-pedestal">
-          <span className="desk-drawer">
-            <Sticker
-              grid={peace}
-              palette={peacePalette}
-              className="absolute top-1 left-2 w-6 -rotate-6"
-            />
-          </span>
-          <span className="desk-drawer" />
-        </span>
-      </div>
-
-      {/* The plant between the keyboard and the monitor, its vines over the desk's front */}
-      <div className="desk-at desk-plant" style={at(46, 21)}>
+      {/* The plant at the desk's right end, its vines over the front edge */}
+      <div className="desk-at desk-plant" style={at(88, 11)}>
         <Sprite grid={pothos} />
         <Sprite grid={pothosVines} className="desk-vines" />
       </div>
@@ -214,18 +227,16 @@ export default function DeskScene({ desk }: { desk: SiteCopy["hero"]["desk"] }) 
         <span className="desk-cable" />
       </div>
 
-      {/* The keyboard and the mouse, at the front of the desk top, under his hands */}
+      {/* The keyboard and the mouse, on the desk top in front of him */}
       <span className="desk-keyboard" />
       <span className="desk-mouse" />
 
-      {/* The chair, then Gürcan on it: the body, and two frames of his typing arm */}
-      <div className="desk-at desk-chair" style={at(3, 31)}>
-        <Sprite grid={officeChair} />
-      </div>
-      <div className="desk-at desk-person" style={at(2, 6)}>
+      {/* Gürcan from behind, then the chair's back over his lower back: nearer us than the desk */}
+      <div className="desk-at desk-person" style={at(14, 0)}>
         <Sprite grid={seatedBody} />
         <Sprite grid={seatedArms[0]!} className="desk-arm desk-arm-down" />
         <Sprite grid={seatedArms[1]!} className="desk-arm desk-arm-up" />
+        <Sprite grid={officeChair} className="desk-arm" />
       </div>
     </div>
   );

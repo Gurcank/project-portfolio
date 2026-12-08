@@ -89,26 +89,33 @@ function LidLogo() {
  * same list, so without script it is the board as it was.
  *
  * v10 (user 2026-12-07: "hover'da çıkartmanın kendi köşesi kalksın, arka planı değiştir"): the board is
- * a laptop lid now, dark aluminium with the site's cassette where the logo goes, and each sticker is a
- * die-cut one whose own corner lifts on hover, showing its white back and the lid under it.
+ * a laptop lid now, and each sticker is a die-cut one whose own corner lifts on hover, showing its white
+ * back and the lid under it. Second round (2026-12-08: "laptop kapağı mantıklı ama o şekilde
+ * gözükmüyor"): the whole laptop, open and seen from behind. A silver aluminium lid with rounded corners
+ * and a lit cassette where the logo goes, the hinge under it, the base's back edge with its rubber feet
+ * and the shadow on the table. The lid is still the list; hinge and base are decoration.
  */
 export function PatchBoard({ groups }: PatchBoardProps) {
   const board = useRef<HTMLDListElement>(null);
   return (
-    <dl ref={board} className="patch-board mt-6 flex flex-col gap-6 p-6 md:p-8">
-      <LidLogo />
-      {groups.map((group, groupIndex) => (
-        <div key={group.label} className="flex flex-col items-start gap-3">
-          <dt className="patch-label font-hand text-body font-bold">{group.label}</dt>
-          <dd>
-            <ul className="flex flex-wrap gap-3" data-patch-group={groupIndex % 4}>
-              {patches(group.items).map((skill) => (
-                <Sticker key={skill} skill={skill} board={board} />
-              ))}
-            </ul>
-          </dd>
-        </div>
-      ))}
-    </dl>
+    <div className="laptop mt-6">
+      <dl ref={board} className="patch-board flex flex-col gap-6 p-6 md:p-8">
+        <LidLogo />
+        {groups.map((group, groupIndex) => (
+          <div key={group.label} className="flex flex-col items-start gap-3">
+            <dt className="patch-label font-hand text-body font-bold">{group.label}</dt>
+            <dd>
+              <ul className="flex flex-wrap gap-3" data-patch-group={groupIndex % 4}>
+                {patches(group.items).map((skill) => (
+                  <Sticker key={skill} skill={skill} board={board} />
+                ))}
+              </ul>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <span aria-hidden="true" className="laptop-hinge" />
+      <span aria-hidden="true" className="laptop-base" />
+    </div>
   );
 }

@@ -18,10 +18,6 @@ hero:
   whoami:
     - "I'm Gürcan. I'm in Łódź on Erasmus+ for now; in February 2027 I'm heading back to Istanbul to join a product team."
     - "Hiking, films, music, a bit of psychology and fantasy worlds. Most of how I see products comes from there."
-  intro:
-    words: [A map., A documentary., A handbook.]
-    closing: Each one a product.
-    skip: Click anywhere to skip
   desk:
     notification: Vercel · Deployment ready
     board:
@@ -94,7 +90,7 @@ about:
     Erasmus cities [ErasmusMap](#erasmusmap), another for Atatürk's journey [ATAMap](#atamap), a
     climate documentary [İklim Krizi](#iklim-krizi). On one team I put the code down and managed the
     product [Novera Mobility](#novera-mobility). I'm a bit quiet with new people at first; it
-    passes. If I'm not hiking, I'm probably watching a film or lost in some fantasy world.
+    passes. If I'm not hiking, I'm probably watching a film.
   notes:
     - after: seeyournextstep
       text: I was its first user ↑

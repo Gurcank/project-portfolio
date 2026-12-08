@@ -54,6 +54,42 @@
   }
 }
 
+/*
+ * Wide screens: the names unfold from zero width while the dock is hovered or holds focus, so the bar
+ * stays a small row of icons over the page and opens when you reach for it. A grid track animates where
+ * `width: auto` can't; the gap lives inside the fold, so a folded link is just its icon.
+ */
+@media (width >= 64rem) {
+  .dock-link {
+    gap: 0;
+  }
+
+  .dock-fold {
+    display: grid;
+    grid-template-columns: 0fr;
+    transition: grid-template-columns var(--duration-base) var(--ease-out);
+  }
+
+  /* The gap before the name is content (a pseudo-element), not padding: padding would survive the
+     folded track, content is clipped to zero with the name */
+  .dock-label {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .dock-label::before {
+    content: "";
+    display: inline-block;
+    width: calc(var(--spacing) * 2);
+  }
+
+  .dock:hover .dock-fold,
+  .dock:focus-within .dock-fold {
+    grid-template-columns: 1fr;
+  }
+}
+
 .dock-icon {
   image-rendering: pixelated;
 }

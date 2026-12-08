@@ -68,12 +68,7 @@ const site = defineCollection({
         primaryCta: button.pipe(s.string().max(24)),
         // V3 (CONTENT §4): two short sentences beside the pixel avatar
         whoami: s.array(s.string().max(140)).length(2),
-        // D10 intro (CONTENT §4): three words, then the closing line; the skip hint is visible text
-        intro: s.object({
-          words: s.array(s.string().max(16)).length(3),
-          closing: s.string().max(30),
-          skip: message,
-        }),
+        // D10 intro: no copy since v10 (scribbles, a stamp and a click mark; Intro.tsx)
         // D9 work desk (CONTENT §4): decor beside the hero
         desk: s.object({
           notification: s

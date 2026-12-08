@@ -103,6 +103,8 @@
 /* The stamp lands on the empty wall, top right: on the sheet itself, which then crumples */
 .intro-stamp {
   position: absolute;
+  width: calc(var(--intro-pixel) * 22);
+  aspect-ratio: 1;
   top: calc(var(--intro-pixel) * 6);
   right: calc(var(--intro-pixel) * 2);
   opacity: 0;
@@ -260,6 +262,64 @@
   grid-area: 1 / 1;
   opacity: 0;
   animation: intro-word var(--intro-step) linear;
+}
+
+/* The pen draws each line as it appears: its own beat, inherited from the word it belongs to */
+.intro-word path {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 0.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: intro-scribble calc(var(--intro-step) * 0.7) var(--ease-out) forwards;
+}
+
+.intro-word:nth-child(1) path {
+  animation-delay: calc(var(--intro-step) * 3);
+}
+.intro-word:nth-child(2) path {
+  animation-delay: calc(var(--intro-step) * 4);
+}
+.intro-word:nth-child(3) path {
+  animation-delay: calc(var(--intro-step) * 5);
+}
+
+@keyframes intro-scribble {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.intro-stamp-ring {
+  fill: none;
+  stroke: var(--color-accent-night);
+  stroke-width: 3;
+}
+
+.intro-stamp-ring-inner {
+  stroke-width: 1.2;
+  stroke-dasharray: 2 1.6;
+}
+
+.intro-stamp-star {
+  fill: var(--color-accent-night);
+}
+
+.intro-skip-fill {
+  fill: var(--color-ink-muted-night);
+}
+
+.intro-skip-ray {
+  fill: none;
+  stroke: var(--color-ink-muted-night);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.intro-skip {
+  overflow: visible;
 }
 
 .intro-word:nth-child(1) {

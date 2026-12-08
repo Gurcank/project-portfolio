@@ -1,22 +1,30 @@
 /*
- * The hero desk (D9; v3 pixel scene; v9 a room; v10 one scale). Every piece stands on one grid, the room
- * pixel (--u, 3.5 px from lg and 4 px from xl), and one pixel stands for about 1.5 cm, so the pieces compare
- * as they do in a real room (user 2026-12-07: "birbirine orantılı olsun"):
+ * The hero desk (D9; v3 pixel scene; v9 a room; v10 one scale, then the view from behind). Every piece
+ * stands on one grid, the room pixel (--u, 3.5 px from lg and 4 px from xl), and one pixel stands for
+ * about 1.5 cm at the desk, so the pieces compare as they do in a real room (user 2026-12-07:
+ * "birbirine orantılı olsun"; 2026-12-08: "perspektifleri ve oranları düzgün ayarla"):
  *
- *   desk top 75 cm → 50 px over the floor        seat 47 cm → 31 px, back top 98 cm → 65 px
- *   a seated man's head top 1.3 m → 90 px        monitor screen 69 cm wide (a 32") → 46 px
- *   keyboard 24 cm → 16 px                       pothos with its pot ≈ 37 cm → 25 px
+ *   desk 150 × 75 cm → 102 × 50 px               a 32" screen 69 cm wide → 46 px, its foot 10 cm tall
+ *   tower 63 × 57 cm → 42 × 38 px                pothos with its pot ≈ 37 cm → 25 px
  *
- * The scene box is 108 × 96 pixels. Its bottom edge is the line the desk and the chair stand on; the
- * wall meets the floor four pixels behind it. Positions are written as pixels from the box's top left
- * (.desk-at, --x/--y set in DeskScene), so the drawing and the code read the same way.
+ * The camera stands behind him, a little above his head, so it sees the desk top in perspective (its
+ * back edge narrower and higher than the front) and the floor rising towards the wall: the desk's feet
+ * stand on y 90, the wall meets the floor at 86, and his chair, nearer us, stands on y 100. He is
+ * drawn at about 1.3 cm a pixel for the same reason (desk.ts).
+ *
+ * The scene box is 108 × 100 pixels. Positions are written as pixels from its top left (.desk-at,
+ * --x/--y set in DeskScene, or the same numbers here), so the drawing and the code read the same way.
  */
 .desk-scene {
   --u: var(--room-pixel);
-  --desk-surface: calc(var(--u) * 45);
-  --desk-wall-foot: calc(var(--u) * 92);
+  --desk-feet: calc(var(--u) * 90);
+  --desk-wall-foot: calc(var(--u) * 86);
+  --desk-back: calc(var(--u) * 32); /* the desk top's far edge, against the wall */
+  --desk-front: calc(var(--u) * 40); /* its near edge */
+  --steel: var(--color-ink);
+  --wood: color-mix(in oklab, var(--color-tape) 78%, var(--color-cassette-mustard));
   width: calc(var(--u) * 108);
-  height: calc(var(--u) * 96);
+  height: calc(var(--u) * 100);
   /* Only the screen answers the pointer (the egg); the rest of the room never catches a click */
   pointer-events: none;
 }
@@ -34,38 +42,60 @@
 .desk-baseboard {
   position: absolute;
   left: calc(var(--u) * -40);
-  right: calc(var(--u) * -4);
+  right: calc(var(--u) * -6);
   mask-image: linear-gradient(
     to right,
     var(--color-transparent),
     var(--color-ink) 40%,
-    var(--color-ink) 94%,
+    var(--color-ink) 92%,
     var(--color-transparent)
   );
 }
 
-/* The same wood as the shelves and the desk (tape), thinned so the page's morning paper shows through */
+/* The same wood as the shelves (tape), thinned so the page's morning paper shows through. The boards'
+   seams get wider apart towards us: the floor recedes */
 .desk-floor {
   top: var(--desk-wall-foot);
-  height: calc(var(--u) * 12);
+  height: calc(var(--u) * 18);
   background-color: color-mix(in oklab, var(--color-tape) 16%, var(--color-transparent));
-  /* Floorboards: a seam every three pixels, rows running away from the wall */
-  background-image: repeating-linear-gradient(
-    to bottom,
-    var(--color-transparent) 0 calc(var(--u) * 2.75),
-    color-mix(in oklab, var(--color-tape) 22%, var(--color-transparent)) calc(var(--u) * 2.75)
-      calc(var(--u) * 3)
-  );
+  background-image:
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--color-tape) 22%, var(--color-transparent)) 0 calc(var(--u) * 0.25),
+      var(--color-transparent) 0
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--color-tape) 22%, var(--color-transparent)) 0 calc(var(--u) * 0.25),
+      var(--color-transparent) 0
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--color-tape) 22%, var(--color-transparent)) 0 calc(var(--u) * 0.25),
+      var(--color-transparent) 0
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--color-tape) 22%, var(--color-transparent)) 0 calc(var(--u) * 0.25),
+      var(--color-transparent) 0
+    );
+  background-size: 100% calc(var(--u) * 0.25);
+  background-repeat: no-repeat;
+  background-position:
+    0 calc(var(--u) * 2),
+    0 calc(var(--u) * 5),
+    0 calc(var(--u) * 9),
+    0 calc(var(--u) * 14);
   /* …and the floor fades into the page before the next section starts */
   mask-image:
     linear-gradient(
       to right,
       var(--color-transparent),
       var(--color-ink) 40%,
-      var(--color-ink) 94%,
+      var(--color-ink) 92%,
       var(--color-transparent)
     ),
-    linear-gradient(to bottom, var(--color-ink) 40%, var(--color-transparent));
+    linear-gradient(to bottom, var(--color-ink) 50%, var(--color-transparent));
   mask-composite: intersect;
 }
 
@@ -80,28 +110,29 @@
 /* Soft contact shadows: what keeps the desk and the chair on the floor rather than in the air */
 .desk-shadow {
   position: absolute;
-  top: calc(100% - var(--u) * 1.5);
-  height: calc(var(--u) * 3);
+  height: calc(var(--u) * 4);
   background-image: radial-gradient(
     closest-side,
-    color-mix(in oklab, var(--color-ink) 28%, var(--color-transparent)),
+    color-mix(in oklab, var(--color-ink) 26%, var(--color-transparent)),
     var(--color-transparent)
   );
 }
 
 .desk-shadow-desk {
-  left: calc(var(--u) * 24);
+  top: calc(var(--desk-feet) - var(--u) * 2);
+  left: calc(var(--u) * 2);
   right: calc(var(--u) * -2);
 }
 
 .desk-shadow-chair {
-  left: calc(var(--u) * 1);
-  width: calc(var(--u) * 54);
+  top: calc(var(--u) * 97);
+  left: calc(var(--u) * 12);
+  width: calc(var(--u) * 44);
 }
 
 /* ── The wall ──────────────────────────────────────────────────────────────────────────────────────── */
 
-/* The window hangs high, partly behind the monitor; the cloud drifts between the view and the frame */
+/* The window hangs high on the left; the cloud drifts between the view and the frame */
 .desk-window {
   overflow: hidden;
 }
@@ -117,12 +148,210 @@
   left: calc(var(--u) * 3);
 }
 
-/* The cork board: warm brown with a wooden frame, pins on the notes */
-.desk-board {
-  border: calc(var(--spacing) * 2) solid var(--color-tape);
-  border-radius: var(--radius-sm);
-  background-color: color-mix(in oklab, var(--color-cassette-mustard) 45%, var(--color-tape));
+/* The screen lights the wall behind it, a soft petrol halo: the room's one artificial light */
+.desk-glow {
+  position: absolute;
+  left: calc(var(--u) * 30);
+  top: calc(var(--u) * -12);
+  width: calc(var(--u) * 68);
+  height: calc(var(--u) * 52);
+  background-image: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--color-cassette-petrol) 22%, var(--color-transparent)),
+    var(--color-transparent)
+  );
+}
+
+/* ── The desk ──────────────────────────────────────────────────────────────────────────────────────── */
+
+/* Black steel legs, the far ones' feet higher on the floor than the near ones would be */
+.desk-leg {
+  position: absolute;
+  top: var(--desk-front);
+  bottom: calc(100% - var(--desk-feet));
+  width: calc(var(--u) * 3);
+  background-color: var(--steel);
+  box-shadow: inset calc(var(--u) * 0.75) 0 0
+    color-mix(in oklab, var(--color-paper) 18%, var(--steel));
+}
+
+.desk-leg-left {
+  left: calc(var(--u) * 7);
+}
+
+.desk-leg-right {
+  right: calc(var(--u) * 3);
+}
+
+/* The back panel between the legs, in the shade under the top */
+.desk-modesty {
+  position: absolute;
+  left: calc(var(--u) * 10);
+  right: calc(var(--u) * 6);
+  top: var(--desk-front);
+  height: calc(var(--u) * 14);
+  background-color: color-mix(in oklab, var(--steel) 80%, var(--color-tape));
+  opacity: 0.85;
+}
+
+/* The top from a little above: a trapezoid, its far edge against the wall, grain running across */
+.desk-top {
+  position: absolute;
+  left: calc(var(--u) * 2);
+  right: 0;
+  top: var(--desk-back);
+  height: calc(var(--desk-front) - var(--desk-back));
+  clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%);
+  background-color: var(--wood);
+  background-image:
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--color-ink) 18%, var(--color-transparent)),
+      var(--color-transparent) 40%,
+      color-mix(in oklab, var(--color-paper) 14%, var(--color-transparent))
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      var(--color-transparent) 0 calc(var(--u) * 1.5),
+      color-mix(in oklab, var(--color-tape) 50%, var(--color-transparent)) calc(var(--u) * 1.5)
+        calc(var(--u) * 1.75)
+    );
+}
+
+/* The near edge: the top's thickness, darker, with a lit line where the light catches its corner */
+.desk-edge {
+  position: absolute;
+  left: calc(var(--u) * 2);
+  right: 0;
+  top: var(--desk-front);
+  height: calc(var(--u) * 2.5);
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  background-color: color-mix(in oklab, var(--wood) 70%, var(--color-ink));
+  box-shadow:
+    inset 0 calc(var(--u) * 0.5) 0 color-mix(in oklab, var(--wood) 60%, var(--color-paper)),
+    0 calc(var(--u) * 1) calc(var(--u) * 2)
+      color-mix(in oklab, var(--color-ink) 30%, var(--color-transparent));
+}
+
+/* ── The tower ─────────────────────────────────────────────────────────────────────────────────────── */
+
+/* A tall glass-sided tower under the desk's right end, its side towards us, its front to the right */
+.desk-case {
+  position: absolute;
+  left: calc(var(--u) * 56);
+  top: calc(var(--u) * 52);
+  width: calc(var(--u) * 42);
+  height: calc(var(--desk-feet) - var(--u) * 52);
+  border-radius: var(--radius-md);
+  background-color: var(--steel);
   box-shadow: var(--shadow-note);
+}
+
+/* The glass side: dark tint, the fans and their light behind it, one reflection across */
+.desk-case-glass {
+  position: absolute;
+  inset: calc(var(--u) * 1.5) calc(var(--u) * 7) calc(var(--u) * 2.5) calc(var(--u) * 1.5);
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background-color: color-mix(
+    in oklab,
+    var(--color-time-night) 85%,
+    var(--color-cassette-midnight)
+  );
+}
+
+.desk-case-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    120deg,
+    var(--color-transparent) 25%,
+    color-mix(in oklab, var(--color-paper) 14%, var(--color-transparent)) 32%,
+    var(--color-transparent) 45%
+  );
+}
+
+/* The RGB: the inside of the case washed in the tapes' colours, which cycle (Motion below) */
+.desk-rgb {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(
+      circle at 85% 20%,
+      color-mix(in oklab, var(--color-cassette-rose) 75%, var(--color-transparent)),
+      var(--color-transparent) 45%
+    ),
+    radial-gradient(
+      circle at 85% 80%,
+      color-mix(in oklab, var(--color-cassette-petrol) 80%, var(--color-transparent)),
+      var(--color-transparent) 50%
+    ),
+    linear-gradient(
+      to right,
+      color-mix(in oklab, var(--color-cassette-midnight) 60%, var(--color-transparent)),
+      color-mix(in oklab, var(--color-cassette-mustard) 35%, var(--color-transparent))
+    );
+}
+
+/* Three intake fans down the front of the case, each a lit ring around a dark hub */
+.desk-fans {
+  position: absolute;
+  top: calc(var(--u) * 1);
+  bottom: calc(var(--u) * 1);
+  right: calc(var(--u) * 1);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.desk-fan {
+  width: calc(var(--u) * 9);
+  aspect-ratio: 1;
+  border-radius: var(--radius-full);
+  background-image: radial-gradient(
+    closest-side,
+    var(--steel) 30%,
+    color-mix(in oklab, var(--steel) 70%, var(--color-paper)) 32% 70%,
+    var(--color-cassette-rose) 74% 90%,
+    var(--color-transparent) 94%
+  );
+}
+
+/* The front panel, seen edge-on at the right: mesh, the power button lit */
+.desk-case-front {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: calc(var(--u) * 6);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background-color: color-mix(in oklab, var(--steel) 85%, var(--color-paper));
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--steel) 60%, var(--color-transparent)) 30%,
+    var(--color-transparent) 32%
+  );
+  background-size: calc(var(--u) * 1) calc(var(--u) * 1);
+}
+
+.desk-case-power {
+  position: absolute;
+  top: calc(var(--u) * 2);
+  left: 50%;
+  width: calc(var(--u) * 1.5);
+  height: calc(var(--u) * 1.5);
+  translate: -50% 0;
+  border-radius: var(--radius-full);
+  background-color: var(--color-cassette-petrol);
+  box-shadow: 0 0 calc(var(--u) * 1) var(--color-cassette-petrol);
+}
+
+/* The four notes stuck on the glass, over the light */
+.desk-case-notes {
+  position: absolute;
+  top: calc(var(--u) * 3);
+  left: calc(var(--u) * 3);
+  width: calc(var(--u) * 28);
 }
 
 .desk-postit {
@@ -130,125 +359,63 @@
   box-shadow: var(--shadow-note);
 }
 
+/* A strip of tape across each note's top, instead of the old board's pins */
 .desk-postit::before {
   content: "";
   position: absolute;
   top: calc(var(--spacing) * -1);
   left: 50%;
-  width: calc(var(--spacing) * 2);
+  width: calc(var(--spacing) * 6);
   height: calc(var(--spacing) * 2);
   translate: -50% 0;
-  border-radius: var(--radius-full);
-  background-color: var(--color-cassette-burgundy);
+  background-color: color-mix(in oklab, var(--color-paper) 70%, var(--color-transparent));
 }
 
-/* ── The desk ──────────────────────────────────────────────────────────────────────────────────────── */
+/* ── On the desk ───────────────────────────────────────────────────────────────────────────────────── */
 
-.desk-frame {
-  position: absolute;
-  left: calc(var(--u) * 26);
-  right: 0;
-  top: var(--desk-surface);
-  bottom: 0;
-}
-
-/* The top seen a little from above: a lighter surface going back to the wall, then the darker front edge */
-.desk-top {
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  height: calc(var(--u) * 4);
-  border-radius: var(--radius-sm);
-  background-image: linear-gradient(
-    to bottom,
-    color-mix(in oklab, var(--color-tape) 72%, var(--color-paper)) 0 calc(var(--u) * 2.5),
-    var(--color-tape) calc(var(--u) * 2.5)
-  );
-  box-shadow: var(--shadow-note);
-}
-
-.desk-leg,
-.desk-pedestal {
-  position: absolute;
-  top: calc(var(--u) * 4);
-  bottom: 0;
-  background-color: color-mix(in oklab, var(--color-tape) 85%, var(--color-ink));
-}
-
-.desk-leg {
-  left: calc(var(--u) * 2);
-  width: calc(var(--u) * 3);
-}
-
-/* Two drawers, each with a pale handle, at the desk's right end; the peace sticker on the top one */
-.desk-pedestal {
-  right: calc(var(--u) * 4);
-  width: calc(var(--u) * 20);
-  display: grid;
-  grid-template-rows: 1fr 1fr;
-  gap: calc(var(--u) * 1);
-  padding: calc(var(--u) * 1);
-}
-
-.desk-drawer {
-  position: relative;
-  border-radius: var(--radius-sm);
-  background-color: var(--color-tape);
-}
-
-.desk-drawer::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: calc(var(--u) * 4);
-  height: calc(var(--u) * 1);
-  translate: -50% -50%;
-  border-radius: var(--radius-full);
-  background-color: var(--color-line);
-}
-
-/* The keyboard and the mouse lie on the desk top, under his hands */
+/* The keyboard and the mouse lie on the top, nearer the front, in front of him */
 .desk-keyboard,
 .desk-mouse {
   position: absolute;
   display: block;
-  background-color: var(--color-ink);
-  box-shadow: 0 calc(var(--u) * 0.5) 0 var(--color-line);
+  background-color: var(--steel);
+  box-shadow: 0 calc(var(--u) * 0.5) 0 color-mix(in oklab, var(--color-ink) 35%, var(--wood));
 }
 
 .desk-keyboard {
-  left: calc(var(--u) * 30);
-  top: calc(var(--u) * 44.5);
-  width: calc(var(--u) * 16);
-  height: calc(var(--u) * 1.5);
-  border-radius: var(--radius-sm);
-  /* A row of keys */
+  left: calc(var(--u) * 36);
+  top: calc(var(--u) * 36);
+  width: calc(var(--u) * 20);
+  height: calc(var(--u) * 2);
+  clip-path: polygon(4% 0, 96% 0, 100% 100%, 0 100%);
+  /* Two rows of keys */
   background-image: repeating-linear-gradient(
     to right,
     var(--color-ink-muted) 0 calc(var(--u) * 1),
     var(--color-transparent) calc(var(--u) * 1) calc(var(--u) * 1.5)
   );
   background-size: 100% calc(var(--u) * 0.5);
-  background-position: 0 calc(var(--u) * 0.25);
+  background-position:
+    0 calc(var(--u) * 0.25),
+    0 calc(var(--u) * 1.1);
   background-repeat: no-repeat;
 }
 
 .desk-mouse {
-  left: calc(var(--u) * 46.5);
-  top: calc(var(--u) * 44);
-  width: calc(var(--u) * 3);
+  left: calc(var(--u) * 59);
+  top: calc(var(--u) * 36);
+  width: calc(var(--u) * 2.5);
   height: calc(var(--u) * 2);
   border-radius: var(--radius-full) var(--radius-full) var(--radius-sm) var(--radius-sm);
 }
 
 /* ── The monitor ───────────────────────────────────────────────────────────────────────────────────── */
 
-/* The foot stands at the back of the desk top, about 50 cm from his eyes, as a screen should */
+/* The foot stands on the back half of the desk top, right of him: we look past his right shoulder */
 .desk-stand {
   position: absolute;
-  left: calc(var(--u) * 58);
-  bottom: calc(100% - var(--u) * 45.5);
+  left: calc(var(--u) * 40);
+  bottom: calc(100% - var(--u) * 35);
 }
 
 /* v8: graphite bezel, a slightly lighter chin with a power light, glass with one soft reflection */
@@ -353,10 +520,10 @@
 /* The cable: from the back of the monitor down behind the desk */
 .desk-cable {
   position: absolute;
-  right: calc(var(--u) * 6);
+  right: calc(var(--u) * 10);
   bottom: 0;
   width: calc(var(--u) * 0.5);
-  height: calc(var(--u) * 6);
+  height: calc(var(--u) * 4);
   background-color: var(--color-ink-muted);
   z-index: var(--z-behind);
 }
@@ -478,6 +645,13 @@
   }
 }
 
+/* The RGB breathes through the tapes' colours, slowly: a real case's "rainbow" mode, at a calm pace */
+@keyframes desk-rgb {
+  to {
+    filter: hue-rotate(1turn);
+  }
+}
+
 @keyframes desk-drift {
   from {
     translate: calc(var(--u) * -12) 0;
@@ -507,6 +681,10 @@
 
   :root:not([data-motion="paused"]) .desk-vines {
     animation: desk-sway calc(var(--duration-slow) * 9) var(--ease-in-out) infinite alternate;
+  }
+
+  :root:not([data-motion="paused"]) :is(.desk-rgb, .desk-fan) {
+    animation: desk-rgb calc(var(--duration-slow) * 40) linear infinite;
   }
 
   :root:not([data-motion="paused"]) .desk-cloud {

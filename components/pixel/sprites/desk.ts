@@ -5,9 +5,8 @@ import { pixelFill, type PixelGrid, type PixelPalette } from "@/components/pixel
  * The hero desk, v10 (user: "pc ve diğerleri birbirine orantılı olsun, ben masabaşında olayım, Claude
  * Code'da çalışıyor olayım"). Every piece is drawn at one scale, one pixel ≈ 1.5 cm, and placed on the
  * same room-pixel grid as the CSS-built desk and monitor (desk.css), so their sizes compare the way real
- * ones do: a 75 cm desk is 50 pixels high, a 47 cm seat 31, a seated person's head top 88 cm over the
- * seat. The figure is Gürcan from the side, looking right at the screen: black hair and the black shirt
- * of the hero portrait (avatar.ts), midnight trousers like the walker.
+ * ones do: a 75 cm desk is 50 pixels high, a 32" screen 46 pixels wide. The figure is Gürcan seen from
+ * behind at the desk, black hair and the black shirt of the hero portrait (avatar.ts).
  */
 
 export const deskPalette: PixelPalette = {
@@ -27,91 +26,94 @@ export const deskPalette: PixelPalette = {
   o: pixelFill.paper, // clouds
 };
 
-/** The head in profile, 14 × 14, facing right: the fringe, an ear, one eye, the nose, the mouth. */
-const HEAD: PixelGrid = [
-  "....kkkkkk....",
-  "..kkkkkkkkkk..",
-  ".kkkkkkkkkkkk.",
-  "kkkkkkkkkkkkkk",
-  "kkkkkkkkkkkkk.",
-  "kkkkkkssssss..",
-  "kkkkdssssksss.",
-  "kkkkddssssss..",
-  "kkkksssssssss.",
-  "kkkkssssssss..",
-  ".kkksssssrs...",
-  "..kkdsssss....",
-  "...kddssss....",
-  "....dddd......",
-];
-
-// Shared by the body and both arm frames, so the layers stack in one SVG without offsets
-const FIGURE_WIDTH = 52;
-const FIGURE_HEIGHT = 90;
+// Seen from behind (v10 second round, user 2026-12-08: "sırtım dönük şekilde bilgisayarın karşısına
+// oturayım, perspektifleri ve oranları düzgün ayarla"). He sits nearer the viewer than the desk, so he is
+// drawn a little larger than the desk's 1.5 cm a pixel (about 1.3 cm): head top 1.3 m, shoulders 1.05 m,
+// seat 47 cm, chair back 98 cm over the floor. All three layers share one box so they stack without
+// offsets: the body, the arms (two typing frames), then the chair, whose back hides his lower back.
+const FIGURE_WIDTH = 40;
+const FIGURE_HEIGHT = 100;
 
 /**
- * Seated, 52 × 90 from the top of the head to the soles. The torso leans a little towards the desk; the
- * thigh rests on the seat and runs under the desk top, the shin drops to the floor. The arms are their
- * own layers (seatedArms) so they can type.
+ * Gürcan from behind, 40 × 100: the back of his black hair with a lighter crown, the ears, the nape and
+ * the black shirt's shoulders and back (the chair covers the rest).
  */
 export const seatedBody: PixelGrid = (() => {
   const canvas = new PixelCanvas(FIGURE_WIDTH, FIGURE_HEIGHT);
-  // Thigh, shin and shoe first: the torso overlaps the top of the thigh
-  canvas.rect(8, 50, 37, 8, "b").set(44, 50, ".").set(44, 57, ".");
-  canvas.rect(39, 57, 6, 29, "b");
-  canvas.rect(38, 86, 11, 3, "k").rect(37, 89, 13, 1, "m");
-  // Torso: shoulders rounded, back slanting out to the hips, chest forward
+  // The shirt: rounded shoulders, then a back that narrows a little towards the waist
   canvas.each((x, y) => {
-    if (y < 16 || y > 55) return null;
-    const back = Math.round(8 - ((y - 16) / 39) * 2);
-    const front = y < 40 ? 19 : 20;
-    const shoulder = y === 16 ? 2 : y === 17 ? 1 : 0;
-    if (x < back + shoulder || x > front - shoulder) return null;
-    return x === back + shoulder ? "m" : "k";
+    if (y < 19 || y > 62) return null;
+    const half = y < 22 ? 13 + (y - 19) * 2 : 18 - Math.round((y - 22) / 14);
+    if (Math.abs(x - 19.5) > half) return null;
+    // A fold down the spine and the shoulder blades, in the muted ink
+    if (x === 19 && y > 24) return "m";
+    if ((x === 12 || x === 27) && y > 26 && y < 36) return "m";
+    return "k";
   });
-  canvas.rect(12, 13, 4, 3, "d");
-  canvas.stamp(HEAD, 8, 0);
+  // The collar line round the nape
+  canvas.rect(15, 19, 10, 1, "m");
+  // The nape and the ears, skin with a shaded edge
+  canvas.rect(16, 15, 8, 4, "s").rect(16, 15, 1, 4, "d").rect(23, 15, 1, 4, "d");
+  canvas.rect(12, 8, 2, 4, "s").rect(12, 11, 2, 1, "d");
+  canvas.rect(26, 8, 2, 4, "s").rect(26, 11, 2, 1, "d");
+  // The back of the head: black hair, the crown catching the light, a short cut at the neck
+  canvas.each((x, y) => {
+    if (y > 16) return null;
+    const dx = (x - 19.5) / 7;
+    const dy = (y - 7.5) / 8.5;
+    if (dx * dx + dy * dy > 1) return null;
+    return y < 15 || Math.abs(x - 19.5) > 3.5 ? "k" : null;
+  });
+  canvas.rect(17, 3, 3, 1, "m").rect(16, 4, 2, 1, "m").rect(21, 5, 2, 1, "m");
   return canvas.grid();
 })();
 
-function arm(handLift: number): PixelGrid {
+function arms(elbowLift: number): PixelGrid {
   const canvas = new PixelCanvas(FIGURE_WIDTH, FIGURE_HEIGHT);
-  // Upper arm: shoulder to elbow, drawn with a muted edge so it reads against the black shirt
-  for (let y = 19; y <= 38; y += 1) {
-    const left = 13 + Math.round((y - 19) * 0.1);
-    canvas
-      .rect(left, y, 6, 1, "k")
-      .set(left, y, "m")
-      .set(left + 5, y, "m");
-  }
-  // Forearm along the desk, the cuff, then the hand over the keyboard
-  canvas.rect(16, 35, 15, 4, "k").rect(16, 39, 15, 1, "m");
-  canvas.rect(31, 35 - handLift, 5, 3, "s").rect(31, 38 - handLift, 5, 1, "d");
-  canvas.set(36, 37 - handLift, "d");
+  // Each upper arm hangs from the shoulder to the elbow, a muted edge against the shirt; the forearms
+  // reach forward to the keyboard, out of sight behind him. The right elbow moves with the mouse hand
+  const arm = (left: number, lift: number) => {
+    for (let y = 22; y <= 46 - lift; y += 1) {
+      const x = left + (left < 20 ? -Math.round((y - 22) / 12) : Math.round((y - 22) / 12));
+      canvas
+        .rect(x, y, 6, 1, "k")
+        .set(x, y, "m")
+        .set(x + 5, y, "m");
+    }
+    canvas.rect(left + (left < 20 ? -2 : 2), 47 - lift, 6, 1, "m");
+  };
+  arm(2, 0);
+  arm(32, elbowLift);
   return canvas.grid();
 }
 
-/** Two frames of typing: the hand down on the keys, then lifted a pixel. */
-export const seatedArms: readonly PixelGrid[] = [arm(0), arm(1)];
+/** Two frames of typing: the right elbow still, then lifted a pixel as the hand moves on the mouse. */
+export const seatedArms: readonly PixelGrid[] = [arms(0), arms(1)];
 
 /**
- * An office chair from the side, 28 × 65, facing the desk on its right: a petrol back and seat, a gas
- * lift, a five-star base on casters. The seat is 31 pixels over the floor, the back's top 65.
+ * The office chair from behind, 40 × 100 like the figure: a petrol back with a darker rim and a lumbar
+ * curve, the seat's back edge, the gas lift, a five-star base and its casters on the floor line.
  */
 export const officeChair: PixelGrid = (() => {
-  const canvas = new PixelCanvas(28, 65);
+  const canvas = new PixelCanvas(FIGURE_WIDTH, FIGURE_HEIGHT);
   canvas.each((x, y) => {
-    if (y > 30) return null;
-    const left = y < 3 ? 3 : 2;
-    const right = y < 3 ? 5 : 6;
-    if (x < left || x > right) return null;
-    return x === left ? "b" : "p";
+    if (y < 26 || y > 60) return null;
+    // Rounded top corners, the back widening a touch towards the lumbar curve
+    const half = y < 28 ? 13 : y < 46 ? 15 : 14;
+    const dx = Math.abs(x - 19.5);
+    if (dx > half) return null;
+    if (dx > half - 1 || y === 26 || y === 60) return "b";
+    return y === 45 || y === 46 ? "b" : "p";
   });
-  canvas.rect(5, 28, 3, 6, "k");
-  canvas.rect(3, 33, 24, 4, "p").rect(3, 33, 24, 1, "b").rect(4, 37, 22, 1, "b");
-  canvas.rect(13, 38, 3, 21, "k").rect(14, 38, 1, 21, "m");
-  canvas.rect(3, 59, 23, 2, "k");
-  for (const x of [3, 13, 23]) canvas.rect(x, 61, 3, 4, "m");
+  // A soft highlight down the back's left side
+  canvas.rect(8, 29, 1, 14, "q");
+  // The seat's back edge, wider than the back rest
+  canvas.rect(2, 60, 36, 4, "b").rect(3, 61, 34, 2, "p");
+  // Gas lift, then the base: a hub, three legs we can see and their casters on the floor
+  canvas.rect(18, 64, 4, 27, "k").rect(19, 64, 1, 27, "m");
+  canvas.rect(16, 90, 8, 3, "k");
+  canvas.rect(3, 93, 34, 2, "k").rect(17, 93, 6, 3, "k");
+  for (const x of [2, 17, 33]) canvas.rect(x, 96, 5, 4, "m").rect(x + 1, 99, 3, 1, "k");
   return canvas.grid();
 })();
 

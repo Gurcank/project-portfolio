@@ -7,7 +7,6 @@ import { PixelSprite } from "@/components/pixel/PixelSprite";
 import { gridSize, pixelFill, type PixelGrid, type PixelPalette } from "@/components/pixel/pixel";
 import { avatarPalette, avatarPortrait } from "@/components/pixel/sprites/avatar";
 import { lamp, morningWindow, roomPalette, windowPalette } from "@/components/pixel/sprites/room";
-import type { SiteCopy } from "@/lib/content";
 
 /*
  * The intro's own drawings: a tape deck and the cassette that goes into it. They live here, not in
@@ -108,16 +107,57 @@ function Sprite({
   );
 }
 
+/*
+ * Three lines of handwriting with no letters in them (v10, user 2026-12-08: "yabancı biri anlamaz, yazı
+ * olmasın"): a visitor from anywhere reads "something is being written on the label", in no language.
+ * Joined loops and humps on one baseline, a word's worth each; the last is two short words.
+ */
+const SCRIBBLES = [
+  "M5 7 C6 3 7 2 7.4 5 C7.6 7.6 8.6 7.4 9.4 5.6 C10 4.4 11 4.6 11 6 C11 7.4 12.4 7.2 13.2 5.8 C13.8 3 15 1.6 15.4 3.6 C15.6 5.4 14.6 7.6 16.2 7 C17.2 6.6 17.8 5 18.8 5.2 C19.8 5.4 19 7.4 20.4 7.2 C21.6 7 22 5.4 23.2 5.6 C24.4 5.8 24 7.6 25.6 7 C27 6.4 28.6 6.2 30.4 6.8",
+  "M3 6.6 C4.4 6.2 4.8 4.4 5.8 4.6 C6.8 4.8 6 7.2 7.4 7 C8.6 6.8 9 2.6 10 2.4 C11 2.2 10.4 6 9.8 7 C10.8 5.2 12 4.8 12.4 5.8 C12.8 6.8 12 7.6 13.6 7 C14.6 6.6 15.2 5 16.4 5.2 C17.4 5.4 16.6 7.6 18 7.2 C19 6.8 19.4 5.4 20.4 5.4 C21.4 5.4 21 7 22 7 C23.4 7 23.6 2.8 24.6 2.8 C25.4 2.8 24.8 6 24.4 7 C25.6 5.6 26.6 5.2 27.2 6 C27.8 6.8 28.4 7.2 29.6 6.6 C30.8 6 31.6 5.6 33 6.2",
+  "M4 6.8 C5 5 6.2 3 7 3.6 C7.8 4.2 6.2 6.6 7.2 7 C8.2 7.4 9 5.4 9.8 5.6 C10.6 5.8 10.2 7.2 11.4 6.8 C12 6.6 12.4 6.2 13 6.4 M16 7 C16.8 4.6 18 2.2 18.6 3 C19.2 3.8 17.4 6.6 18.6 7 C19.6 7.4 20.2 5.2 21.2 5.4 C22.2 5.6 21.2 7.4 22.6 7.2 C23.8 7 24.2 3 25.2 3 C26 3 25.2 6.2 25 7 C26 5.6 27 5.2 27.6 6 C28.2 6.8 29 7.2 30.2 6.6 C31 6.2 31.4 5.8 32.4 6.2",
+] as const;
+
+/** The stamp: a round rubber stamp with a star, the same "done" in every language. */
+function StampMark() {
+  return (
+    <svg viewBox="0 0 48 48" focusable="false" className="block size-full">
+      <circle cx="24" cy="24" r="21" className="intro-stamp-ring" />
+      <circle cx="24" cy="24" r="16.5" className="intro-stamp-ring intro-stamp-ring-inner" />
+      <path
+        className="intro-stamp-star"
+        d="M24 12.5 L27.2 20.4 L35.6 20.9 L29.1 26.3 L31.2 34.5 L24 30 L16.8 34.5 L18.9 26.3 L12.4 20.9 L20.8 20.4 Z"
+      />
+    </svg>
+  );
+}
+
+/** "Click anywhere to skip", without words: a pointer clicking, with a fast-forward mark beside it. */
+function SkipHint() {
+  return (
+    <svg viewBox="0 0 40 20" focusable="false" className="intro-skip block w-16">
+      <path
+        className="intro-skip-fill"
+        d="M4 3 L4 16 L7.2 13 L9.4 18 L11.4 17.1 L9.3 12.2 L13.6 12 Z"
+      />
+      <path className="intro-skip-ray" d="M2 1 L0.6 -0.4 M7 0.6 L7 -1.2 M11.4 2.2 L12.8 0.8" />
+      <path className="intro-skip-fill" d="M20 5 L26 10 L20 15 Z M26 5 L32 10 L26 15 Z" />
+      <rect className="intro-skip-fill" x="32.6" y="5" width="2" height="10" />
+    </svg>
+  );
+}
+
 /**
  * The once-per-session opening (SPEC §8, D10; v9: longer and told as one scene). The same room as the
  * hero, dark: dawn comes up in the window, the lamp clicks on and lights the desk, the avatar sits down,
- * and a cassette drops into the deck. Play goes down, the reels turn, the counter rolls, and "A map.
- * A documentary. A handbook." are written one by one on the cassette's label. "Each one a product." is
- * stamped on the sheet, and the sheet crumples like paper with the page underneath.
+ * and a cassette drops into the deck. Play goes down, the reels turn, the counter rolls, and three
+ * lines of handwriting pass one by one on the cassette's label. A star is stamped on the sheet, and the
+ * sheet crumples like paper with the page underneath. No words anywhere (v10): the page under it opens in
+ * Turkish, and the opening shouldn't ask a visitor to read it.
  * Decorative and short, so it is hidden from assistive tech and holds nothing focusable. Skipping is
  * handled by the pre-paint script (lib/intro-preference.ts), so this component ships no JavaScript.
  */
-export function Intro({ copy }: { copy: SiteCopy["hero"]["intro"] }) {
+export function Intro() {
   return (
     <div
       aria-hidden="true"
@@ -173,15 +213,16 @@ export function Intro({ copy }: { copy: SiteCopy["hero"]["intro"] }) {
               <Sprite grid={cassette} palette={roomPalette} />
               <Sprite grid={reelHub} palette={roomPalette} x={13} y={15} className="intro-reel" />
               <Sprite grid={reelHub} palette={roomPalette} x={26} y={15} className="intro-reel" />
-              <At
-                x={4}
-                y={3}
-                className="intro-label grid place-items-center font-hand text-h3 leading-none text-ink"
-              >
-                {copy.words.map((word) => (
-                  <span key={word} className="intro-word">
-                    {word}
-                  </span>
+              <At x={4} y={3} className="intro-label grid place-items-center">
+                {SCRIBBLES.map((path) => (
+                  <svg
+                    key={path}
+                    viewBox="0 0 36 10"
+                    focusable="false"
+                    className="intro-word size-full"
+                  >
+                    <path pathLength={1} d={path} />
+                  </svg>
                 ))}
               </At>
             </At>
@@ -190,14 +231,12 @@ export function Intro({ copy }: { copy: SiteCopy["hero"]["intro"] }) {
           <span className="intro-desk" />
         </div>
 
-        <span className="intro-stamp rounded-sm border-4 border-accent-night px-4 py-1 font-display text-h2 leading-none font-black text-accent-night uppercase">
-          {copy.closing}
+        <span className="intro-stamp">
+          <StampMark />
         </span>
       </div>
 
-      <p className="font-mono text-label tracking-wide text-ink-muted-night uppercase">
-        {copy.skip}
-      </p>
+      <SkipHint />
     </div>
   );
 }

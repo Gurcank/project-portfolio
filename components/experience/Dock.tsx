@@ -98,7 +98,8 @@ function useNow(): Date | null {
  * screens and within thumb reach at the bottom on phones. Server-rendered like any client component, so
  * its links work before (and without) hydration. v10 (user: "şu an kısmını kaldır, giriş ekle"): no menu
  * to open; every section is one link, the pixel globe being the first ("Intro"). Phones show the icons
- * with their names for screen readers, wide screens the names too. The marker on the current link is the
+ * with their names for screen readers. Wide screens fold the names away too and unfold them while the
+ * pointer or keyboard focus is on the dock (v9 behaviour; user 2026-12-08: "açılıp kapanma geri gelsin"). The marker on the current link is the
  * only "you are here": no aria-live, announcing every change while scrolling would be noise (D6).
  */
 export function Dock({ locale, languageSwitch, dock, nav }: DockProps) {
@@ -155,7 +156,9 @@ export function Dock({ locale, languageSwitch, dock, nav }: DockProps) {
                 ))}
               </svg>
             </span>
-            <span className="dock-label">{dock.intro}</span>
+            <span className="dock-fold">
+              <span className="dock-label">{dock.intro}</span>
+            </span>
           </a>
         </li>
         {listedSections.map((id) => (
@@ -171,7 +174,9 @@ export function Dock({ locale, languageSwitch, dock, nav }: DockProps) {
                 palette={dockIconPalette}
                 className="dock-icon w-3"
               />
-              <span className="dock-label">{nav[id]}</span>
+              <span className="dock-fold">
+                <span className="dock-label">{nav[id]}</span>
+              </span>
             </a>
           </li>
         ))}

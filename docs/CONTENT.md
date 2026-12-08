@@ -592,7 +592,9 @@ The viewer is live on the NGO's site. It took 4 days and 4 commits in August 202
 
 ### v10 (2026-12-07): yeni ve değişen metinler
 
-> Kullanıcının UI/UX listesiyle gelen metinler. **İlke girişi onaylandı** (AskUserQuestion, 2026-12-07); diğerleri onaya sunuldu.
+> Kullanıcının UI/UX listesiyle gelen metinler. **İlke girişi onaylandı** (AskUserQuestion, 2026-12-07); tablonun geri kalanı 2026-12-08'de onaylandı.
+>
+> **İkinci tur (2026-12-08, kullanıcı seçimi):** Hakkımda'nın son cümlesi kısaldı, çünkü "ikisi aynı anda olmuyor, denedim" notu "film ya da fantastik evren"e bağlanınca tutarsızdı: TR "Yürüyüşte değilsem büyük ihtimalle film izliyorumdur." / EN "If I'm not hiking, I'm probably watching a film." Not aynı kaldı. Intro'da görünür yazı yok (yabancı bir ziyaretçi Türkçe kelimeleri anlamaz): etiket kelimeleri karalama çizgisi, kapanış damga, "geçmek için tıkla" ⏭ ikonu oldu; intro dekor olduğu (aria-hidden) için bu üç metin `content/site`'tan kaldırıldı.
 
 | Yer | TR | EN |
 |---|---|---|

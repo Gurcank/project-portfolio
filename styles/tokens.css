@@ -170,6 +170,8 @@
 
   --container-*: initial;
   --container-prose: 70ch; /* max reading line (~70 characters) */
+  /* v10 hero folder: a letter folder at about the size it would lie on a desk in the picture */
+  --container-folder: 26rem;
   --container-page: 80rem;
 
   /* ── Radius ────────────────────────────────────────────

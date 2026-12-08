@@ -185,7 +185,7 @@ export function HomeView({
       </ExperienceBoundary>
       {/* Last in the page: it is a fixed curtain, so its place in the DOM doesn't change how it looks,
           and the hero (the LCP element) is parsed first */}
-      <Intro copy={copy.hero.intro} />
+      <Intro />
       <CaseStudyOverlay
         nowLabel={copy.microcopy.indicator.current}
         labels={overlayLabels}

@@ -52,30 +52,31 @@
 }
 
 /*
- * The hero label as a manila folder (v6 file; v10: a real folder, user 2026-12-07). Three layers: the
- * taller back flap with its tab, a few sheets of paper, then the front flap with the typed form. The
- * whole folder is turned and its bottom left runs past the screen edge (<main> clips it, no sideways
- * scroll); --fold-bleed is how far, and the form pads itself by the same amount.
+ * The hero label as a manila folder (v6 file; v10: a real folder, user 2026-12-07; second round
+ * 2026-12-08: "ters tarafa eğimli, gerçek bir dosya boyutunda, sadece üst kısmı gözükmesin"). A whole
+ * letter folder lying on the page, turned clockwise, every edge on screen: the back panel rises above the
+ * front with its tab, a few sheets stick out with a paperclip, the front flap carries the typed form.
+ * The front keeps a real folder's proportions (about 30 × 23 cm) and only grows if the form needs it.
+ * Phones and tablets: in the flow above the name. Wide screens: top right, above the desk, so the name,
+ * the role and "Bana yaz" still fit the first screen.
  */
 .dossier {
-  --fold-tilt: -4deg;
-  --fold-bleed: calc(var(--gutter) + var(--spacing) * 6);
-  --fold-rise: calc(var(--spacing) * 4); /* how far the back flap shows above the front */
+  --fold-tilt: 4deg;
+  --fold-rise: calc(var(--spacing) * 4); /* how far the back panel shows above the front */
   position: relative;
-  /* Room above for the tab and the sheets that stick out */
+  /* Room above for the back panel, its tab and the sheets that stick out */
   margin-top: calc(var(--spacing) * 12);
-  margin-left: calc(var(--fold-bleed) * -1);
-  width: calc(100% + var(--fold-bleed));
-  max-width: calc(var(--container-prose) + var(--fold-bleed));
+  /* Less than the column: the turn needs room at both sides to keep every corner on screen */
+  width: min(100% - var(--spacing) * 8, var(--container-folder));
+  margin-left: calc(var(--spacing) * 2);
   rotate: var(--fold-tilt);
-  transform-origin: 0 100%;
   filter: drop-shadow(
     0 calc(var(--spacing) * 3) calc(var(--spacing) * 3)
       color-mix(in oklab, var(--color-ink) 22%, var(--color-transparent))
   );
 }
 
-/* The back flap: darker and taller than the front, so its top edge shows */
+/* The back panel: darker and taller than the front, so its top edge shows */
 .dossier-back {
   position: absolute;
   inset: calc(var(--fold-rise) * -1) 0 0;
@@ -83,12 +84,11 @@
   background-color: var(--color-folder-shade);
 }
 
-/* The tab, cut from the back flap, with slanted shoulders */
+/* The tab, cut from the back panel, with slanted shoulders */
 .dossier-tab {
   position: absolute;
   bottom: calc(100% + var(--fold-rise) - var(--hairline));
-  /* Clear of the screen edge even after the turn pulls the top of the folder left */
-  left: calc(var(--fold-bleed) + var(--spacing) * 8);
+  left: calc(var(--spacing) * 6);
   padding: calc(var(--spacing) * 1) calc(var(--spacing) * 6) calc(var(--spacing) * 0.5);
   background-color: var(--color-folder-shade);
   color: var(--color-ink);
@@ -96,13 +96,13 @@
   border-radius: var(--radius-md) var(--radius-md) 0 0;
 }
 
-/* Two sheets of paper inside, a little skewed, peeking above the front */
+/* Two sheets inside, a little skewed: their top edge peeks above the front, one corner out the side */
 .dossier-sheets {
   position: absolute;
   top: calc(var(--fold-rise) * -1 - var(--spacing) * 3);
-  left: calc(var(--fold-bleed) + var(--spacing) * 32);
-  right: calc(var(--spacing) * 6);
-  height: calc(var(--spacing) * 12);
+  left: 40%;
+  right: calc(var(--spacing) * -2);
+  height: 55%;
   border-radius: var(--radius-sm);
   background:
     repeating-linear-gradient(
@@ -116,31 +116,26 @@
     calc(var(--spacing) * -2) calc(var(--spacing) * 1) 0 0
       color-mix(in oklab, var(--color-paper) 85%, var(--color-ink)),
     0 0 0 var(--hairline) color-mix(in oklab, var(--color-ink) 15%, var(--color-transparent));
-  rotate: 1.5deg;
+  rotate: -2deg;
 }
 
 /* The paperclip holds the sheets, half over their top edge */
 .dossier-clip {
   position: absolute;
   top: calc(var(--fold-rise) * -1 - var(--spacing) * 6);
-  /* On a phone the stamp sits at the right end of the sheets, so the clip holds their left end */
-  left: calc(var(--fold-bleed) + var(--spacing) * 40);
+  left: calc(40% + var(--spacing) * 6);
   width: calc(var(--spacing) * 4);
   image-rendering: pixelated;
-}
-
-@media (width >= 48rem) {
-  .dossier-clip {
-    left: auto;
-    right: calc(var(--spacing) * 16);
-  }
 }
 
 /* The front flap: manila with the light falling from the top, two score lines near the fold */
 .dossier-front {
   position: relative;
-  padding: calc(var(--spacing) * 4) calc(var(--spacing) * 4) calc(var(--spacing) * 8)
-    calc(var(--fold-bleed) + var(--spacing) * 2);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  aspect-ratio: 1.3;
+  padding: calc(var(--spacing) * 12) calc(var(--spacing) * 4) calc(var(--spacing) * 8);
   border-radius: var(--radius-md);
   background: linear-gradient(
     172deg,
@@ -163,11 +158,10 @@
   pointer-events: none;
 }
 
-/* The stamp: burgundy ink inside a perforated edge, turned. On a phone it sits on the back flap beside
-   the tab, so it never takes room from a typed line */
+/* The stamp: burgundy ink inside a perforated edge, turned, top right of the front flap */
 .dossier-stamp {
   position: absolute;
-  bottom: calc(100% + var(--spacing) * 1);
+  top: calc(var(--spacing) * 3);
   right: calc(var(--spacing) * 4);
   padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 2);
   border: calc(var(--spacing) * 0.75) dotted var(--color-cassette-burgundy);
@@ -183,31 +177,33 @@
 .dossier-fields {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--spacing) * 1);
-  /* Tight on a phone, so "ŞUBAT 2027'DEN İTİBAREN MÜSAİT" fits beside its field name */
+  gap: calc(var(--spacing) * 2);
+  /* Tight on a phone, so the longest status line wraps as little as possible */
   letter-spacing: var(--tracking-normal);
 }
 
 /* "ROL :" — a fixed column, as a form would have */
 .dossier-field {
-  min-width: calc(var(--spacing) * 12);
+  min-width: calc(var(--spacing) * 16);
+}
+
+.dossier-field::after {
+  content: " :";
 }
 
 @media (width >= 48rem) {
   .dossier {
-    --fold-tilt: -6deg;
+    --fold-tilt: 6deg;
     --fold-rise: calc(var(--spacing) * 6);
     margin-top: calc(var(--spacing) * 16);
+    margin-left: calc(var(--spacing) * 6);
   }
 
   .dossier-front {
-    padding: calc(var(--spacing) * 6) calc(var(--spacing) * 6) calc(var(--spacing) * 8)
-      calc(var(--fold-bleed) + var(--spacing) * 4);
+    padding: calc(var(--spacing) * 16) calc(var(--spacing) * 6) calc(var(--spacing) * 8);
   }
 
-  /* From md the stamp lies on the front flap itself, top right, with room kept for it */
   .dossier-stamp {
-    bottom: auto;
     top: calc(var(--spacing) * 4);
     right: calc(var(--spacing) * 6);
     padding: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
@@ -216,8 +212,6 @@
   }
 
   .dossier-fields {
-    gap: calc(var(--spacing) * 2);
-    padding-right: calc(var(--spacing) * 24);
     letter-spacing: var(--tracking-wide);
   }
 
@@ -226,6 +220,60 @@
   }
 }
 
-.dossier-field::after {
-  content: " :";
+/* Wide screens: out of the flow, top right, above the desk */
+@media (width >= 64rem) {
+  .dossier {
+    position: absolute;
+    /* Below the dock with the tab and the sheets clear of it; a size down, so the monitor below shows */
+    top: calc(var(--spacing) * 32);
+    right: calc(var(--gutter) + var(--spacing) * 6);
+    width: calc(var(--container-folder) * 0.85);
+    margin: 0;
+  }
+}
+
+/*
+ * The speech bubble (v10): what the portrait says. Paper with an ink outline and the same hard offset
+ * shadow as the "Bana yaz" key, so the two read as one family. The tail is two stacked triangles, ink
+ * under paper, whose tip points at the portrait's mouth (row 13 of 28 in the sprite).
+ */
+.speech-bubble {
+  --tail: calc(var(--spacing) * 3);
+  --tail-at: calc(var(--spacing) * 5);
+  position: relative;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  border: calc(var(--hairline) * 2) solid var(--color-ink);
+  border-radius: calc(var(--radius-lg) * 3);
+  background-color: var(--color-paper);
+  box-shadow: var(--spacing) var(--spacing) 0 0 var(--color-ink);
+}
+
+.speech-bubble::before,
+.speech-bubble::after {
+  content: "";
+  position: absolute;
+  top: var(--tail-at);
+  width: var(--tail);
+  height: calc(var(--tail) * 1.4);
+  clip-path: polygon(100% 0, 0 55%, 100% 100%);
+}
+
+.speech-bubble::before {
+  left: calc(var(--tail) * -1);
+  background-color: var(--color-ink);
+}
+
+/* The paper triangle sits over the ink one, a border's width inside, and covers the outline where the
+   tail joins the bubble */
+.speech-bubble::after {
+  left: calc(var(--tail) * -1 + var(--hairline) * 4);
+  background-color: var(--color-paper);
+}
+
+@media (width >= 48rem) {
+  .speech-bubble {
+    --tail: calc(var(--spacing) * 4);
+    --tail-at: calc(var(--spacing) * 7);
+    padding: calc(var(--spacing) * 4) calc(var(--spacing) * 6);
+  }
 }

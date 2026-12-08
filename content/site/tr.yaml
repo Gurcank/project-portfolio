@@ -18,10 +18,6 @@ hero:
   whoami:
     - "Ben Gürcan. Şimdilik Erasmus+ için Łódź'dayım; Şubat 2027'de İstanbul'a dönüp bir ürün ekibine katılmak istiyorum."
     - "Yürüyüş, sinema, müzik, biraz psikoloji ve fantastik evrenler. Ürünlere bakışım çoğunlukla buradan geliyor."
-  intro:
-    words: [Harita., Belgesel., El kitabı.]
-    closing: Hepsi birer ürün.
-    skip: Geçmek için herhangi bir yere tıkla
   desk:
     notification: Vercel · Deployment ready
     board:
@@ -93,7 +89,7 @@ about:
     [ErasmusMap](#erasmusmap), Atatürk'ün yolculuğu için bir başkası [ATAMap](#atamap), bir iklim
     belgeseli [İklim Krizi](#iklim-krizi). Bir ekipte de kodu bırakıp ürünü yönettim [Novera
     Mobility](#novera-mobility). Yeni insanlarla önce biraz sessizimdir, tanışınca geçer. Yürüyüşte
-    değilsem büyük ihtimalle film izliyorum ya da fantastik bir evrende kaybolmuşumdur.
+    değilsem büyük ihtimalle film izliyorumdur.
   notes:
     - after: seeyournextstep
       text: ilk kullanıcısı bendim ↑
