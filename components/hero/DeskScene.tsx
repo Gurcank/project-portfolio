@@ -7,6 +7,7 @@ import { PixelSprite } from "@/components/pixel/PixelSprite";
 import { gridSize, type PixelGrid, type PixelPalette } from "@/components/pixel/pixel";
 import {
   deskPalette,
+  deskRug,
   deskWindowFrame,
   deskWindowView,
   officeChair,
@@ -16,7 +17,6 @@ import {
   seatedBody,
   windowCloud,
 } from "@/components/pixel/sprites/desk";
-import { roomPalette, rug } from "@/components/pixel/sprites/room";
 import { peace, peacePalette, yinYang, yinYangPalette } from "@/components/pixel/sprites/symbols";
 import type { SiteCopy } from "@/lib/content";
 
@@ -62,14 +62,6 @@ function Sticker({
   );
 }
 
-// The notes stuck on the case's glass, each its own paper colour, a little turned like hand-stuck notes
-const NOTE_SKINS = [
-  "bg-cassette-mustard text-on-cassette-mustard -rotate-3",
-  "bg-cassette-rose text-on-cassette-rose rotate-2",
-  "bg-sky-day text-ink rotate-1",
-  "bg-cassette-olive text-on-cassette-olive -rotate-2",
-] as const;
-
 // Presses on the terminal before it types its line (the easter egg)
 const CLICKS_TO_HIRE = 3;
 
@@ -81,7 +73,9 @@ const CLICKS_TO_HIRE = 3;
  * "pc'yi daha gerçekçi yap, sırtım dönük oturayım, mantar panoyu kaldır, kasa ekle rgb, onun üzerine
  * yapıştır"): the view is from behind him, over his right shoulder. The desk faces us with its top in a
  * little perspective, the monitor glows on the wall, the plant spills over the desk's right end, and an
- * RGB tower stands under the desk with the four notes and the stickers on its glass.
+ * RGB tower stands under the desk with the stickers on its glass. Third round (2026-12-08: "postitleri
+ * kaldır, stickerlar kalsın, halıyı masanın altına koy, bacaklarımı oluştur"): no notes, the rug under
+ * the desk, and his legs and shoes under the chair.
  *
  * Small motions keep going (typing, the caret, the thinking star, the vines, a cloud, the RGB): the footer's
  * "pause motion" and reduced motion stop all of them on a still frame. The terminal's lines arrive once.
@@ -97,14 +91,14 @@ export default function DeskScene({ desk }: { desk: SiteCopy["hero"]["desk"] }) 
 
   return (
     <div aria-hidden="true" className="desk-scene relative" data-hired={hired}>
-      {/* The room: where the wall meets the floor, the rug under the chair, the shadows things cast */}
+      {/* The room: where the wall meets the floor, the rug under the desk, the shadows things cast */}
       <span className="desk-baseboard" />
       <span className="desk-floor" />
+      <span className="desk-at desk-rug" style={at(2, 87)}>
+        <Sprite grid={deskRug} />
+      </span>
       <span className="desk-shadow desk-shadow-desk" />
       <span className="desk-shadow desk-shadow-chair" />
-      <span className="desk-at desk-rug" style={at(-6, 97)}>
-        <Sprite grid={rug} palette={roomPalette} />
-      </span>
 
       {/* The wall: the window up on the left, the monitor's light on the wall behind it */}
       <div className="desk-at desk-window" style={at(4, -16)}>
@@ -123,7 +117,7 @@ export default function DeskScene({ desk }: { desk: SiteCopy["hero"]["desk"] }) 
       <span className="desk-top" />
       <span className="desk-edge" />
 
-      {/* The tower under the desk: glass with the fans and their light, the notes stuck on the glass */}
+      {/* The tower under the desk: glass with the fans and their light, two stickers on the glass */}
       <div className="desk-case">
         <span className="desk-case-glass">
           <span className="desk-rgb" />
@@ -136,25 +130,15 @@ export default function DeskScene({ desk }: { desk: SiteCopy["hero"]["desk"] }) 
         <span className="desk-case-front">
           <span className="desk-case-power" />
         </span>
-        <div className="desk-case-notes grid grid-cols-2 gap-1">
-          {desk.board.map((note, index) => (
-            <p
-              key={note}
-              className={`desk-postit p-1 font-hand text-label leading-tight ${NOTE_SKINS[index % NOTE_SKINS.length]}`}
-            >
-              {note}
-            </p>
-          ))}
-        </div>
         <Sticker
           grid={yinYang}
           palette={yinYangPalette}
-          className="absolute -top-2 -left-2 w-6 -rotate-12"
+          className="absolute top-4 left-4 w-8 -rotate-12"
         />
         <Sticker
           grid={peace}
           palette={peacePalette}
-          className="absolute right-12 bottom-1 w-5 rotate-6"
+          className="absolute bottom-6 left-16 w-6 rotate-6"
         />
       </div>
 

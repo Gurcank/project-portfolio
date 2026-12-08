@@ -128,22 +128,24 @@ test.describe("about", () => {
       .toBeGreaterThan(8);
   });
 
-  test("the puzzle pieces show the desk picture", async ({ page }) => {
+  test("the puzzle pieces show the logo poster", async ({ page }) => {
     await page.goto("/");
     const mat = page.locator(".tool-mat");
     await mat.scrollIntoViewIfNeeded();
-    await expect(mat.locator(".tool-piece .pic-terminal").first()).toBeAttached();
+    // Nine pieces, each drawing the nine tiles' logos
+    await expect(mat.locator(".tool-piece .pic-logo")).toHaveCount(81);
   });
 
-  test("GitHub is a calendar beside the story, its days hidden from AT", async ({ page }) => {
+  // v10 third round: the notes took the column beside the story; the calendar hangs under the goals
+  test("GitHub is a calendar under the goals, its days hidden from AT", async ({ page }) => {
     await page.goto("/");
     const calendar = page.locator("#about .github-calendar");
     // Optional by design: with no data at build time it is not there
     if (!(await calendar.count())) return;
     await expect(calendar.locator(".github-day")).toHaveCount(30);
-    const story = (await page.locator("#about .margin-note").first().boundingBox())!;
+    const goals = (await page.locator("#about .goals-jcard").boundingBox())!;
     const box = (await calendar.boundingBox())!;
-    expect(box.x).toBeGreaterThan(story.x);
+    expect(box.y).toBeGreaterThan(goals.y + goals.height);
   });
 });
 
@@ -261,14 +263,22 @@ test.describe("second round", () => {
     await expect(bubble).toContainText("Ben Gürcan.");
   });
 
-  test("the desk: no cork board, the notes on the RGB tower's glass", async ({ page }) => {
+  test("the desk: no cork board, only stickers on the RGB tower, the rug under the desk", async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
     const desk = page.locator("#top .desk-scene");
     await expect(desk).toBeVisible({ timeout: 8000 });
     await expect(desk.locator(".desk-board")).toHaveCount(0);
-    await expect(desk.locator(".desk-case .desk-postit")).toHaveCount(4);
+    await expect(desk.locator(".desk-postit")).toHaveCount(0);
+    await expect(desk.locator(".desk-case .desk-sticker")).toHaveCount(2);
     await expect(desk.locator(".desk-case .desk-fan")).toHaveCount(3);
+    // The desk's feet stand on the rug
+    const rug = (await desk.locator(".desk-rug").boundingBox())!;
+    const leg = (await desk.locator(".desk-leg-left").boundingBox())!;
+    expect(leg.y + leg.height).toBeGreaterThan(rug.y);
+    expect(leg.y + leg.height).toBeLessThan(rug.y + rug.height);
   });
 
   test("skills sit on a whole laptop; hinge and base are decor", async ({ page }) => {
@@ -277,5 +287,57 @@ test.describe("second round", () => {
     await expect(laptop.locator("dl.patch-board")).toHaveCount(1);
     await expect(laptop.locator(".laptop-hinge")).toHaveAttribute("aria-hidden", "true");
     await expect(laptop.locator(".laptop-base")).toHaveAttribute("aria-hidden", "true");
+  });
+});
+
+// v10 third round (2026-12-08): the folder at a real folder's size, the dock folding its icons too,
+// the notes beside the story, the MSI laptop in a lid's own shape
+test.describe("third round", () => {
+  test("the folder is a real folder's size on a wide screen", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+    const front = (await page.locator("#top .dossier-front").boundingBox())!;
+    expect(front.width).toBeGreaterThanOrEqual(480);
+  });
+
+  test("the closed dock shows no section icons; hover opens icons and names", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    const item = page.locator(".dock .dock-item").first();
+    await expect.poll(async () => (await item.boundingBox())?.width ?? 0).toBeLessThan(2);
+    await page.locator("nav.dock").hover();
+    await expect.poll(async () => (await item.boundingBox())!.width).toBeGreaterThan(40);
+  });
+
+  test("a note's arrow beside the story points at its chip's line, not across the text", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    const note = page.locator("#about .margin-note").first();
+    await note.scrollIntoViewIfNeeded();
+    const story = (await page.locator("#about p").first().boundingBox())!;
+    const chip = (await page.locator('#about a[href="#seeyournextstep"]').boundingBox())!;
+    const end = () =>
+      note
+        .locator(".margin-note-arrow path")
+        .first()
+        .evaluate((path) => {
+          const p = path as SVGPathElement;
+          const point = p.getPointAtLength(p.getTotalLength()).matrixTransform(p.getScreenCTM()!);
+          return { x: point.x, y: point.y };
+        });
+    await expect.poll(async () => (await end()).x).toBeGreaterThan(story.x + story.width);
+    expect(Math.abs((await end()).y - (chip.y + chip.height / 2))).toBeLessThan(4);
+  });
+
+  test("the laptop lid has a laptop's shape on wide screens and the MSI mark is decor", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    const lid = (await page.locator("#about .patch-board").boundingBox())!;
+    expect(lid.width / lid.height).toBeGreaterThan(1.4);
+    await expect(page.locator("#about .patch-lid-logo")).toHaveAttribute("aria-hidden", "true");
   });
 });

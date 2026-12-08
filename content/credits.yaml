@@ -79,6 +79,15 @@
   usedFor:
     tr: Hakkımda'daki araç logoları ve GitHub işareti (tek renk)
     en: Tool logos in About and the GitHub mark (one colour)
+- kind: asset
+  name: MSI logo (Simple Icons 16.40.0)
+  author: Simple Icons contributors
+  source: https://simpleicons.org/?q=msi
+  license: CC0 1.0
+  licenseUrl: https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md
+  usedFor:
+    tr: "MSI logosu: Simple Icons (CC0); MSI, Micro-Star International'ın markasıdır."
+    en: "MSI logo: Simple Icons (CC0); MSI is a trademark of Micro-Star International."
 - kind: ai
   name: Claude
   author: Anthropic

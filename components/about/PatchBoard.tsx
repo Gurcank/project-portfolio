@@ -68,17 +68,13 @@ function Sticker({ skill, board }: { skill: string; board: RefObject<HTMLDListEl
   );
 }
 
-/** The site's cassette, embossed in the middle of the lid where a laptop's logo is. Decor. */
+/**
+ * MSI's dragon shield in the middle of the lid (third round, user: "msi logosu kullan"): the mark from
+ * Simple Icons (CC0; the trademark is MSI's, content/credits.yaml), drawn as a mask so the lid's silver
+ * shows through it (about.css). Decor.
+ */
 function LidLogo() {
-  return (
-    <svg aria-hidden="true" focusable="false" viewBox="0 0 40 26" className="patch-lid-logo">
-      <rect width="40" height="26" rx="3" />
-      <rect x="5" y="4" width="30" height="12" rx="1.5" className="patch-lid-cut" />
-      <circle cx="14" cy="10" r="3" />
-      <circle cx="26" cy="10" r="3" />
-      <path d="M10 26 L12 20 H28 L30 26 Z" className="patch-lid-cut" />
-    </svg>
-  );
+  return <span aria-hidden="true" className="patch-lid-logo" />;
 }
 
 /*
@@ -93,7 +89,9 @@ function LidLogo() {
  * back and the lid under it. Second round (2026-12-08: "laptop kapağı mantıklı ama o şekilde
  * gözükmüyor"): the whole laptop, open and seen from behind. A silver aluminium lid with rounded corners
  * and a lit cassette where the logo goes, the hinge under it, the base's back edge with its rubber feet
- * and the shadow on the table. The lid is still the list; hinge and base are decoration.
+ * and the shadow on the table. The lid is still the list; hinge and base are decoration. Third round
+ * ("laptop hiç gerçekçi durmuyor, msi logosu kullan"): an MSI-style dark lid in a laptop's own 16:10
+ * shape, the stickers smaller in two columns, the dragon shield in the middle, the rear vents below.
  */
 export function PatchBoard({ groups }: PatchBoardProps) {
   const board = useRef<HTMLDListElement>(null);

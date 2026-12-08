@@ -13,8 +13,8 @@ test.describe("R1 · removed and fixed", () => {
   });
 
   for (const width of [1024, 1280, 1440]) {
-    // v8: the notes live inside the story, each on its own line; they still never touch each other
-    test(`${width}px: margin notes never overlap each other or leave the story`, async ({
+    // v8: inside the story; v10 third round: beside it, in the margin. They still never touch
+    test(`${width}px: margin notes stand beside the story and never overlap each other`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 });
@@ -24,11 +24,7 @@ test.describe("R1 · removed and fixed", () => {
         .locator("#about .margin-note")
         .evaluateAll((list) => list.map((note) => note.getBoundingClientRect().toJSON()));
       for (const [i, note] of notes.entries()) {
-        // A little tilt (about.css) moves the box a pixel or two past the story's edge
-        expect(note.left, `note ${i}`).toBeGreaterThanOrEqual(story.x - 2);
-        expect(note.right, `note ${i} inside the story`).toBeLessThanOrEqual(
-          story.x + story.width + 2,
-        );
+        expect(note.left, `note ${i} beside the story`).toBeGreaterThan(story.x + story.width);
         expect(note.right, `note ${i} inside the screen`).toBeLessThanOrEqual(width);
         const next = notes[i + 1];
         if (next) expect(note.bottom, `note ${i} / ${i + 1}`).toBeLessThanOrEqual(next.top);

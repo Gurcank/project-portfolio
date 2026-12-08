@@ -21,6 +21,11 @@ import { useEffect } from "react";
  *   - points are mapped through the note's own rotation (getScreenCTM), so a tilted note still aims true.
  *
  * A note with no chip (the closing one) points back up at the sentence end.
+ *
+ * v10 third round: from lg the notes stand in the margin beside the story (about.css), their arrows
+ * ending at the story's edge level with the chip, so they never cross the text. There a note can
+ * land on the one before it when their sentences are close, so each is pushed down (--push, in CSS
+ * pixels) until it clears the previous note by a small gap.
  */
 
 type Point = { x: number; y: number };
@@ -100,12 +105,20 @@ function aim(note: HTMLElement, index: number) {
 
   // From left of the note's first letter, near its baseline (layout coordinates: the svg's own)
   const start = { x: text.offsetLeft - GAP * 1.6, y: text.offsetTop + 17 };
-  const end = chip
-    ? (() => {
-        const under = toLocal(chip.left + chip.width / 2, chip.bottom);
-        return { x: under.x, y: under.y + GAP };
-      })()
-    : { x: start.x + 30, y: start.y - 38 };
+  const story = note.parentElement?.getBoundingClientRect();
+  // In the margin the arrow stops at the story's edge, level with the chip: it points at the line
+  // without crossing the words between
+  const end =
+    chip && story && beside(note)
+      ? toLocal(story.right + GAP, chip.top + chip.height / 2)
+      : chip
+        ? (() => {
+            const under = toLocal(chip.left + chip.width / 2, chip.bottom);
+            return { x: under.x, y: under.y + GAP };
+          })()
+        : beside(note)
+          ? { x: start.x - 34, y: start.y - 14 }
+          : { x: start.x + 30, y: start.y - 38 };
   const dx = end.x - start.x;
   const dy = end.y - start.y;
   const random = seeded(index + 1);
@@ -161,11 +174,33 @@ function aim(note: HTMLElement, index: number) {
   });
 }
 
+// The gap left between two notes in the margin, in CSS pixels
+const NOTE_GAP = 12;
+
+/** Whether the note stands in the margin beside the story (lg, about.css) rather than in the text. */
+const beside = (note: HTMLElement) => getComputedStyle(note).position === "absolute";
+
+/** Pushes each note in the margin down until it clears the one before it. */
+function stack(notes: HTMLElement[]) {
+  notes.forEach((note) => note.style.removeProperty("--push"));
+  let floor = -Infinity;
+  for (const note of notes) {
+    if (!beside(note)) continue;
+    const box = note.getBoundingClientRect();
+    const push = Math.max(0, floor + NOTE_GAP - box.top);
+    if (push) note.style.setProperty("--push", String(Math.ceil(push)));
+    floor = box.bottom + push;
+  }
+}
+
 export function NoteWriter() {
   useEffect(() => {
     const notes = [...document.querySelectorAll<HTMLElement>(".margin-note")];
     if (!notes.length) return;
-    const aimAll = () => notes.forEach(aim);
+    const aimAll = () => {
+      stack(notes);
+      notes.forEach(aim);
+    };
     aimAll();
     // The story reflows on resize and when the pen font arrives: aim again each time
     const story = notes[0]?.parentElement;

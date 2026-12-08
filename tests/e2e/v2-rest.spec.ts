@@ -111,7 +111,8 @@ test.describe("V6 · About", () => {
     const items = about.locator(".tool-mat > li:not(.tool-frame)");
     await expect(items).toHaveCount(9);
     await expect(items.first()).toHaveText("Jira");
-    const logos = items.locator(".tool-logo");
+    // The name tag's logo (v10 third round: the poster draws the logos too, inside its hidden svg)
+    const logos = items.locator(".tool-piece-tag .tool-logo");
     await expect(logos).toHaveCount(9);
     for (const logo of await logos.all()) await expect(logo).toHaveAttribute("aria-hidden", "true");
     // The mask file is really there: the logo paints, it is not an empty square

@@ -65,6 +65,20 @@ export const seatedBody: PixelGrid = (() => {
     return y < 15 || Math.abs(x - 19.5) > 3.5 ? "k" : null;
   });
   canvas.rect(17, 3, 3, 1, "m").rect(16, 4, 2, 1, "m").rect(21, 5, 2, 1, "m");
+  // The legs (third round, user: "bacaklarımı oluştur"): from behind, the shins come down from under the
+  // seat on either side of the gas lift, a little apart, to the shoes resting on the rug further in, so
+  // they end above the casters. Trousers in midnight with a muted inner edge, black shoes, muted soles
+  for (const [left, lean] of [
+    [8, -1],
+    [26, 1],
+  ] as const) {
+    for (let y = 64; y <= 88; y += 1) {
+      const x = left + Math.round(((y - 64) / 24) * lean * 2);
+      canvas.rect(x, y, 6, 1, "b").set(lean < 0 ? x + 5 : x, y, "m");
+    }
+    const foot = left + lean * 2;
+    canvas.rect(foot - 1, 89, 8, 2, "k").rect(foot - 1, 91, 8, 1, "m");
+  }
   return canvas.grid();
 })();
 
@@ -114,6 +128,28 @@ export const officeChair: PixelGrid = (() => {
   canvas.rect(16, 90, 8, 3, "k");
   canvas.rect(3, 93, 34, 2, "k").rect(17, 93, 6, 3, "k");
   for (const x of [2, 17, 33]) canvas.rect(x, 96, 5, 4, "m").rect(x + 1, 99, 3, 1, "k");
+  return canvas.grid();
+})();
+
+/**
+ * The rug under the desk (third round, user: "halıyı masanın altına koy"), 104 × 12: it lies on the floor
+ * in perspective, its far edge under the desk's back panel narrower than its near edge under the chair,
+ * so the desk's feet, the tower and the casters all stand on it. Olive with a petrol border and a row of
+ * mustard diamonds, a pine shade where the desk's shadow falls on it.
+ */
+export const deskRug: PixelGrid = (() => {
+  const canvas = new PixelCanvas(104, 12);
+  canvas.each((x, y) => {
+    const inset = 6 - Math.round(y / 2);
+    if (x < inset || x > 103 - inset) return null;
+    const edge = x < inset + 2 || x > 101 - inset || y === 0 || y === 11;
+    if (edge) return "p";
+    if (y === 1 || y === 10) return "y";
+    if (y < 4) return "g";
+    // The diamonds along the middle
+    if ((y === 6 || y === 7) && (x - inset) % 10 === 5) return "y";
+    return "v";
+  });
   return canvas.grid();
 })();
 

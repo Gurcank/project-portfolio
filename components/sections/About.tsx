@@ -162,9 +162,10 @@ function MarginNote({ text, order }: { text: string; order: number }) {
 }
 
 /*
- * About (v5b; v8: no flag, notes under their sentence at every width). From lg: the Atatürk portrait in
- * its own frame on the left, near the top; the story, goals, education and the skill patch board beside
- * it, and (v10) the GitHub calendar on the wall to its right. The portrait stays apart from any decor
+ * About (v5b; v8: no flag, notes under their sentence at every width; v10 third round: from lg the notes
+ * are in the margin right of the story, level with their sentence). From lg: the Atatürk portrait in
+ * its own frame on the left, near the top; the story, goals, the GitHub calendar, education and the
+ * skill laptop beside it, the notes' margin to its right. The portrait stays apart from any decor
  * (SPEC §6). Below the story, the collection: the tool puzzle and the record shelf. On a phone it is one column in reading order.
  */
 export function About({
@@ -267,6 +268,16 @@ export function About({
           <p className="sr-only">
             {about.goalsTape.label} · {about.goalsTape.note}
           </p>
+          {/* v10 (user: "github kısmını arka plana al"): GitHub is a calendar on the wall. Third round
+              (the notes took the column beside the story): it hangs under the goals, small */}
+          <div className="mt-12 max-w-72">
+            <GithubActivity
+              profileUrl={githubUrl}
+              copy={about.github}
+              headingClass={h3}
+              locale={locale}
+            />
+          </div>
           {/* v10 (user: "kronoloji kısmını dağınık yap: solda yamuk ilk adım, kesikli çizgi dönsün dönsün
               ortadaki 2. adıma gelsin, sonra döne döne sağdaki son adıma varsın"): the three stops
               scattered over a box of fixed shape, the dashed trail looping between them in an SVG of
@@ -391,20 +402,6 @@ export function About({
               "80% React" says nothing a reader can check */}
           <h3 className={`mt-16 ${h3}`}>{about.skills.heading}</h3>
           <PatchBoard groups={about.skills.groups} />
-        </div>
-
-        {/* v10 (user: "github kısmını arka plana al"): GitHub is a calendar on the wall beside the story,
-            in the columns the story leaves free, staying in view as the story scrolls past. On a phone
-            it comes after the story, small */}
-        <div className="max-w-72 lg:col-span-3 lg:col-start-10 lg:row-start-2 lg:max-w-none">
-          <div className="lg:sticky lg:top-32">
-            <GithubActivity
-              profileUrl={githubUrl}
-              copy={about.github}
-              headingClass={h3}
-              locale={locale}
-            />
-          </div>
         </div>
 
         {/* The collection (v4): things gathered over the years, each in its own cell */}

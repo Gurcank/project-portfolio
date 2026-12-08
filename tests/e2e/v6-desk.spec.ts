@@ -53,14 +53,15 @@ test.describe("hero", () => {
   });
 
   // v7: no ticket and no mug; the egg moved into the terminal
-  test("the desk: cork board notes, Claude Code on screen; three presses on it type the egg", async ({
+  // v10 third round: no notes on the desk any more (user: "postitleri kaldır")
+  test("the desk: no notes, Claude Code on screen; three presses on it type the egg", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
     const desk = page.locator(".desk-scene");
     await expect(desk).toBeVisible({ timeout: 8000 });
-    await expect(desk.locator(".desk-postit")).toHaveCount(4);
+    await expect(desk.locator(".desk-postit")).toHaveCount(0);
     await expect(desk.locator(".desk-screen")).toContainText("Claude Code");
     await expect(desk.locator(".desk-note")).toHaveCount(0);
     const screen = desk.locator(".desk-screen");

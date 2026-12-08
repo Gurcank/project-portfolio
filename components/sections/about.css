@@ -3,8 +3,11 @@
  * a pen. Handwriting that writes itself, then a hand-drawn arrow (v10: inked like a pen stroke) to the
  * cassette it is about.
  * They are real text inside the paragraph, right after the chip they talk about, so they read in order
- * for everyone. Each note is its own line under that sentence, the arrow pointing up at it (v8: on wide
- * screens too; in the margin it read as an aside nobody looked at).
+ * for everyone. On phones and tablets each note is its own line under that sentence, the arrow pointing
+ * up at it. v10 third round (user: "el yazısı notları metinlerin arasına değil, yan taraflarına yaz"):
+ * from lg they stand in the margin right of the story, at their sentence's height (an absolute box keeps
+ * the place it would have had in the text), the arrow reaching back to the chip; NoteWriter moves a
+ * note down (--push) if the one before it is in the way.
  */
 .margin-note {
   position: relative;
@@ -29,6 +32,19 @@
 
 .margin-note-text {
   display: inline-block;
+}
+
+@media (width >= 64rem) {
+  .margin-note {
+    position: absolute;
+    /* The three columns right of the story are 3/7 of it, less a gap on each side */
+    left: calc(100% + var(--spacing) * 8);
+    width: calc(100% * 0.42 - var(--spacing) * 8);
+    max-width: none;
+    /* Up to its sentence's line: the static place of a block is the line after it */
+    margin-block: calc(var(--spacing) * -6 + var(--push, 0) * var(--hairline)) 0;
+    padding-left: calc(var(--spacing) * 8);
+  }
 }
 
 /* The arrow's coordinates start at the note's top-left corner; NoteWriter draws towards the chip */
@@ -279,21 +295,26 @@
 }
 
 /*
- * The board (v8 canvas; v10 laptop lid; second round: the whole laptop). An open laptop seen from
- * behind: silver aluminium with the light falling across it from the top left and a fine brushed grain,
- * a bright chamfer round the edge, larger radii at the top corners like a real lid, and the site's
- * cassette lit from inside where the logo goes. Under it the dark hinge, then the base's back edge,
- * a little wider than the lid, standing on two rubber feet with its shadow on the table.
+ * The board (v8 canvas; v10 laptop lid; second round: the whole laptop). Third round (user: "laptop
+ * hiç gerçekçi durmuyor, msi logosu kullan"): an MSI-style laptop, open, seen from behind. What made the
+ * last one read as a box was its shape: a real lid is wider than tall (16:10), so from md the lid keeps
+ * that ratio and the sticker groups sit in two columns, smaller, as stickers on a real lid are. The lid
+ * is dark anodised aluminium with a fine horizontal brush, the light falling across it from the top
+ * left, a bright chamfer round the edge, two cut lines across the top corners as on MSI's lids, and the
+ * dragon shield in brushed silver in the middle. Under it the rear of the base: the hinge bar, the
+ * exhaust vents, the base's wedge a little wider than the lid, two rubber feet and the shadow on the
+ * table. On a phone the lid grows with the stickers, the rest stays the same.
  */
 .laptop {
-  --lid: color-mix(in oklab, var(--color-time-noon) 70%, var(--color-ink-muted));
-  --lid-edge: color-mix(in oklab, var(--lid) 70%, var(--color-ink));
+  --lid: color-mix(in oklab, var(--color-ink) 86%, var(--color-ink-muted));
+  --lid-light: color-mix(in oklab, var(--color-ink-muted) 70%, var(--color-time-noon));
+  --lid-edge: color-mix(in oklab, var(--color-ink-muted) 60%, var(--color-ink));
   display: flex;
   flex-direction: column;
   align-items: center;
   filter: drop-shadow(
     0 calc(var(--spacing) * 4) calc(var(--spacing) * 4)
-      color-mix(in oklab, var(--color-ink) 22%, var(--color-transparent))
+      color-mix(in oklab, var(--color-ink) 28%, var(--color-transparent))
   );
 }
 
@@ -301,81 +322,99 @@
   position: relative;
   isolation: isolate;
   align-self: stretch;
-  border-radius: calc(var(--radius-lg) * 3) calc(var(--radius-lg) * 3) var(--radius-md)
-    var(--radius-md);
+  border-radius: calc(var(--radius-lg) * 2) calc(var(--radius-lg) * 2) var(--radius-sm)
+    var(--radius-sm);
   background-color: var(--lid);
   background-image:
-    radial-gradient(
-      120% 90% at 15% 0%,
-      color-mix(in oklab, var(--color-time-noon) 55%, var(--color-transparent)),
-      var(--color-transparent) 60%
+    /* The cut lines across the two top corners */
+    linear-gradient(
+      135deg,
+      var(--color-transparent) calc(var(--spacing) * 16),
+      color-mix(in oklab, var(--lid-light) 35%, var(--color-transparent)) calc(var(--spacing) * 16)
+        calc(var(--spacing) * 16 + var(--hairline)),
+      var(--color-transparent) calc(var(--spacing) * 16 + var(--hairline))
     ),
     linear-gradient(
-      to bottom,
-      var(--color-transparent) 70%,
-      color-mix(in oklab, var(--color-ink) 10%, var(--color-transparent))
+      225deg,
+      var(--color-transparent) calc(var(--spacing) * 16),
+      color-mix(in oklab, var(--lid-light) 35%, var(--color-transparent)) calc(var(--spacing) * 16)
+        calc(var(--spacing) * 16 + var(--hairline)),
+      var(--color-transparent) calc(var(--spacing) * 16 + var(--hairline))
     ),
+    /* The light from the top left */
+    radial-gradient(
+        110% 80% at 10% 0%,
+        color-mix(in oklab, var(--lid-light) 30%, var(--color-transparent)),
+        var(--color-transparent) 65%
+      ),
+    /* The brush */
     repeating-linear-gradient(
-      90deg,
-      color-mix(in oklab, var(--color-time-noon) 18%, var(--color-transparent)) 0 var(--hairline),
-      var(--color-transparent) var(--hairline) calc(var(--spacing) * 0.75)
-    );
+        to bottom,
+        color-mix(in oklab, var(--lid-light) 7%, var(--color-transparent)) 0 var(--hairline),
+        var(--color-transparent) var(--hairline) calc(var(--hairline) * 3)
+      );
   box-shadow:
-    inset 0 0 0 calc(var(--hairline) * 2) var(--lid-edge),
-    inset 0 calc(var(--hairline) * 3) 0 0
-      color-mix(in oklab, var(--color-time-noon) 80%, var(--color-transparent));
+    inset 0 0 0 var(--hairline) var(--lid-edge),
+    inset 0 calc(var(--hairline) * 2) 0 0
+      color-mix(in oklab, var(--lid-light) 55%, var(--color-transparent)),
+    inset 0 calc(var(--hairline) * -3) 0 0
+      color-mix(in oklab, var(--color-ink) 60%, var(--color-transparent));
 }
 
-/* The logo, lit from inside the lid: a soft white glow behind the cut-out cassette */
+/* The dragon shield, brushed silver, a little raised: light on its top edge, shade under it */
 .patch-lid-logo {
   position: absolute;
   inset: 50% auto auto 50%;
   z-index: -1;
   width: calc(var(--spacing) * 24);
+  aspect-ratio: 1;
   translate: -50% -50%;
-  fill: color-mix(in oklab, var(--color-time-noon) 85%, var(--color-transparent));
-  filter: drop-shadow(0 0 calc(var(--spacing) * 3) var(--color-time-noon));
+  background-image: linear-gradient(
+    160deg,
+    var(--color-time-noon),
+    var(--lid-light) 55%,
+    color-mix(in oklab, var(--lid-light) 70%, var(--color-ink))
+  );
+  mask: url("/marks/msi.svg") center / contain no-repeat;
+  filter: drop-shadow(0 var(--hairline) 0 var(--color-ink));
   pointer-events: none;
 }
 
-.patch-lid-cut {
-  fill: var(--lid);
-}
-
-/* The hinge: a dark rounded bar a little narrower than the lid */
+/* The hinge bar, a little narrower than the lid, darker */
 .laptop-hinge {
-  width: 88%;
-  height: calc(var(--spacing) * 3);
-  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  width: 92%;
+  height: calc(var(--spacing) * 2);
   background-image: linear-gradient(
     to bottom,
-    color-mix(in oklab, var(--color-ink) 80%, var(--lid)),
-    color-mix(in oklab, var(--color-ink) 55%, var(--lid))
+    color-mix(in oklab, var(--color-ink) 90%, var(--lid)),
+    var(--lid)
   );
 }
 
-/* The base's back edge, wider than the lid, a vent slot along it and a rubber foot at each end */
+/* The base's rear: the exhaust vents as a row of dark slots, then the wedge, wider than the lid */
 .laptop-base {
   position: relative;
   width: 104%;
-  height: calc(var(--spacing) * 3);
+  height: calc(var(--spacing) * 4);
   border-radius: var(--radius-sm) var(--radius-sm) calc(var(--radius-lg) * 2)
     calc(var(--radius-lg) * 2);
   background-image:
-    linear-gradient(
+    repeating-linear-gradient(
       to right,
-      var(--color-transparent) 30%,
-      color-mix(in oklab, var(--color-ink) 35%, var(--color-transparent)) 30% 70%,
-      var(--color-transparent) 70%
+      var(--color-transparent) 0 calc(var(--spacing) * 1),
+      color-mix(in oklab, var(--color-ink) 85%, var(--color-transparent)) calc(var(--spacing) * 1)
+        calc(var(--spacing) * 2)
     ),
-    linear-gradient(to bottom, var(--lid), var(--lid-edge));
+    linear-gradient(to bottom, var(--lid-edge), var(--lid) 60%, var(--color-ink));
   background-size:
-    100% var(--hairline),
+    60% calc(var(--spacing) * 1.5),
     100% 100%;
   background-position:
-    0 50%,
+    50% calc(var(--spacing) * 0.75),
     0 0;
   background-repeat: no-repeat;
+  box-shadow: inset 0 var(--hairline) 0
+    color-mix(in oklab, var(--lid-light) 45%, var(--color-transparent));
 }
 
 .laptop-base::before,
@@ -383,18 +422,51 @@
   content: "";
   position: absolute;
   bottom: calc(var(--spacing) * -1);
-  width: calc(var(--spacing) * 8);
+  width: calc(var(--spacing) * 12);
   height: calc(var(--spacing) * 1.5);
   border-radius: var(--radius-full);
-  background-color: color-mix(in oklab, var(--color-ink) 75%, var(--lid));
+  background-color: var(--color-ink);
 }
 
 .laptop-base::before {
-  left: calc(var(--spacing) * 6);
+  left: calc(var(--spacing) * 8);
 }
 
 .laptop-base::after {
-  right: calc(var(--spacing) * 6);
+  right: calc(var(--spacing) * 8);
+}
+
+/* From md: the lid's real shape, the groups in two columns, the stickers a size down. From lg the
+   laptop reaches two columns into the margin beside the story (empty this far down), so a 16:10 lid
+   still holds every sticker */
+@media (width >= 48rem) {
+  .patch-board {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    /* Down the first column, then the second: product and design left, software and languages right,
+       so the two columns come out about as tall */
+    grid-template-rows: auto auto;
+    grid-auto-flow: column;
+    align-content: center;
+    column-gap: calc(var(--spacing) * 8);
+    aspect-ratio: 16 / 10;
+  }
+
+  .patch-board .skill-patch-face {
+    padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+    border-width: calc(var(--spacing) * 0.75);
+    font-size: var(--text-label);
+  }
+
+  .patch-board ul {
+    gap: calc(var(--spacing) * 2);
+  }
+}
+
+@media (width >= 64rem) {
+  .laptop {
+    width: calc(100% * 9 / 7);
+  }
 }
 
 /* A strip of paper tape with the group's name on it in pen */

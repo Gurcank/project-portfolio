@@ -50,12 +50,13 @@ export function Hero({ name, copy, locale }: HeroProps) {
       aria-labelledby="hero-name"
       // A flex column only so phones and tablets can move the speech bubble below "Bana yaz" (order), keeping the CTA
       // on the first screen; on wide screens the DOM order is the visual order
-      className="relative mx-auto flex max-w-page flex-col px-(--gutter) pt-2 pb-24 md:pt-12 md:pb-32 lg:pb-48 xl:pt-16"
+      className="hero relative mx-auto flex max-w-page flex-col px-(--gutter) pt-2 pb-24 md:pt-12 md:pb-32 lg:pb-48 xl:pt-16"
     >
       {/* v6 (user: "classified bir dosya"); v10 ("tam bir dosya", second round: "ters tarafa eğimli,
           gerçek bir dosya boyutunda"): a whole manila letter folder, turned clockwise, every edge on screen
           (cta.css). The back panel rises above the front with its tab, a few sheets and a paperclip stick
-          out, the front flap carries the typed form. Tab, sheets and stamp are decoration; the facts are a
+          out, the front flap carries the typed form. Third round ("gerçek boyutunda değil"): the size of a
+          real folder beside the desk. Tab, sheets and stamp are decoration; the facts are a
           description list, so they still read first and plainly, field by field */}
       <div className="dossier">
         <span aria-hidden="true" className="dossier-back" />
@@ -90,13 +91,13 @@ export function Hero({ name, copy, locale }: HeroProps) {
       <h1
         id="hero-name"
         // wrap-anywhere: a surname longer than the narrowest column breaks instead of pushing the page sideways
-        // lg:max-w-1/2: two lines on wide screens, so the name leaves the top right to the folder
+        // lg:max-w-1/2 here and below: the text keeps to the left half on wide screens, the folder the right
         className="mt-6 font-display text-display font-black tracking-tight wrap-anywhere md:mt-12 lg:max-w-1/2"
       >
         {name}
       </h1>
 
-      <p className="mt-4 max-w-prose text-lead md:mt-8 md:text-h3 lg:max-w-3/5">
+      <p className="mt-4 max-w-prose text-lead md:mt-8 md:text-h3 lg:max-w-1/2">
         <RevealWords text={copy.role} />
       </p>
 
@@ -105,7 +106,7 @@ export function Hero({ name, copy, locale }: HeroProps) {
           v10 (user 2026-12-08: "avatarımın ağzından çıkan bir baloncuk"): the two sentences are what the
           portrait says, in a speech bubble whose tail points at its mouth (cta.css). Below lg it comes after
           "Bana yaz", so the CTA stays on the first screen of a phone or a tablet (v6-desk, d1 tests) */}
-      <div className="mt-8 flex max-w-prose items-start gap-4 max-lg:order-last md:mt-12 md:gap-6 lg:mt-8 lg:max-w-3/5">
+      <div className="mt-8 flex max-w-prose items-start gap-4 max-lg:order-last md:mt-12 md:gap-6 lg:mt-8 lg:max-w-1/2">
         <PixelSprite
           grid={avatarPortrait}
           palette={avatarPalette}

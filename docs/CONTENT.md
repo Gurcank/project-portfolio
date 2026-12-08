@@ -595,6 +595,8 @@ The viewer is live on the NGO's site. It took 4 days and 4 commits in August 202
 > Kullanıcının UI/UX listesiyle gelen metinler. **İlke girişi onaylandı** (AskUserQuestion, 2026-12-07); tablonun geri kalanı 2026-12-08'de onaylandı.
 >
 > **İkinci tur (2026-12-08, kullanıcı seçimi):** Hakkımda'nın son cümlesi kısaldı, çünkü "ikisi aynı anda olmuyor, denedim" notu "film ya da fantastik evren"e bağlanınca tutarsızdı: TR "Yürüyüşte değilsem büyük ihtimalle film izliyorumdur." / EN "If I'm not hiking, I'm probably watching a film." Not aynı kaldı. Intro'da görünür yazı yok (yabancı bir ziyaretçi Türkçe kelimeleri anlamaz): etiket kelimeleri karalama çizgisi, kapanış damga, "geçmek için tıkla" ⏭ ikonu oldu; intro dekor olduğu (aria-hidden) için bu üç metin `content/site`'tan kaldırıldı.
+>
+> **Üçüncü tur (2026-12-08, kullanıcı: "kasanın üstünden postitleri kaldır, stickerlar kalsın"):** masadaki dört post-it ve metinleri (`hero.desk.board`) kaldırıldı. Kredilere MSI logosu satırı eklendi (onaylı plan): TR "MSI logosu: Simple Icons (CC0); MSI, Micro-Star International'ın markasıdır." / EN "MSI logo: Simple Icons (CC0); MSI is a trademark of Micro-Star International."
 
 | Yer | TR | EN |
 |---|---|---|

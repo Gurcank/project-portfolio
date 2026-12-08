@@ -78,8 +78,7 @@ const site = defineCollection({
               (value) => value.split(" · ").length === 2,
               "notification needs SOURCE · MESSAGE",
             ),
-          // v6: notes on the cork board, the Claude Code terminal, and the ticket easter egg
-          board: s.array(s.string().max(28)).min(1).max(4),
+          // The Claude Code terminal and the ticket easter egg (v10 third round: the desk has no notes)
           terminal: s.array(s.string().max(28)).min(1).max(4),
           // v10: Claude Code at work, under the prompt (✻ is drawn by the component)
           thinking: s.string().max(20),

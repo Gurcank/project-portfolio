@@ -80,12 +80,6 @@ export const worstCopy: SiteCopy = {
     // 59 characters, limit 60
     desk: {
       notification: "Vercel · Production deployment ready",
-      board: [
-        "Önce sorun, sonra da çözüm",
-        "Kaynağı yoksa yayın da yok",
-        "Şubat 2027 → İstanbul'a",
-        "Bugünün işi: tam 1 PR",
-      ],
       terminal: [
         "$ claude --continue",
         "> portfolyoyu güncelle lütfen",

@@ -20,11 +20,6 @@ hero:
     - "Hiking, films, music, a bit of psychology and fantasy worlds. Most of how I see products comes from there."
   desk:
     notification: Vercel · Deployment ready
-    board:
-      - "Problem first"
-      - "No source, no ship"
-      - "Feb 2027 → Istanbul"
-      - "Today: 1 PR"
     terminal:
       - "$ claude"
       - "> update the portfolio"

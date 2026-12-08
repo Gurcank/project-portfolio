@@ -56,10 +56,42 @@
 
 /*
  * Wide screens: the names unfold from zero width while the dock is hovered or holds focus, so the bar
- * stays a small row of icons over the page and opens when you reach for it. A grid track animates where
- * `width: auto` can't; the gap lives inside the fold, so a folded link is just its icon.
+ * stays small over the page and opens when you reach for it. A grid track animates where `width: auto`
+ * can't; the gap lives inside the fold, so a folded link is just its icon. Third round (user: "navbarda
+ * iconları da gizle, yazıları gizlediğin gibi"): the section links fold away whole, icon and name, so
+ * the closed dock is the globe, the clock and the language; Tab into a folded link opens it as well.
  */
 @media (width >= 64rem) {
+  .dock > ul {
+    transition: gap var(--duration-base) var(--ease-out);
+  }
+
+  .dock:not(:hover, :focus-within) > ul {
+    gap: 0;
+  }
+
+  /* minmax(0, …): a plain 0fr track would still keep the link's padding */
+  .dock-item {
+    display: grid;
+    grid-template-columns: minmax(0, 0fr);
+    overflow: hidden;
+    transition: grid-template-columns var(--duration-base) var(--ease-out);
+  }
+
+  .dock:hover .dock-item,
+  .dock:focus-within .dock-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dock-item > .dock-link {
+    min-width: 0;
+  }
+
+  /* The item clips its link, so the focus ring is drawn inside the pill instead of round it */
+  .dock-item > .dock-link:focus-visible {
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+
   .dock-link {
     gap: 0;
   }

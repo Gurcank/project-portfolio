@@ -155,138 +155,39 @@
   --on-brick: var(--color-ink);
 }
 
-/* v10: the picture's colours (PuzzlePicture): a desk from above, in the room's tones */
-/* Light oak, so the finished picture stands out from the dark table the pieces lie on */
-.pic-desk {
-  fill: color-mix(in oklab, var(--color-cassette-mustard) 35%, var(--color-time-noon));
-}
-
-.pic-grain {
-  fill: var(--color-tape);
-  opacity: 0.12;
-}
-
-.pic-mat {
-  fill: color-mix(in oklab, var(--color-cassette-petrol) 55%, var(--color-ink));
-}
-
-.pic-cable,
-.pic-pen,
-.pic-marker,
-.pic-orbit,
-.pic-mark-ring,
-.pic-mark-stroke,
-.pic-db-band,
-.pic-burst {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.pic-cable {
-  stroke: var(--color-ink);
-  stroke-width: 1.6;
-}
-
+/*
+ * v10 third round: the picture's parts (PuzzlePicture), a poster of logo tiles. The tile colours are
+ * fill utilities on the tiles themselves; here: the paper, the logos, the rings and the frame.
+ */
 .pic-paper {
-  fill: var(--color-time-noon);
+  fill: var(--color-paper);
 }
 
-.pic-rule {
-  fill: var(--color-tape-window);
+.pic-logo {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-.pic-pen {
-  stroke: var(--color-ink);
-  stroke-width: 2.4;
-}
-
-.pic-pen-tip {
-  stroke: var(--color-cassette-mustard);
-  stroke-width: 2.4;
-  stroke-linecap: round;
+/* Faint enough that the logos stay the first thing you see */
+.pic-ring {
+  fill: none;
+  stroke: color-mix(in oklab, var(--color-paper) 30%, var(--color-transparent));
+  stroke-width: 1.5;
 }
 
 .pic-frame {
-  fill: var(--color-tape-window);
-}
-
-.pic-board {
-  fill: var(--color-time-noon);
-}
-
-.pic-marker {
-  stroke: var(--color-cassette-burgundy);
-  stroke-width: 1.4;
-}
-
-.pic-glow {
-  fill: color-mix(in oklab, var(--color-cassette-mustard) 30%, var(--color-transparent));
-}
-
-.pic-shade {
-  fill: var(--color-time-noon);
-}
-
-.pic-orbit {
-  stroke: var(--color-cassette-petrol);
-  stroke-width: 1.3;
-}
-
-.pic-screen {
-  fill: color-mix(in oklab, var(--color-ink) 80%, var(--color-cassette-midnight));
-}
-
-.pic-mark-ring {
-  stroke: var(--color-time-noon);
-  stroke-width: 1.4;
-}
-
-.pic-mark-stroke {
-  stroke: var(--color-time-noon);
-  stroke-width: 1.8;
-}
-
-.pic-spine {
-  fill: color-mix(in oklab, var(--color-cassette-midnight) 70%, var(--color-ink));
-}
-
-.pic-db-top {
-  fill: color-mix(in oklab, var(--color-pine) 60%, var(--color-time-noon));
-}
-
-.pic-db-band {
-  stroke: color-mix(in oklab, var(--color-pine) 70%, var(--color-ink));
+  fill: none;
+  stroke: var(--color-ink);
   stroke-width: 1;
+  stroke-opacity: 0.35;
 }
 
-.pic-bolt {
-  fill: var(--color-time-noon);
-}
-
-.pic-shadow {
-  fill: color-mix(in oklab, var(--color-ink) 30%, var(--color-transparent));
-}
-
-.pic-facet {
-  fill: color-mix(in oklab, var(--color-ink) 70%, var(--color-time-noon));
-}
-
-.pic-terminal {
-  fill: var(--color-time-night);
-}
-
-.pic-titlebar {
-  fill: color-mix(in oklab, var(--color-time-night) 80%, var(--color-time-noon));
-}
-
-.pic-burst {
-  stroke: var(--color-cassette-terracotta);
-  stroke-width: 2.2;
-}
-
-.pic-line {
-  fill: color-mix(in oklab, var(--color-time-noon) 75%, var(--color-transparent));
+.pic-corner {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 2;
+  stroke-linecap: square;
 }
 
 /* The tool's name on a scrap of paper on its piece, so it reads over any part of the picture */

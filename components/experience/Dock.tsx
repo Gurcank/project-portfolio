@@ -162,7 +162,7 @@ export function Dock({ locale, languageSwitch, dock, nav }: DockProps) {
           </a>
         </li>
         {listedSections.map((id) => (
-          <li key={id}>
+          <li key={id} className="dock-item">
             <a
               href={`#${id}`}
               aria-current={id === section ? "location" : undefined}

@@ -20,11 +20,6 @@ hero:
     - "Yürüyüş, sinema, müzik, biraz psikoloji ve fantastik evrenler. Ürünlere bakışım çoğunlukla buradan geliyor."
   desk:
     notification: Vercel · Deployment ready
-    board:
-      - "Önce sorun, sonra çözüm"
-      - "Kaynak yoksa yayın yok"
-      - "Şubat 2027 → İstanbul"
-      - "Bugün: 1 PR"
     terminal:
       - "$ claude"
       - "> portfolyoyu güncelle"

@@ -136,7 +136,7 @@ function Piece({
 
 /*
  * The tools I work with as a real jigsaw (v8 shapes; v9, user: "gerçekten oynanabilir bir puzzle").
- * Nine pieces of one picture (v10: each piece a tool's object, together a desk from above; PuzzlePicture) start scattered on a wooden table around
+ * Nine pieces of one picture (v10 third round: each piece a tool's logo tile, together a poster; PuzzlePicture) start scattered on a wooden table around
  * a faint pencil frame. A piece brought next to a
  * neighbour it belongs with clicks in and the two move together from then on; a group brought near its
  * place in the frame settles into it. "Shuffle" scatters them again, "Tidy up" finishes it. Drag with a

@@ -57,7 +57,9 @@ test.describe("case study", () => {
 test.describe("about", () => {
   test.beforeEach(async ({ page }) => page.setViewportSize({ width: 1280, height: 900 }));
 
+  // v10 third round: in the text (below lg) the arrow still ends under its chip; beside it, see v10-ui
   test("notes are written in pen and their arrow ends under their chip", async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 1024 });
     await page.goto("/");
     const note = page.locator("#about .margin-note").first();
     await expect(note).toHaveCSS("font-family", /Kalam/i);
@@ -107,7 +109,8 @@ test.describe("about", () => {
     const mat = page.locator("#about .tool-mat");
     await expect(mat).toHaveAttribute("data-ready", "true");
     await expect(mat.locator(".tool-frame")).toHaveCount(1);
-    await expect(mat.locator("li.tool-piece .pic-terminal")).toHaveCount(9);
+    // v10 third round: every piece draws the whole poster, frame included
+    await expect(mat.locator("li.tool-piece .pic-frame")).toHaveCount(9);
     await page.getByRole("button", { name: "Toparla" }).click();
     await expect(mat).toHaveAttribute("data-solved", "true");
     await page.getByRole("button", { name: "Karıştır" }).click();
