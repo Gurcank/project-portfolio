@@ -60,8 +60,24 @@ function Sticker({ skill, board }: { skill: string; board: RefObject<HTMLDListEl
       tabIndex={0}
       onKeyDown={onKeyDown}
     >
-      {skill}
+      {/* The sticker itself, its bottom-right corner cut away as it peels, and the back of that corner
+          folded over, white paper side up (about.css, --peel) */}
+      <span className="skill-patch-face">{skill}</span>
+      <span aria-hidden="true" className="skill-patch-back" />
     </m.li>
+  );
+}
+
+/** The site's cassette, embossed in the middle of the lid where a laptop's logo is. Decor. */
+function LidLogo() {
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 40 26" className="patch-lid-logo">
+      <rect width="40" height="26" rx="3" />
+      <rect x="5" y="4" width="30" height="12" rx="1.5" className="patch-lid-cut" />
+      <circle cx="14" cy="10" r="3" />
+      <circle cx="26" cy="10" r="3" />
+      <path d="M10 26 L12 20 H28 L30 26 Z" className="patch-lid-cut" />
+    </svg>
   );
 }
 
@@ -71,16 +87,19 @@ function Sticker({ skill, board }: { skill: string; board: RefObject<HTMLDListEl
  * mouse or a finger; a focused sticker moves with the arrow keys; double-click or Enter puts it back.
  * Behaviour reimplemented with Motion, nothing copied from the Framer component. Server-rendered as the
  * same list, so without script it is the board as it was.
+ *
+ * v10 (user 2026-12-07: "hover'da çıkartmanın kendi köşesi kalksın, arka planı değiştir"): the board is
+ * a laptop lid now, dark aluminium with the site's cassette where the logo goes, and each sticker is a
+ * die-cut one whose own corner lifts on hover, showing its white back and the lid under it.
  */
 export function PatchBoard({ groups }: PatchBoardProps) {
   const board = useRef<HTMLDListElement>(null);
   return (
     <dl ref={board} className="patch-board mt-6 flex flex-col gap-6 p-6 md:p-8">
+      <LidLogo />
       {groups.map((group, groupIndex) => (
         <div key={group.label} className="flex flex-col items-start gap-3">
-          <dt className="patch-label font-mono text-label tracking-wide uppercase">
-            {group.label}
-          </dt>
+          <dt className="patch-label font-hand text-body font-bold">{group.label}</dt>
           <dd>
             <ul className="flex flex-wrap gap-3" data-patch-group={groupIndex % 4}>
               {patches(group.items).map((skill) => (

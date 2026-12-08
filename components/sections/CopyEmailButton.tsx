@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { analyticsEvents } from "@/lib/analytics";
-import { CutoutLead } from "@/components/craft/Cutout";
+import { CutoutIcon } from "@/components/craft/Cutout";
 
 type CopyState = "idle" | "copied" | "failed";
 
@@ -58,7 +58,7 @@ export function CopyEmailButton({ email, targetId, labels }: CopyEmailButtonProp
           data-umami-event-method="copy"
           className="collage-btn font-mono text-label tracking-wide"
         >
-          <CutoutLead text={state === "copied" ? labels.copied : labels.copyEmail} />
+          <CutoutIcon icon="mail" text={state === "copied" ? labels.copied : labels.copyEmail} />
         </button>
       </span>
       <span role="status" className={state === "failed" ? "text-small text-ink-muted" : "sr-only"}>

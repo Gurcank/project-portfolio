@@ -5,7 +5,7 @@ import { useReducedMotionConfig, useScroll } from "motion/react";
 import { useEffect, useLayoutEffect, useState, type RefObject } from "react";
 
 import { Cassette } from "@/components/cassette/Cassette";
-import type { Project, ProjectCover } from "@/lib/content";
+import type { Project } from "@/lib/content";
 import { isOpenedFromShelf, setPlayerSlug, useTapeInPlayer } from "@/lib/case-study-route";
 import { durationSeconds } from "@/lib/motion-tokens";
 import { DESKTOP_SHELF, useMediaQuery } from "@/lib/use-media-query";
@@ -15,7 +15,6 @@ type TapeProgressProps = {
   color: Project["color"];
   catalog: string;
   title: string;
-  image?: ProjectCover["image"];
   /** False while the overlay plays its closing animation: the tape is ejected at the start of it */
   playing: boolean;
   /** The overlay panel: it scrolls, not the page */
@@ -26,14 +25,14 @@ type TapeProgressProps = {
  * The tape deck in the overlay's bar (V2b, SPEC §8). Picked on the shelf, the whole cassette flies off
  * its cover into the slot; anywhere else it drops in from above. Then the door shuts, PLAY goes down and
  * the reels turn, the tape passing from left to right as the reader scrolls. On closing the door opens
- * and the tape flies home. The deck is decor: hidden from assistive tech, its keys are not controls.
+ * and the tape flies home. In the deck the tape's label shows its code, written by hand (v10: the one
+ * place the code appears on a case study). The deck is decor: hidden from assistive tech, its keys are not controls.
  */
 export function TapeProgress({
   slug,
   color,
   catalog,
   title,
-  image,
   playing,
   containerRef,
 }: TapeProgressProps) {
@@ -73,7 +72,7 @@ export function TapeProgress({
     <div
       aria-hidden="true"
       data-deck={seated ? "playing" : "loading"}
-      className="flex items-center gap-2 rounded-md bg-ink p-1 shadow-lift"
+      className="flex shrink-0 items-center gap-1 rounded-md bg-ink p-1 shadow-lift"
     >
       <div className="relative rounded-sm bg-tape-window/30 p-1">
         <Cassette
@@ -81,23 +80,25 @@ export function TapeProgress({
           color={color}
           catalog={catalog}
           title={title}
-          image={image}
-          sizes="6rem"
+          handLabel={catalog}
           progress={scrollYProgress}
           spinning={seated}
           layoutId={claimed ? `tape-${slug}` : undefined}
-          className={`w-20 md:w-28 ${!claimed && !reduceMotion ? "tape-drop" : ""}`}
+          className={`w-16 ${!claimed && !reduceMotion ? "tape-drop" : ""}`}
         />
         <span className="tape-deck-door" data-closed={seated} />
       </div>
+      {/* v10: the keys side by side under the slot's height, so the deck fits a thin bar */}
       <div className="flex flex-col gap-1 font-mono text-label text-paper">
         <span
-          className="tape-deck-key grid size-6 place-items-center rounded-sm bg-paper/15"
+          className="tape-deck-key grid size-4 place-items-center rounded-sm bg-paper/15 text-(length:--text-scene)"
           data-down={seated}
         >
           ▶
         </span>
-        <span className="grid size-6 place-items-center rounded-sm bg-paper/15">■</span>
+        <span className="grid size-4 place-items-center rounded-sm bg-paper/15 text-(length:--text-scene)">
+          ■
+        </span>
       </div>
     </div>
   );

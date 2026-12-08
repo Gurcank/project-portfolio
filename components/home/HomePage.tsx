@@ -65,9 +65,9 @@ function toOverlayStudy(project: ProjectView, projects: ProjectView[]): OverlayS
     highlights: project.study.card.highlights,
     readingTime: project.study.readingTime,
     links: project.links,
+    favicon: project.favicon,
     next: { slug: next.slug, title: next.study.title },
     tracks: project.study.tracks.map(({ id, title }) => ({ id, title })),
-    cover: project.cover?.image,
   };
 }
 
@@ -105,15 +105,9 @@ export function HomeView({
         <ExperienceBoundary name="dock">
           <Dock
             locale={locale}
-            labels={copy.microcopy.indicator}
             languageSwitch={copy.microcopy.languageSwitch}
             dock={copy.microcopy.dock}
             nav={copy.nav}
-            tapes={projects.map((project) => ({
-              slug: project.slug,
-              catalog: project.catalog,
-              title: project.study.title,
-            }))}
           />
         </ExperienceBoundary>
       </header>
@@ -131,6 +125,7 @@ export function HomeView({
         <Principles
           heading={copy.sections.principles}
           opening={copy.principlesOpening}
+          labels={copy.principleLabels}
           principles={principles}
           openLabel={copy.microcopy.cassette.open}
         />
@@ -178,7 +173,7 @@ export function HomeView({
         <DecorLoader {...decor} />
       </ExperienceBoundary>
       {/* The dock is the only nav (v3). It is server-rendered, so its links are in the HTML before and
-          without hydration; the hero CTAs and the J-card cover the rest (ROADMAP D6) */}
+          without hydration, on every screen size (v10: one icon per section on phones) */}
       <ExperienceBoundary name="reveal">
         <RevealObserver />
       </ExperienceBoundary>

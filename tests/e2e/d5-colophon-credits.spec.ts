@@ -37,13 +37,8 @@ test.describe("colophon and credits", () => {
     const credits = page.locator("#credits");
     // v6: closed by default, opened from its own button
     await credits.locator("summary").click();
-    for (const font of [
-      "Bricolage Grotesque",
-      "Instrument Serif",
-      "Instrument Sans",
-      "Fragment Mono",
-      "Caveat",
-    ]) {
+    // v10: four faces (user: "Fraunces + Atkinson")
+    for (const font of ["Fraunces", "Atkinson Hyperlegible Next", "Geist Mono", "Kalam"]) {
       await expect(credits.getByRole("link", { name: font })).toBeVisible();
     }
     // The portrait shown in About and its credit point at the same archive record
@@ -69,12 +64,12 @@ test.describe("colophon and credits", () => {
     await page.goto("/");
     const credits = page.locator("#credits");
     await expect(credits).not.toHaveAttribute("open", /.*/);
-    await expect(credits.getByRole("link", { name: "Fragment Mono" })).toBeHidden();
+    await expect(credits.getByRole("link", { name: "Geist Mono" })).toBeHidden();
     const toggle = credits.locator("summary");
     await toggle.focus();
     await page.keyboard.press("Enter");
     await expect(credits).toHaveAttribute("open", "");
-    await expect(credits.getByRole("link", { name: "Fragment Mono" })).toBeVisible();
+    await expect(credits.getByRole("link", { name: "Geist Mono" })).toBeVisible();
     await expect(page.getByRole("contentinfo").getByRole("link", { name: "Krediler" })).toHaveCount(
       0,
     );

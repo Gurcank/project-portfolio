@@ -131,6 +131,24 @@
     color-mix(in oklab, var(--color-ink) 25%, var(--color-transparent));
 }
 
+/* v10: a scrap carrying a site's mark instead of a letter */
+.cutout-icon {
+  display: inline-flex;
+  align-items: center;
+  padding: calc(var(--spacing) * 1);
+}
+
+.cutout-icon-mark {
+  display: block;
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+}
+
+.cutout-icon-github {
+  background-color: currentColor;
+  mask: url(/icons/github.svg) center / contain no-repeat;
+}
+
 .cutout-letter[data-paper="0"] {
   --scrap: var(--color-ink);
   --scrap-ink: var(--color-paper);
@@ -219,24 +237,34 @@
   rotate: 8deg;
 }
 
-/* The bracelet: a cord through the beads' middles, a knot at each end */
+/*
+ * The bracelet: a cord through the beads' middles, a knot at each end. v10: each bead carries its own
+ * stretch of cord, reaching into the gaps beside it, so a long word ("Back to the shelf" on a phone)
+ * wraps onto a second turn of the bracelet and every row still has its cord.
+ */
 .bead-word {
   position: relative;
+  isolation: isolate;
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: calc(var(--spacing) * 0.5);
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 0.5);
+  max-width: 100%;
   padding-inline: calc(var(--spacing) * 1);
 }
 
-.bead-word::before {
+.bead-word > * {
+  position: relative;
+}
+
+.bead-word > *::before {
   content: "";
   position: absolute;
-  inset-inline: 0;
+  inset-inline: calc(var(--spacing) * -0.5);
   top: 50%;
   height: calc(var(--spacing) * 0.5);
   translate: 0 -50%;
   background-color: var(--color-cassette-terracotta);
-  border-radius: var(--radius-full);
   z-index: var(--z-behind);
 }
 
@@ -314,6 +342,7 @@
 .bead-btn {
   display: inline-flex;
   align-items: center;
+  max-width: 100%;
   min-height: calc(var(--spacing) * 12);
   padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
   border-radius: var(--radius-md);

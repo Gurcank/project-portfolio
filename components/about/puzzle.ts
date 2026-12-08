@@ -10,10 +10,13 @@ export type Side = -1 | 0 | 1;
 export type Sides = { top: Side; right: Side; bottom: Side; left: Side };
 
 export const COLUMNS = 3;
-// The knob: its neck half-width and its head radius. KNOB is the margin around a piece's body that its
-// knobs reach into (8 + √(8² − 6²) ≈ 13.3); tools.css insets the face by the same 3.5 spacing steps
-export const NECK = 6;
-export const HEAD = 8;
+// The knob (v10, a real jigsaw's mushroom shape): its neck half-width, its head half-width (wider than
+// the neck, so the piece locks), and how far it reaches out. KNOB is the margin around a piece's body
+// that its knobs reach into: the head's top lies at about 0.93 × REACH ≈ 12.1, inside 14; tools.css
+// insets the face by the same 3.5 spacing steps
+export const NECK = 5;
+export const HEAD = 9;
+export const REACH = 13;
 export const KNOB = 14;
 export const PIECE_HEIGHT = 56;
 export const PIECE_WIDTH = { min: 96, max: 128 };
@@ -53,16 +56,31 @@ export function sidesOf(index: number, count: number): Sides {
   };
 }
 
-/** One edge of the outline, drawn clockwise from `from` along `dir` for `length`, with its knob. */
+/**
+ * One edge of the outline, drawn clockwise from `from` along `dir` for `length`, with its knob: a
+ * narrow neck that flares into a round head, three cubic curves, the way a jigsaw's die cuts it. A knob
+ * bulges outward, a socket the same shape inward.
+ */
 export function edge(from: Point, dir: Point, length: number, side: Side) {
   const to = { x: from.x + dir.x * length, y: from.y + dir.y * length };
   if (side === 0) return `L ${to.x} ${to.y}`;
+  // Clockwise travel on screen (y down): "outward" is to the left of the direction of travel
+  const out = { x: dir.y * side, y: -dir.x * side };
+  // A point `u` along the edge and `v` out from it
+  const at = (u: number, v: number) => {
+    const x = from.x + dir.x * u + out.x * v;
+    const y = from.y + dir.y * u + out.y * v;
+    return `${Math.round(x * 10) / 10} ${Math.round(y * 10) / 10}`;
+  };
   const mid = length / 2;
-  const a = { x: from.x + dir.x * (mid - NECK), y: from.y + dir.y * (mid - NECK) };
-  const b = { x: from.x + dir.x * (mid + NECK), y: from.y + dir.y * (mid + NECK) };
-  // Clockwise, "outward" is to the left of travel: a clockwise arc bulges out, an anticlockwise one in
-  const sweep = side === 1 ? 1 : 0;
-  return `L ${a.x} ${a.y} A ${HEAD} ${HEAD} 0 1 ${sweep} ${b.x} ${b.y} L ${to.x} ${to.y}`;
+  const [n, h, r] = [NECK, HEAD, REACH];
+  return [
+    `L ${at(mid - n, 0)}`,
+    `C ${at(mid - n, 0.4 * r)}, ${at(mid - h, 0.42 * r)}, ${at(mid - h, 0.7 * r)}`,
+    `C ${at(mid - h, 1.02 * r)}, ${at(mid + h, 1.02 * r)}, ${at(mid + h, 0.7 * r)}`,
+    `C ${at(mid + h, 0.42 * r)}, ${at(mid + n, 0.4 * r)}, ${at(mid + n, 0)}`,
+    `L ${to.x} ${to.y}`,
+  ].join(" ");
 }
 
 export function outline(width: number, sides: Sides) {

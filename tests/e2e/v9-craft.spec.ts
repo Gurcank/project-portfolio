@@ -31,7 +31,7 @@ test.describe("case study", () => {
     const card = dialog(page).locator("nav.jcard");
     await expect(card).toBeVisible();
     await expect(card.locator(".jcard-side-letter")).toHaveText(["A", "B"]);
-    await expect(card.locator(".jcard-title").first()).toHaveCSS("font-family", /Caveat/i);
+    await expect(card.locator(".jcard-title").first()).toHaveCSS("font-family", /Kalam/i);
   });
 
   test("the loop plays in a cinema: valance, two curtains, a stage", async ({ page }) => {
@@ -41,15 +41,10 @@ test.describe("case study", () => {
     await expect(cinema.locator(".cinema-stage")).toHaveCount(1);
   });
 
-  test("'next tape' has its string and no hover change; 'Rafa dön' is a bracelet", async ({
-    page,
-  }) => {
+  // v10 replaced the string with a cord and a hover that slides it on (tested in v10-ui)
+  test("'next tape' has its cord; 'Rafa dön' is a bracelet", async ({ page }) => {
     const next = dialog(page).locator("a.case-next");
-    await expect(next.locator(".case-next-string")).toHaveCount(2);
-    await next.scrollIntoViewIfNeeded();
-    const before = await next.evaluate((el) => getComputedStyle(el).textDecorationLine);
-    await next.hover();
-    expect(await next.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe(before);
+    await expect(next.locator(".case-next-cord")).toHaveCount(1);
     const back = dialog(page).getByRole("button", { name: "Rafa dön" });
     await expect(back.locator(".bead:not(.bead-spacer)")).toHaveCount(7);
   });
@@ -112,7 +107,7 @@ test.describe("about", () => {
     const mat = page.locator("#about .tool-mat");
     await expect(mat).toHaveAttribute("data-ready", "true");
     await expect(mat.locator(".tool-frame")).toHaveCount(1);
-    await expect(mat.locator("li.tool-piece .pic-sky")).toHaveCount(9);
+    await expect(mat.locator("li.tool-piece .pic-terminal")).toHaveCount(9);
     await page.getByRole("button", { name: "Toparla" }).click();
     await expect(mat).toHaveAttribute("data-solved", "true");
     await page.getByRole("button", { name: "Karıştır" }).click();
@@ -149,7 +144,9 @@ test.describe("about", () => {
   }) => {
     await page.goto("/");
     const about = page.locator("#about");
-    await expect(about.locator(".blank-tape-label")).toHaveText("GK-08 · Şubat 2027 · İstanbul");
+    // v10: GK-08 is the shelf's own cassette, in an open case with a REC light
+    await expect(about.locator(".goals-case")).toHaveAttribute("aria-hidden", "true");
+    await expect(about.locator(".goals-case")).toContainText("GK-08");
     await expect(about.locator(".roadmap-stop")).toHaveCount(3);
     await expect(about.locator(".ticket")).toHaveCount(2);
     await expect(about.locator(".ticket dt")).toContainText(["NEREDE", "NE", "NE ZAMAN"]);

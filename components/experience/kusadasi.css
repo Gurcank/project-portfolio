@@ -8,9 +8,9 @@
  * scroll timelines see the whole journey at once: both towns in one still strip.
  */
 /*
- * v7: the journey seen through a window, a bus or ferry window with deep rounded corners and a dark
- * rubber frame, in the middle of the seam. A faint diagonal glint on the glass says "window". The frame
- * keeps the scene from reading as a band across the page (the user found it split the page like a footer).
+ * v7 put the journey in a bus window in the middle of the seam; v10 (user: "arka plana al") takes the
+ * window away. The skyline runs the full width of the screen behind the content, faint, and its sky
+ * fades out upwards, so it reads as the view behind the room rather than a picture on the page.
  */
 .kusadasi {
   position: relative;
@@ -19,24 +19,12 @@
   aspect-ratio: 384 / 48;
   width: 100%;
   image-rendering: pixelated;
-  border-radius: calc(var(--radius-lg) * 8);
-  box-shadow:
-    0 0 0 calc(var(--spacing) * 2) var(--color-ink),
-    0 0 0 calc(var(--spacing) * 3) color-mix(in oklab, var(--color-ink) 70%, var(--color-paper)),
-    var(--shadow-overlay);
-}
-
-/* The glint on the glass */
-.kusadasi::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: linear-gradient(
-    115deg,
-    var(--color-transparent) 0 30%,
-    color-mix(in oklab, var(--color-paper) 14%, var(--color-transparent)) 30% 36%,
-    var(--color-transparent) 36%
+  opacity: var(--backdrop-opacity);
+  mask-image: linear-gradient(
+    to bottom,
+    var(--color-transparent),
+    var(--color-ink) 45% 80%,
+    var(--color-transparent)
   );
 }
 

@@ -1,7 +1,21 @@
-## Durum: v9 "El işi" canlıda (commit `ae43a35`, 2026-11-30). Kullanıcıda: SeeYourNextStep kısaltılmış kart cümlesi ve 7 video alt yazısı onayı, IDD ORG kapak izni, Umami ID, 30 sn testi, ekran okuyucu turu, gerçek telefonda yapboz / çıkartma / sheet denemesi. PSI API 429.
+## Durum: v10 "UI/UX" yerelde bitti, dal `slice/v10-ui` (commit edilmedi, 2026-12-08). Kullanıcıda: yeni metin listesinin onayı, commit / push / preview onayı, font yükü kararı. Canlıda hâlâ v9 (`ae43a35`).
 
 **Canlı:** https://gurcankaradag.vercel.app (v9, commit `ae43a35`) · **Repo:** https://github.com/Gurcank/project-portfolio (public) · Vercel projesi `project-portfolio` (takım: gurcanks-projects), production branch `main`, Node 24.x.
-**Branch:** `main` (slice/v9-craft fast-forward ile merge edildi).
+**Branch:** `slice/v10-ui` (commit edilmedi). `main` = v9.
+
+### v10 · UI/UX (yerelde, commit bekliyor)
+
+- **Kullanıcı istekleri (2026-12-07):** kenar notlarında gerçekçi el çizimi oklar; hero dosyası gerçek sarı klasör, eğik, sol alt köşesi ekran dışında; masa eşyaları orantılı, masada Claude Code'da çalışan ben; çıkartmalar PC'den başka yerlere; bitki ve küçük hareketler; GK kodları yalnız kasette; okunur tipografi; linklerde site ikonları; proje sayfasında daha gerçekçi sinema, ince bar, "Sıradaki kaset" ipi + hover + imleç izi hatası; ilkelerde kısa açılış cümlesi başlığın altında ve daha iyi kartlar; Hakkımda'da daha iyi hedefler, dağınık kronoloji, gerçekçi biletler + Łódź'dan kalkan uçak, çıkartmanın kendi köşesinden soyulması, GitHub ve Kuşadası arka plana, yeni resimli yapboz; dock'ta daha akıcı küre, "Şu an" menüsü kalksın, Giriş eklensin, "Seçili işler" → "Projeler". Kararlar (AskUserQuestion): Fraunces + Atkinson Hyperlegible Next (+ Geist Mono, Kalam); kodlar yalnız kaset etiketinde; ilke cümlesi kısaltılıp başlığın altına; yapboz resmi pixel çalışma masası.
+- **Tipografi:** 6 aile 4'e indi (`lib/fonts.ts`); Fraunces SOFT 100 + optik boyut; uppercase mono etiketler azaldı.
+- **Dock:** Giriş (küre) + 5 bölüm, telefonda yalnız ikon (40 px hedef), "Şu an" / J-card / Radix popover menüsü kalktı, küre 32 kare ve yumuşatılmış. 320 px'te boşluklar kalkıyor (yedi hedef sığsın diye).
+- **Hero:** manila klasör (−6°, mobilde −4°); masa tek birimle yeniden kuruldu, masada ben, ekranda Claude Code + "Düşünüyor…", çıkartmalar çekmeceye ve panoya, sarkan pothos; küçük döngüler duraklatmaya uyuyor.
+- **Kasetler / ilkeler:** kod yalnız kaset etiketinde (raf sırtı, kapak, çalar); ilke kartları "Ne zaman / Ne yaparım / Kanıt", sabit eğimli yığın. 320 px'te en uzun koşul kelimesi kartı taşırdığı için koşul bir boy küçülüyor.
+- **Hakkımda:** değişken kalınlıklı kalem okları; GK-08 kaset kutusu + REC; dağınık, döngülü kronoloji; IST / LCJ biletleri (çentik, barkod, seri no) ve kaydırmayla kalkan uçak (her genişlikte hikâye sütununda); laptop kapağında die-cut çıkartmalar, köşeden soyulma (`--peel`); GitHub duvar takvimi (lg'de sağ sütunda sticky); yapboz resmi pixel çalışma masası, ahşap mat.
+- **Kuşadası:** tam genişlik, düşük opaklıklı ufuk silueti (`--backdrop-opacity`), içeriğin arkasında.
+- **Proje sayfası:** ince bar (≤ 72 px) + ilerleme çizgisi; canlı site linkinde projenin kendi favicon'u (ATAMap, SeeYourNextStep, Novera; diğerlerinde küre), kaynak kodda GitHub işareti (Simple Icons, CC0); sinema: altın proscenium, katlı kadife, festonlu perde üstü, kordon + püskül, projektör huzmesi, koltuk sırası; "Sıradaki kaset" kordonu, hover'da kayma ve kordonun gerilmesi (`d` geçişi; Safari'de gerilme yok, kayma var); imleç izi yalnız site footer'ında.
+- **İletişim:** zarf / "in" / GitHub işaretli kolaj düğmeleri; e-posta her genişlikte tek satır.
+- **Doğrulama (yerel):** `format:check`, `lint`, `typecheck`, `check:tokens` (123), `test` 284/284, `build`, `test:e2e` 249/249 (yeni `v10-ui.spec.ts`; d2/d3/d4/d5/d6/d9/v2/v5/v6/v9 bilerek değişen beklentilere göre güncellendi; smoke taşma testi SVG iç şekillerini saymıyor). Ağırlık: ana sayfa HTML 61,8 → 71,1 KB gzip (küre 32 kare ≈ 2,7 KB), CSS 22,8 → 21,8 KB gzip, JS 243,1 KB gzip. **Preload edilen font 638,9 KB** (v2 ölçümü 197 KB): Fraunces'in opsz + SOFT eksenleri ve normal + italik × latin + latin-ext; karar kullanıcıda. Build uyarısı: Atkinson Hyperlegible Next için fallback ölçüsü yok. Ekran görüntüleri `artifacts/home-*`, `en-*`, `v10-cs-*`, `v10-work-*`.
+- **Yapılmadı:** gerçek telefonda deneme, Safari, ekran okuyucu turu, PSI / Lighthouse, Vercel preview.
 
 ### v9 · El işi (canlıda)
 

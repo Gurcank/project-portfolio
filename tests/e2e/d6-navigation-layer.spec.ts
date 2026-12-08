@@ -3,7 +3,10 @@ import { expect, test, type Page } from "./fixtures";
 
 // ROADMAP → S11 · D6 acceptance tests
 
-const pill = (page: Page) => page.locator(".section-indicator");
+// v10: the "Şu an" pill and its J-card menu are gone (user: "Şu an ve açtığı şey kalksın"); the dock's
+// own links mark where the reader is, and Giriş leads back to the hero
+const dock = (page: Page) => page.locator(".dock");
+const current = (page: Page) => dock(page).locator('a[aria-current="location"]');
 
 async function scrollToSection(page: Page, id: string) {
   await page.evaluate(
@@ -23,27 +26,21 @@ function contrast(a: string, b: string) {
   return (hi! + 0.05) / (lo! + 0.05);
 }
 
-test.describe("section indicator", () => {
-  test("there on the hero as Giriş (v3), then names the section being read", async ({ page }) => {
+test.describe("the dock marks where you are", () => {
+  test("Giriş on the hero, then the section being read", async ({ page }) => {
     await page.goto("/");
-    await expect(pill(page)).toContainText("Şu an: Giriş", { ignoreCase: true });
-    for (const [id, label] of [
-      ["work", "Şu an: Seçili işler"],
-      ["principles", "Şu an: İlkeler"],
-      ["about", "Şu an: Hakkımda"],
-      ["colophon", "Şu an: Site"],
-      ["contact", "Şu an: İletişim"],
-    ] as const) {
+    await expect(current(page)).toHaveAttribute("href", "#top");
+    for (const id of ["work", "principles", "about", "colophon", "contact"]) {
       await scrollToSection(page, id);
-      await expect(pill(page)).toContainText(label, { ignoreCase: true });
+      await expect(current(page)).toHaveAttribute("href", `#${id}`);
     }
   });
 
   test("it has no live region: changes are not announced", async ({ page }) => {
     await page.goto("/");
     await scrollToSection(page, "principles");
-    await expect(pill(page)).toBeVisible();
-    expect(await pill(page).getAttribute("aria-live")).toBeNull();
+    expect(await dock(page).getAttribute("aria-live")).toBeNull();
+    expect(await dock(page).locator("[aria-live]").count()).toBe(0);
   });
 
   test("375px: it never covers the hero CTA or the contact links", async ({ page }) => {
@@ -51,16 +48,15 @@ test.describe("section indicator", () => {
     await page.goto("/");
     const cta = page.getByRole("link", { name: "Bana yaz" });
     await expect(cta).toBeVisible();
-    // v3: the dock is there from the first screen, at the bottom on phones: never over the CTA
+    // The dock is at the bottom on phones: never over the CTA
     const ctaBox = (await cta.boundingBox())!;
-    const dockBox = (await page.locator(".dock").boundingBox())!;
+    const dockBox = (await dock(page).boundingBox())!;
     expect(ctaBox.y + ctaBox.height).toBeLessThanOrEqual(dockBox.y);
 
     await page.evaluate(() =>
       window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
     );
-    await expect(pill(page)).toBeVisible();
-    const box = (await pill(page).boundingBox())!;
+    const box = (await dock(page).boundingBox())!;
     const covered = await page.evaluate((p) => {
       const targets = [...document.querySelectorAll("#contact a, #contact button, footer a")];
       return targets
@@ -77,75 +73,20 @@ test.describe("section indicator", () => {
     }, box);
     expect(covered).toEqual([]);
   });
-});
 
-test.describe("J-card contents", () => {
-  test("keyboard: opens on the current section, Esc closes and returns focus", async ({ page }) => {
+  test("every section is reachable from the dock with the keyboard", async ({ page }) => {
     await page.goto("/");
-    await scrollToSection(page, "principles");
-    // v3: the dock is there from the start, so wait for it to catch up with the scroll before opening
-    await expect(pill(page)).toContainText("İlkeler", { ignoreCase: true });
-    await pill(page).focus();
-    await page.keyboard.press("Enter");
-    await expect(pill(page)).toHaveAttribute("aria-expanded", "true");
-    const here = page.locator('.jcard [aria-current="location"]');
-    await expect(here).toHaveText("İlkeler");
-    await expect(here).toBeFocused();
-
-    await page.keyboard.press("Escape");
-    await expect(pill(page)).toHaveAttribute("aria-expanded", "false");
-    await expect(pill(page)).toBeFocused();
-  });
-
-  test("every section is reachable from the menu with the keyboard", async ({ page }) => {
-    await page.goto("/");
-    for (const id of ["work", "principles", "about", "colophon", "contact"]) {
-      await scrollToSection(page, id === "work" ? "principles" : "work");
-      await pill(page).focus();
-      await page.keyboard.press("Enter");
-      await page.locator(`.jcard a[href="#${id}"]`).focus();
+    for (const id of ["work", "principles", "about", "colophon", "contact", "top"]) {
+      await dock(page).locator(`a[href="#${id}"]`).focus();
       await page.keyboard.press("Enter");
       await expect(page).toHaveURL(new RegExp(`#${id}$`));
-      await expect(page.locator(".jcard")).toHaveCount(0);
     }
   });
 
-  test("every tape opens from the menu", async ({ page }) => {
-    await page.goto("/");
-    await scrollToSection(page, "work");
-    const slugs = await page
-      .locator(".shelf-spine")
-      .evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).hash.slice(1)));
-    for (const slug of slugs) {
-      await pill(page).click();
-      await page.locator(`.jcard a[href="#${slug}"]`).click();
-      await expect(page).toHaveURL(new RegExp(`#${slug}$`));
-      await expect(page.getByRole("dialog")).toBeVisible();
-      await page.keyboard.press("Escape");
-      await expect(page.getByRole("dialog")).toHaveCount(0);
-    }
-  });
-
-  test("with reduced motion the menu opens without animation", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
+  test("no serious or critical axe findings in the dock", async ({ page }) => {
     await page.goto("/");
     await scrollToSection(page, "about");
-    await pill(page).click();
-    const duration = await page
-      .locator(".jcard")
-      .evaluate((el) => getComputedStyle(el).animationDuration);
-    expect(duration).toBe("0s");
-  });
-
-  test("open menu has no serious or critical axe findings", async ({ page }) => {
-    await page.goto("/");
-    await scrollToSection(page, "about");
-    await pill(page).click();
-    await expect(page.locator(".jcard")).toBeVisible();
-    const results = await new AxeBuilder({ page })
-      .include(".jcard")
-      .include(".section-indicator")
-      .analyze();
+    const results = await new AxeBuilder({ page }).include(".dock").analyze();
     expect(
       results.violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")),
     ).toEqual([]);

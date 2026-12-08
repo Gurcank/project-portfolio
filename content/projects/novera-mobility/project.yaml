@@ -8,6 +8,7 @@ respectful: false
 links:
   live: https://novera-mobility.vercel.app
   # source: not shown (CONTENT §10)
+favicon: ./media/favicon.svg
 cover:
   image: ./media/cover.jpg
   alt:

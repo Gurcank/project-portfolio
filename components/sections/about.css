@@ -1,6 +1,7 @@
 /*
  * Margin notes (INS-13), v5b/v7/v9: as on the reference site the idea came from: no paper, no tape, just
- * a pen. Handwriting that writes itself, then a thin hand-drawn arrow to the cassette it is about.
+ * a pen. Handwriting that writes itself, then a hand-drawn arrow (v10: inked like a pen stroke) to the
+ * cassette it is about.
  * They are real text inside the paragraph, right after the chip they talk about, so they read in order
  * for everyone. Each note is its own line under that sentence, the arrow pointing up at it (v8: on wide
  * screens too; in the margin it read as an aside nobody looked at).
@@ -9,7 +10,8 @@
   position: relative;
   display: block;
   max-width: calc(var(--spacing) * 64);
-  margin-block: calc(var(--spacing) * 4) calc(var(--spacing) * 3);
+  /* v10: room above for the arrow to sweep over the note, clear of its words */
+  margin-block: calc(var(--spacing) * 8) calc(var(--spacing) * 3);
   /* Room on the left for the pen to start its arrow */
   padding-left: calc(var(--spacing) * 12);
   /* v9: a pen hand in its own words' case (it was a font in capitals and read as a label) */
@@ -20,7 +22,8 @@
   rotate: -1.5deg;
 }
 
-.margin-note:nth-of-type(2n) {
+/* v10: the tilt follows the note's own order (data-tilt), not its place among the paragraph's spans */
+.margin-note[data-tilt="1"] {
   rotate: 1deg;
 }
 
@@ -36,47 +39,63 @@
   width: calc(var(--spacing) * 1);
   height: calc(var(--spacing) * 1);
   overflow: visible;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  fill: currentColor;
 }
 
-/*
- * The pen (v7, as on the reference site): when a note comes into view (NoteWriter marks it written), its
- * letters appear left to right, one step per letter, then the arrow draws, line first, head last. It
- * plays once. Only while script runs and motion is allowed are notes held back before they are written;
- * otherwise they are simply there.
- */
-.margin-note-arrow path {
+/* The mask reads only how opaque the pen's strokes are, so they can use the ink colour */
+.margin-note-mask {
+  mask-type: alpha;
+}
+
+/* Wider than the widest part of the shape, so the stroke uncovers all of it as it passes */
+.margin-note-pen {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: calc(var(--spacing) * 2);
+  stroke-linecap: round;
+  stroke-linejoin: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
 }
 
+/*
+ * The pen (v7, as on the reference site): when a note comes into view (NoteWriter marks it written), its
+ * letters appear left to right, one step per letter, then the arrow draws: the body from the note to the
+ * chip, then the head, one wing after the other. It plays once. Only while script runs and motion is
+ * allowed are notes held back before they are written; otherwise they are simply there.
+ */
 @media (prefers-reduced-motion: no-preference) {
   :root[data-intro]:not([data-motion="paused"]) .margin-note-text {
     clip-path: inset(0 100% 0 0);
     transition: clip-path calc(var(--chars) * var(--duration-fast) * 0.45) steps(var(--chars), end);
   }
 
-  :root[data-intro]:not([data-motion="paused"]) .margin-note-arrow path {
+  :root[data-intro]:not([data-motion="paused"]) .margin-note-pen {
     stroke-dashoffset: 1;
-    transition: stroke-dashoffset var(--duration-slow) var(--ease-out);
+    transition: stroke-dashoffset var(--duration-slow) var(--ease-in-out);
     /* The arrow waits for the last letter */
     transition-delay: calc(var(--chars) * var(--duration-fast) * 0.45);
   }
 
-  :root[data-intro]:not([data-motion="paused"]) .margin-note-arrow path + path {
+  :root[data-intro]:not([data-motion="paused"]) .margin-note-pen:nth-child(2) {
     transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-out);
     transition-delay: calc(var(--chars) * var(--duration-fast) * 0.45 + var(--duration-slow));
+  }
+
+  :root[data-intro]:not([data-motion="paused"]) .margin-note-pen:nth-child(3) {
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-out);
+    transition-delay: calc(
+      var(--chars) * var(--duration-fast) * 0.45 + var(--duration-slow) + var(--duration-fast)
+    );
   }
 
   :root[data-intro]:not([data-motion="paused"]) .margin-note[data-written] .margin-note-text {
     clip-path: inset(0 0 0 0);
   }
 
-  :root[data-intro]:not([data-motion="paused"]) .margin-note[data-written] .margin-note-arrow path {
+  :root[data-intro]:not([data-motion="paused"]) .margin-note[data-written] .margin-note-pen {
     stroke-dashoffset: 0;
   }
 }
@@ -129,26 +148,73 @@
 }
 
 /*
- * Skill patches (v5b): each skill an embroidered trail patch, a coloured cloth with a stitched edge. The
- * colours are tape pairs that already pass AA; each group has its own, so groups read apart. A small,
- * regular tilt, like patches sewn by hand, but in neat rows.
+ * Skill stickers (v5b patches; v10 die-cut stickers): each skill a coloured sticker with the white margin
+ * a die cut leaves. The colours are tape pairs that already pass AA; each group has its own, so groups
+ * read apart. A small, regular tilt, like stickers put on by hand.
+ *
+ * The li is what moves (drag, keys) and casts the shadow; the face inside it is the sticker, clipped so
+ * its bottom-right corner can be cut away. A drop-shadow filter, not box-shadow, so the shadow follows
+ * the cut corner.
  */
+@property --peel {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 .skill-patch {
   --patch: var(--color-cassette-petrol);
   --on-patch: var(--color-on-cassette-petrol);
-  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
-  border-radius: calc(var(--radius-lg) * 3);
+  /* How far the corner has lifted, in spacing steps */
+  --peel: 0;
+  --peel-size: calc(var(--spacing) * var(--peel));
+  position: relative;
+  display: block;
+  touch-action: none;
+  user-select: none;
+  filter: drop-shadow(
+    0 var(--hairline) calc(var(--spacing) * 0.5)
+      color-mix(in oklab, var(--color-ink) 45%, var(--color-transparent))
+  );
+}
+
+.skill-patch-face {
+  display: block;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border: calc(var(--spacing) * 1) solid var(--color-paper);
+  border-radius: var(--radius-md);
   background-color: var(--patch);
   color: var(--on-patch);
   font-size: var(--text-small);
   font-weight: var(--font-weight-bold);
   line-height: var(--leading-snug);
-  /* The stitches: a dashed line just inside the edge */
-  outline: calc(var(--spacing) * 0.5) dashed var(--on-patch);
-  outline-offset: calc(var(--spacing) * -1.5);
-  box-shadow:
-    0 0 0 calc(var(--spacing) * 0.5) var(--patch),
-    var(--shadow-note);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--peel-size)),
+    calc(100% - var(--peel-size)) 100%,
+    0 100%
+  );
+}
+
+/*
+ * The lifted corner: the cut-away triangle mirrored over the fold line, so it lies on the sticker with
+ * its back up. White paper, a little darker towards the fold where it curls, with its own small shadow.
+ */
+.skill-patch-back {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: var(--peel-size);
+  height: var(--peel-size);
+  border-radius: 0 0 var(--radius-sm) 0;
+  background-image: linear-gradient(
+    135deg,
+    var(--color-paper) 30%,
+    color-mix(in oklab, var(--color-ink) 18%, var(--color-paper))
+  );
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  pointer-events: none;
 }
 
 .skill-patch:nth-child(3n + 1) {
@@ -157,6 +223,14 @@
 
 .skill-patch:nth-child(3n + 2) {
   rotate: 1deg;
+}
+
+.skill-patch:nth-child(5n + 3) {
+  rotate: 2.5deg;
+}
+
+.skill-patch:nth-child(7n + 4) {
+  rotate: -3deg;
 }
 
 [data-patch-group="1"] .skill-patch {
@@ -175,78 +249,10 @@
 }
 
 /*
- * The patch board (v8): one piece of canvas the patches are sewn onto, like the flap of a well-travelled
- * backpack: a woven texture, a stitched hem just inside the edge, a brass rivet in each corner. Each group
- * gets a small woven label instead of a loose caption, so the board reads as one finished collection.
+ * A grab cursor where a mouse can drag, and the corner lifts under the pointer or with keyboard focus,
+ * the way a sticker starts to peel before you pull it. The page still scrolls past the board on a
+ * phone: only a touch on a sticker drags.
  */
-.patch-board {
-  position: relative;
-  border-radius: var(--radius-lg);
-  background-color: color-mix(in oklab, var(--color-paper) 82%, var(--color-cassette-mustard));
-  background-image:
-    repeating-linear-gradient(
-      0deg,
-      color-mix(in oklab, var(--color-tape) 7%, var(--color-transparent)) 0
-        calc(var(--spacing) * 0.25),
-      var(--color-transparent) calc(var(--spacing) * 0.25) calc(var(--spacing) * 1.5)
-    ),
-    repeating-linear-gradient(
-      90deg,
-      color-mix(in oklab, var(--color-tape) 5%, var(--color-transparent)) 0
-        calc(var(--spacing) * 0.25),
-      var(--color-transparent) calc(var(--spacing) * 0.25) calc(var(--spacing) * 1.5)
-    );
-  outline: calc(var(--spacing) * 0.5) dashed
-    color-mix(in oklab, var(--color-tape) 70%, var(--color-transparent));
-  outline-offset: calc(var(--spacing) * -3);
-  box-shadow: var(--shadow-note);
-}
-
-/* Four rivets, painted as one background layer per corner on a pseudo-element over the hem */
-.patch-board::before {
-  content: "";
-  position: absolute;
-  inset: calc(var(--spacing) * 1.5);
-  pointer-events: none;
-  --rivet: radial-gradient(
-    circle,
-    var(--color-cassette-mustard) 0 calc(var(--spacing) * 1),
-    var(--color-tape) calc(var(--spacing) * 1) calc(var(--spacing) * 1.5),
-    var(--color-transparent) calc(var(--spacing) * 1.5)
-  );
-  background:
-    var(--rivet) left top / calc(var(--spacing) * 3) calc(var(--spacing) * 3) no-repeat,
-    var(--rivet) right top / calc(var(--spacing) * 3) calc(var(--spacing) * 3) no-repeat,
-    var(--rivet) left bottom / calc(var(--spacing) * 3) calc(var(--spacing) * 3) no-repeat,
-    var(--rivet) right bottom / calc(var(--spacing) * 3) calc(var(--spacing) * 3) no-repeat;
-}
-
-/* A woven label: ink cloth, paper thread, its ends folded under */
-.patch-label {
-  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
-  background-color: var(--color-ink);
-  color: var(--color-paper);
-  clip-path: polygon(
-    calc(var(--spacing) * 1.5) 0,
-    calc(100% - var(--spacing) * 1.5) 0,
-    100% 50%,
-    calc(100% - var(--spacing) * 1.5) 100%,
-    calc(var(--spacing) * 1.5) 100%,
-    0 50%
-  );
-}
-
-/*
- * v9: the patches are stickers (PatchBoard). A grab cursor where a mouse can drag; while one is held it
- * casts a larger shadow (Motion lifts and tilts it); on hover a corner curls up, the way a sticker
- * starts to peel. The page still scrolls past the board on a phone: only a touch on a sticker drags.
- */
-.skill-patch {
-  position: relative;
-  touch-action: none;
-  user-select: none;
-}
-
 @media (pointer: fine) {
   .skill-patch {
     cursor: grab;
@@ -254,167 +260,419 @@
 
   .skill-patch:active {
     cursor: grabbing;
-    box-shadow:
-      0 0 0 calc(var(--spacing) * 0.5) var(--patch),
-      var(--shadow-lift);
   }
 
-  .skill-patch::after {
-    content: "";
-    position: absolute;
-    right: calc(var(--spacing) * 1);
-    bottom: calc(var(--spacing) * 0.5);
-    width: 0;
-    height: 0;
-    border-radius: 0 0 var(--radius-lg) 0;
-    background: linear-gradient(
-      315deg,
-      var(--color-transparent) 50%,
-      color-mix(in oklab, var(--color-paper) 85%, var(--patch)) 50%
-    );
-    box-shadow: calc(var(--spacing) * -0.5) calc(var(--spacing) * -0.5) calc(var(--spacing) * 1)
-      color-mix(in oklab, var(--color-ink) 25%, var(--color-transparent));
-    transition:
-      width var(--duration-fast) var(--ease-out),
-      height var(--duration-fast) var(--ease-out);
-  }
-
-  .skill-patch:hover::after {
-    width: calc(var(--spacing) * 3);
-    height: calc(var(--spacing) * 3);
+  .skill-patch:hover {
+    --peel: 5;
   }
 }
 
 .skill-patch:focus-visible {
-  outline-offset: calc(var(--spacing) * 1);
+  --peel: 5;
+  outline-color: var(--color-paper);
 }
 
-/* v9: the last 30 days as square days, a little rounded like the pins on the education trail */
-.github-day {
-  aspect-ratio: 1;
-  border-radius: var(--radius-sm);
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="paused"]) .skill-patch {
+    transition: --peel var(--duration-fast) var(--ease-out);
+  }
 }
 
 /*
- * v9: the goals tape (GK-08). A cassette shell drawn in CSS: ink body, a paper label written in pen,
- * the window with two empty reels, and a small "not recorded yet" line where a title would go.
+ * The board (v8 canvas; v10 laptop lid): dark brushed aluminium, a soft light falling across it from the
+ * top left, a bright chamfer along the edge, and the site's cassette embossed in the middle. Each group's
+ * name is written by hand on a strip of paper tape.
  */
-.blank-tape {
+.patch-board {
+  /* Midnight anodised: the shelf's blue tape darkened, so the lid is a colour from the room, not grey */
+  --lid: color-mix(in oklab, var(--color-cassette-midnight) 45%, var(--color-ink));
+  position: relative;
+  isolation: isolate;
+  border-radius: calc(var(--radius-lg) * 2);
+  background-color: var(--lid);
+  background-image:
+    linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--color-paper) 12%, var(--color-transparent)),
+      var(--color-transparent) 45%,
+      color-mix(in oklab, var(--color-ink) 30%, var(--color-transparent))
+    ),
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--color-paper) 3%, var(--color-transparent)) 0 var(--hairline),
+      var(--color-transparent) var(--hairline) calc(var(--spacing) * 1)
+    );
+  box-shadow:
+    inset 0 0 0 var(--hairline)
+      color-mix(in oklab, var(--color-paper) 22%, var(--color-transparent)),
+    var(--shadow-lift);
+}
+
+.patch-lid-logo {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  z-index: -1;
+  width: calc(var(--spacing) * 24);
+  translate: -50% -50%;
+  fill: color-mix(in oklab, var(--color-paper) 9%, var(--color-transparent));
+  pointer-events: none;
+}
+
+.patch-lid-cut {
+  fill: var(--lid);
+}
+
+/* A strip of paper tape with the group's name on it in pen */
+.patch-label {
+  padding: 0 calc(var(--spacing) * 3);
+  background-color: color-mix(in oklab, var(--color-cassette-mustard) 22%, var(--color-paper));
+  color: var(--color-ink);
+  rotate: -1.5deg;
+  clip-path: polygon(0 8%, 4% 0, 97% 6%, 100% 0, 99% 92%, 96% 100%, 3% 94%, 0 100%);
+}
+
+/*
+ * v10: the GitHub wall calendar. A sheet of paper hanging a little crooked, two binder rings through
+ * its top edge, the days in a Monday-first grid. Each square is shaded in pine by GitHub's level, mixed
+ * with paper rather than faded with opacity, so the date printed on it stays crisp; the two darkest
+ * levels turn the date light.
+ */
+.github-calendar {
+  position: relative;
+  padding: calc(var(--spacing) * 8) calc(var(--spacing) * 4) calc(var(--spacing) * 4);
+  border-radius: var(--radius-sm);
+  /* The brightest paper in the palette, so the sheet stands off the sunset wall */
+  background-color: var(--color-time-noon);
+  box-shadow: var(--shadow-lift);
+  rotate: 1.5deg;
+}
+
+/* Two rings through the top edge: each a loop, half above the paper, with the punched hole it goes
+   through */
+.github-rings {
+  position: absolute;
+  inset: calc(var(--spacing) * -3) 0 auto;
+  height: calc(var(--spacing) * 6);
+  --ring: radial-gradient(
+    circle at 50% 50%,
+    var(--color-time-sunset) 0 calc(var(--spacing) * 0.75),
+    var(--color-transparent) calc(var(--spacing) * 0.75) calc(var(--spacing) * 1.25),
+    var(--color-ink-muted) calc(var(--spacing) * 1.25) calc(var(--spacing) * 1.75),
+    var(--color-transparent) calc(var(--spacing) * 1.75)
+  );
+  background:
+    var(--ring) 25% 0 / calc(var(--spacing) * 4) 100% no-repeat,
+    var(--ring) 75% 0 / calc(var(--spacing) * 4) 100% no-repeat;
+}
+
+.github-month {
+  padding-bottom: calc(var(--spacing) * 1);
+  border-bottom: var(--hairline) solid var(--color-line);
+  color: var(--color-cassette-burgundy);
+}
+
+.github-weekday {
+  text-align: center;
+}
+
+.github-day {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  aspect-ratio: 1;
+  padding: calc(var(--spacing) * 0.5);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-label);
+  line-height: var(--leading-tight);
+  /* Ink, not muted: on the quiet days' tint the muted colour misses 4.5:1 */
+  color: var(--color-ink);
+  background-color: color-mix(in oklab, var(--color-line) 45%, var(--color-paper));
+}
+
+.github-day[data-level="1"] {
+  background-color: color-mix(in oklab, var(--color-pine) 28%, var(--color-paper));
+  color: var(--color-ink);
+}
+
+.github-day[data-level="2"] {
+  background-color: color-mix(in oklab, var(--color-pine) 52%, var(--color-paper));
+  color: var(--color-ink);
+}
+
+.github-day[data-level="3"] {
+  background-color: color-mix(in oklab, var(--color-pine) 76%, var(--color-paper));
+  color: var(--color-paper);
+}
+
+.github-day[data-level="4"] {
+  background-color: var(--color-pine);
+  color: var(--color-paper);
+}
+
+/*
+ * v10: the goals tape (GK-08) in an open case. The case is clear plastic: a faint tinted panel with a
+ * bright edge and the hinge's ridges along its top, lying a little crooked. The tape in it is the
+ * shelf's own cassette (Cassette), its label written by hand. Beside it a REC light that has not started
+ * yet, and the pencilled "not recorded yet".
+ */
+.goals-case {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: calc(var(--spacing) * 2);
+  gap: calc(var(--spacing) * 3);
   width: calc(var(--spacing) * 64);
   max-width: 100%;
-  padding: calc(var(--spacing) * 3);
-  border-radius: var(--radius-lg);
-  background-color: var(--color-ink);
-  color: var(--color-paper);
-  box-shadow: var(--shadow-lift);
+  padding: calc(var(--spacing) * 6) calc(var(--spacing) * 4) calc(var(--spacing) * 4);
+  border-radius: var(--radius-md);
+  background-color: color-mix(in oklab, var(--color-paper) 55%, var(--color-transparent));
+  background-image:
+    /* the hinge: two ridges along the top edge */
+    linear-gradient(
+      to bottom,
+      var(--color-transparent) calc(var(--spacing) * 2),
+      color-mix(in oklab, var(--color-ink) 14%, var(--color-transparent)) calc(var(--spacing) * 2)
+        calc(var(--spacing) * 2.5),
+      var(--color-transparent) calc(var(--spacing) * 2.5) calc(var(--spacing) * 3.5),
+      color-mix(in oklab, var(--color-ink) 10%, var(--color-transparent)) calc(var(--spacing) * 3.5)
+        calc(var(--spacing) * 4),
+      var(--color-transparent) calc(var(--spacing) * 4)
+    ),
+    /* light across the plastic */
+    linear-gradient(
+        125deg,
+        color-mix(in oklab, var(--color-paper) 70%, var(--color-transparent)) 0 20%,
+        var(--color-transparent) 45%
+      );
+  box-shadow:
+    inset 0 0 0 var(--hairline)
+      color-mix(in oklab, var(--color-paper) 90%, var(--color-transparent)),
+    0 0 0 var(--hairline) color-mix(in oklab, var(--color-ink) 18%, var(--color-transparent)),
+    var(--shadow-lift);
   rotate: -2deg;
 }
 
-.blank-tape-label {
-  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+.goals-tape {
+  rotate: 1.5deg;
+}
+
+/* "● REC": a recorder's light, waiting. It pulses slowly; still with reduced motion or motion paused */
+.goals-rec {
+  position: absolute;
+  top: calc(var(--spacing) * -3);
+  right: calc(var(--spacing) * -3);
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1);
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+  rotate: 4deg;
+}
+
+.goals-rec-dot {
+  width: calc(var(--spacing) * 2);
+  height: calc(var(--spacing) * 2);
+  border-radius: var(--radius-full);
+  background-color: var(--color-cassette-rose);
+}
+
+@keyframes goals-rec {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="paused"]) .goals-rec-dot {
+    animation: goals-rec calc(var(--duration-slow) * 4) var(--ease-in-out) infinite;
+  }
+}
+
+.goals-note {
+  align-self: center;
+  color: var(--color-ink-muted);
+  rotate: -3deg;
+}
+
+/* The paragraph on the case's J-card: ruled paper with the fold line a third of the way down its edge */
+.goals-jcard {
+  position: relative;
+  padding: calc(var(--spacing) * 6);
   border-radius: var(--radius-sm);
   background-color: var(--color-paper);
   background-image: repeating-linear-gradient(
     to bottom,
-    var(--color-transparent) 0 calc(var(--spacing) * 5.75),
-    color-mix(in oklab, var(--color-cassette-midnight) 20%, var(--color-transparent))
-      calc(var(--spacing) * 5.75) calc(var(--spacing) * 6)
+    var(--color-transparent) 0 calc(var(--spacing) * 7.25),
+    color-mix(in oklab, var(--color-cassette-midnight) 14%, var(--color-transparent))
+      calc(var(--spacing) * 7.25) calc(var(--spacing) * 7.5)
   );
-  color: var(--color-ink);
-  font-size: var(--text-body-lg);
-  line-height: var(--leading-snug);
+  background-position: 0 calc(var(--spacing) * 5);
+  box-shadow:
+    var(--shadow-note),
+    inset calc(var(--spacing) * 2) 0 0
+      color-mix(in oklab, var(--color-cassette-midnight) 80%, var(--color-paper));
+  padding-left: calc(var(--spacing) * 8);
+  line-height: calc(var(--spacing) * 7.5);
+  rotate: 0.5deg;
 }
 
-.blank-tape-reels {
-  display: flex;
-  justify-content: space-around;
-  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 8);
-  border-radius: var(--radius-full);
-  background-color: color-mix(in oklab, var(--color-paper) 12%, var(--color-ink));
-}
-
-.blank-tape-reels > span {
-  width: calc(var(--spacing) * 8);
-  height: calc(var(--spacing) * 8);
-  border: calc(var(--spacing) * 1.5) dotted var(--color-paper);
-  border-radius: var(--radius-full);
-}
-
-.blank-tape-note {
-  align-self: center;
-  font-size: var(--text-label);
-  letter-spacing: var(--tracking-wide);
-  color: color-mix(in oklab, var(--color-paper) 75%, var(--color-ink));
-}
-
-/* The roadmap: three pins on a dashed trail, sideways from md, down the page on a phone */
+/*
+ * The roadmap (v10): a box of fixed shape, the trail drawn in an SVG of that shape behind it, each stop
+ * placed on its pin: --px/--py are the pin's place in percent of the box, the same numbers as in the
+ * SVG (About.tsx ROADMAP). Phones get the tall zigzag, md and up the wide loops.
+ */
 .roadmap {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--spacing) * 6);
-  padding-left: calc(var(--spacing) * 6);
-  border-left: calc(var(--spacing) * 0.5) dashed var(--color-line);
+  position: relative;
+  aspect-ratio: 100 / 120;
+  view-timeline-name: --roadmap;
+}
+
+.roadmap-path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.roadmap-path-wide {
+  display: none;
+}
+
+.roadmap-trail {
+  fill: none;
+  stroke: var(--color-ink-muted);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+  stroke-dasharray: 2.2 2.6;
+}
+
+.roadmap-mask {
+  mask-type: alpha;
+}
+
+/* The pen that uncovers the dashes: a solid stroke along the same line */
+.roadmap-reveal {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 6;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.roadmap-pin {
+  stroke: var(--color-paper);
+  stroke-width: 1;
+}
+
+.roadmap-stops {
+  position: absolute;
+  inset: 0;
 }
 
 .roadmap-stop {
-  position: relative;
+  position: absolute;
+  left: calc(var(--px) * 1% + var(--spacing) * 4);
+  top: calc(var(--py) * 1% - var(--spacing) * 3);
+  width: var(--w);
   display: flex;
   flex-direction: column;
   gap: calc(var(--spacing) * 1);
+  rotate: var(--tilt);
+  transform-origin: 0 0;
 }
 
-.roadmap-stop::before {
-  content: "";
-  position: absolute;
-  top: calc(var(--spacing) * 1);
-  left: calc(var(--spacing) * -8);
-  width: calc(var(--spacing) * 3.5);
-  height: calc(var(--spacing) * 3.5);
-  border-radius: var(--radius-full);
-  background-color: var(--color-pine);
-  box-shadow: 0 0 0 calc(var(--spacing) * 1) var(--color-paper);
+/* Phones: pins on the tall trail (6, 6), (30, 52), (6, 104) of 100 × 120 */
+.roadmap-stop:nth-child(1) {
+  --px: 6;
+  --py: 5;
+  --w: 80%;
+  --tilt: -3deg;
 }
 
-.roadmap-stop:last-child::before {
-  background-color: var(--color-cassette-mustard);
+.roadmap-stop:nth-child(2) {
+  --px: 30;
+  --py: 43.3;
+  --w: 62%;
+  --tilt: 2deg;
+}
+
+.roadmap-stop:nth-child(3) {
+  --px: 6;
+  --py: 86.7;
+  --w: 80%;
+  --tilt: -1.5deg;
 }
 
 @media (width >= 48rem) {
   .roadmap {
-    flex-direction: row;
-    padding-left: 0;
-    padding-top: calc(var(--spacing) * 6);
-    border-left: 0;
-    border-top: calc(var(--spacing) * 0.5) dashed var(--color-line);
+    aspect-ratio: 2 / 1;
   }
 
-  .roadmap-stop {
-    flex: 1;
+  .roadmap-path-tall {
+    display: none;
   }
 
-  .roadmap-stop::before {
-    top: calc(var(--spacing) * -8);
-    left: 0;
+  .roadmap-path-wide {
+    display: block;
+  }
+
+  /* Wide: pins at (8, 10), (88, 70), (132, 14) of 200 × 100 */
+  .roadmap-stop:nth-child(1) {
+    --px: 4;
+    --py: 10;
+    --w: 34%;
+  }
+
+  .roadmap-stop:nth-child(2) {
+    --px: 44;
+    --py: 70;
+    --w: 36%;
+  }
+
+  .roadmap-stop:nth-child(3) {
+    --px: 66;
+    --py: 14;
+    --w: 32%;
+  }
+}
+
+/* The trail draws itself as the box scrolls up the screen: tied to scrolling, so it never runs alone */
+@keyframes roadmap-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :root:not([data-motion="paused"]) .roadmap-reveal {
+      animation: roadmap-draw linear both;
+      animation-timeline: --roadmap;
+      animation-range: entry 30% cover 55%;
+    }
   }
 }
 
 /*
- * v9: education tickets. A paper ticket with a coloured header, three fields in mono, a perforated stub
- * at the right end with a punch hole, the two tickets in different tape colours.
+ * Education tickets (v9; v10 more real, user: "biletler daha gerçekçi olsun"). The li casts the shadow
+ * and lies crooked; the paper inside is cut by a mask: two half-round notches where the stub tears off
+ * (a mask clips its own shadow, hence the split). On the paper: the coloured header, the fields, a red
+ * serial number, the year stamped over them; on the stub, behind a perforation, the airport code and a
+ * barcode. A faint grain gives the print its paper.
  */
 .ticket {
   --ticket: var(--color-cassette-petrol);
   --on-ticket: var(--color-on-cassette-petrol);
+  --stub: calc(var(--spacing) * 20);
+  --notch: calc(var(--spacing) * 3);
   position: relative;
-  overflow: hidden;
-  padding-right: calc(var(--spacing) * 12);
-  border-radius: var(--radius-md);
-  background-color: var(--color-paper);
-  box-shadow: var(--shadow-note);
+  filter: drop-shadow(
+    0 calc(var(--spacing) * 1) calc(var(--spacing) * 1.5)
+      color-mix(in oklab, var(--color-ink) 22%, var(--color-transparent))
+  );
+  rotate: -0.6deg;
 }
 
 .ticket[data-ticket="1"] {
@@ -423,10 +681,57 @@
   rotate: 1deg;
 }
 
+.ticket-paper {
+  position: relative;
+  display: flex;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background-color: var(--color-paper);
+  mask-image:
+    radial-gradient(
+      circle at calc(100% - var(--stub)) 0,
+      var(--color-transparent) var(--notch),
+      var(--color-ink) calc(var(--notch) + var(--hairline))
+    ),
+    radial-gradient(
+      circle at calc(100% - var(--stub)) 100%,
+      var(--color-transparent) var(--notch),
+      var(--color-ink) calc(var(--notch) + var(--hairline))
+    );
+  mask-composite: intersect;
+}
+
+.ticket-main {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+/* The print's paper: the site's grain, faint (it is drawn for dark screens at full strength) */
+.ticket-paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--texture-grain);
+  opacity: calc(var(--grain-opacity) * 3);
+  pointer-events: none;
+}
+
 .ticket-head {
   padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  padding-right: calc(var(--spacing) * 6);
   background-color: var(--ticket);
   color: var(--on-ticket);
+}
+
+/* The ticket's number, printed in red as on a real one */
+.ticket-serial {
+  position: absolute;
+  right: calc(var(--spacing) * 3);
+  top: calc(100% - var(--spacing) * 8);
+  color: var(--color-cassette-burgundy);
+  letter-spacing: var(--tracking-wide);
 }
 
 .ticket-body {
@@ -434,6 +739,7 @@
   flex-direction: column;
   gap: calc(var(--spacing) * 2);
   padding: calc(var(--spacing) * 4);
+  padding-bottom: calc(var(--spacing) * 12);
 }
 
 .ticket-body dt {
@@ -443,24 +749,146 @@
   color: var(--color-ink-muted);
 }
 
-.ticket-stub {
+/* The year, stamped crooked in the ticket's colour, over the fields like real ink */
+.ticket-stamp {
   position: absolute;
-  inset: 0 0 0 auto;
-  width: calc(var(--spacing) * 12);
-  border-left: calc(var(--spacing) * 0.5) dashed var(--color-line);
-  background-color: color-mix(in oklab, var(--ticket) 14%, var(--color-paper));
+  right: calc(var(--spacing) * 2);
+  top: 42%;
+  display: grid;
+  place-items: center;
+  width: calc(var(--spacing) * 14);
+  height: calc(var(--spacing) * 14);
+  border: calc(var(--spacing) * 0.75) solid var(--ticket);
+  border-radius: var(--radius-full);
+  outline: var(--hairline) solid var(--ticket);
+  outline-offset: calc(var(--spacing) * -2);
+  color: var(--ticket);
+  font-size: var(--text-small);
+  opacity: 0.55;
+  rotate: -14deg;
+  mix-blend-mode: multiply;
+  pointer-events: none;
 }
 
-.ticket-stub::after {
-  content: "";
+/* The stub: a row of punched holes along its edge, the code big, a barcode under it */
+.ticket-stub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  width: var(--stub);
+  padding: calc(var(--spacing) * 6) calc(var(--spacing) * 3);
+  background-color: color-mix(in oklab, var(--ticket) 12%, var(--color-paper));
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--color-ink) 28%, var(--color-transparent)) 0 calc(var(--spacing) * 0.5),
+    var(--color-transparent) calc(var(--spacing) * 0.5 + var(--hairline))
+  );
+  background-size: calc(var(--spacing) * 2) calc(var(--spacing) * 2.5);
+  background-repeat: repeat-y;
+  background-position: calc(var(--spacing) * -1) 0;
+}
+
+.ticket-code {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--spacing) * 1);
+  font-size: var(--text-lead);
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+/* Bars of four widths, repeating at a prime width so the pattern does not look tiled */
+.ticket-barcode {
+  width: 100%;
+  height: calc(var(--spacing) * 12);
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--color-ink) 0 calc(var(--spacing) * 0.5),
+    var(--color-transparent) calc(var(--spacing) * 0.5) calc(var(--spacing) * 1),
+    var(--color-ink) calc(var(--spacing) * 1) calc(var(--spacing) * 2),
+    var(--color-transparent) calc(var(--spacing) * 2) calc(var(--spacing) * 2.25),
+    var(--color-ink) calc(var(--spacing) * 2.25) calc(var(--spacing) * 2.5),
+    var(--color-transparent) calc(var(--spacing) * 2.5) calc(var(--spacing) * 3.25)
+  );
+  background-size: calc(var(--spacing) * 3.25) 100%;
+}
+
+/*
+ * The plane (v10): it waits on the Łódź ticket, then climbs away along FLIGHT (About.tsx) as the
+ * tickets scroll up the screen, its dashed contrail drawn behind it. Tied to scrolling, so it never moves
+ * on its own; without scroll timelines, with reduced motion or motion paused, it is shown already up in
+ * the sky, the whole trail drawn. Decor.
+ */
+.ticket-flight {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: calc(var(--spacing) * 4);
-  height: calc(var(--spacing) * 4);
-  translate: -50% -50%;
-  border-radius: var(--radius-full);
-  background-color: color-mix(in oklab, var(--color-ink) 12%, var(--color-paper));
-  box-shadow: inset 0 calc(var(--spacing) * 0.5) calc(var(--spacing) * 1)
-    color-mix(in oklab, var(--color-ink) 30%, var(--color-transparent));
+  /* Inside the column below lg: past its edge the trail would run off a phone's screen */
+  right: 0;
+  top: calc(50% - var(--spacing) * 28);
+  width: calc(var(--spacing) * 50);
+  height: calc(var(--spacing) * 35);
+  pointer-events: none;
+  view-timeline-name: --flight;
+}
+
+/* Two tickets side by side: the climb leaves the Łódź ticket's top edge and rises into the free space
+   above it, never over its words. It stays in the story column at every width: from lg the GitHub
+   calendar hangs where the gutter used to be */
+@media (width >= 48rem) {
+  .ticket-flight {
+    top: calc(var(--spacing) * -36);
+  }
+}
+
+.ticket-flight-trail {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  fill: none;
+  stroke: var(--color-ink-muted);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 3 5;
+}
+
+.ticket-plane {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--spacing) * 10);
+  offset-path: path("M4 136 C40 132, 80 122, 110 94 C138 68, 158 32, 196 6");
+  offset-distance: 100%;
+  offset-rotate: auto;
+}
+
+@keyframes plane-climb {
+  from {
+    offset-distance: 0%;
+  }
+}
+
+/* The contrail only exists behind the plane: it is clipped to the distance flown */
+@keyframes plane-trail {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :root:not([data-motion="paused"]) .ticket-plane {
+      animation: plane-climb linear both;
+      animation-timeline: --flight;
+      animation-range: cover 35% cover 75%;
+    }
+
+    :root:not([data-motion="paused"]) .ticket-flight-trail {
+      animation: plane-trail linear both;
+      animation-timeline: --flight;
+      animation-range: cover 35% cover 75%;
+    }
+  }
 }

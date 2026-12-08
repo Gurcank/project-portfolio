@@ -30,6 +30,12 @@
   text-align: center;
 }
 
+/* The deck's tape: just its code, big enough to read on a tape this small */
+.cassette-art-code {
+  padding-top: 1cqi;
+  font-size: 15cqi;
+}
+
 /* The window sits over the lower half of the label, as on a real tape */
 .cassette-window {
   position: absolute;

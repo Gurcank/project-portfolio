@@ -190,7 +190,7 @@ export function Intro({ copy }: { copy: SiteCopy["hero"]["intro"] }) {
           <span className="intro-desk" />
         </div>
 
-        <span className="intro-stamp rounded-sm border-4 border-accent-night px-4 py-1 font-display text-h2 leading-none font-black text-accent-night uppercase font-stretch-condensed">
+        <span className="intro-stamp rounded-sm border-4 border-accent-night px-4 py-1 font-display text-h2 leading-none font-black text-accent-night uppercase">
           {copy.closing}
         </span>
       </div>

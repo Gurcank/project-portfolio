@@ -16,7 +16,9 @@ type TrackIndicatorProps = {
 /**
  * Inside a case study the indicator becomes "now playing": the track crossing 40% of the panel
  * (INS-07 merged with INS-28's NOW PLAYING). Hidden from assistive tech: the same information is in
- * the headings and the tracklist, so hearing it again would only repeat them.
+ * the headings and the tracklist, so hearing it again would only repeat them. v10: a line of text in
+ * the overlay's bar, beside the deck, instead of a pill floating in the screen's corner; it takes the
+ * bar's free width and cuts off with an ellipsis; below md there is no room beside the deck, so it hides.
  */
 export function TrackIndicator({ slug, tracks, template, containerRef }: TrackIndicatorProps) {
   const [current, setCurrent] = useState<string | null>(null);
@@ -46,7 +48,7 @@ export function TrackIndicator({ slug, tracks, template, containerRef }: TrackIn
   return (
     <p
       aria-hidden="true"
-      className="tape-indicator fixed bottom-4 left-4 z-(--z-indicator) inline-flex min-h-12 items-center rounded-full px-4 font-mono text-label tracking-wide uppercase shadow-lift"
+      className="tape-indicator min-w-0 truncate font-mono text-label tracking-wide uppercase max-md:hidden"
     >
       {fillTemplate(template, { section: `${track.id} · ${track.title}` })}
     </p>

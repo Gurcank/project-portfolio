@@ -42,7 +42,9 @@ const INNER = 6.4;
 const MAP_WIDTH = WORLD[0]!.length;
 const MAP_HEIGHT = WORLD.length;
 
-export const GLOBE_FRAMES = 8;
+// v10: one frame per map column (32), so each step moves the planet by a single pixel: the turn reads as
+// smooth motion, not jumps
+export const GLOBE_FRAMES = MAP_WIDTH;
 
 function frame(index: number): PixelGrid {
   const turn = index / GLOBE_FRAMES;

@@ -9,6 +9,7 @@ respectful: true
 links:
   live: https://atamap.vercel.app
   source: https://github.com/Gurcank/project_ATAMap
+favicon: ./media/favicon.svg
 cover:
   image: ./media/cover.jpg
   alt:

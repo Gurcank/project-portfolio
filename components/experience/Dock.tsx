@@ -1,67 +1,76 @@
 "use client";
 
-import "@/components/experience/indicator.css";
 import "@/components/experience/dock.css";
 import * as m from "motion/react-m";
 import { Popover } from "radix-ui";
-import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { useEffect, useRef, useSyncExternalStore, type RefObject } from "react";
 
 import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
 import { PixelLayer, PixelSprite } from "@/components/pixel/PixelSprite";
 import { dockIconPalette, dockIcons } from "@/components/pixel/sprites/dock-icons";
 import { GLOBE_FRAMES, globeFrames, globePalette } from "@/components/pixel/sprites/globe";
-import { useActiveSection, type SectionId } from "@/lib/active-section";
+import { useActiveSection } from "@/lib/active-section";
 import type { SiteCopy } from "@/lib/content";
-import { fillTemplate } from "@/lib/hash-route";
 import { otherLocale, type Locale } from "@/lib/i18n";
 import { useMediaQuery } from "@/lib/use-media-query";
 
-type Tape = { slug: string; catalog: string; title: string };
-
 type DockProps = {
   locale: Locale;
-  labels: SiteCopy["microcopy"]["indicator"];
   languageSwitch: SiteCopy["microcopy"]["languageSwitch"];
   dock: SiteCopy["microcopy"]["dock"];
   nav: SiteCopy["nav"];
-  tapes: Tape[];
 };
 
 const listedSections = ["work", "principles", "about", "colophon", "contact"] as const;
-const jcardLinkClass =
-  "flex items-center gap-3 rounded-sm px-2 py-2 underline-offset-4 hover:underline aria-[current=location]:font-bold";
 const pillClass =
-  "inline-flex min-h-10 items-center gap-2 rounded-full px-3 font-mono text-label tracking-wide whitespace-nowrap uppercase";
+  "relative isolate inline-flex min-h-10 min-w-10 items-center justify-center gap-2 rounded-full px-3 text-small font-medium whitespace-nowrap";
+// How much of the remaining distance the globe covers each frame: it catches up with the scroll in a
+// few hundred ms and glides to a stop instead of halting with the wheel
+const GLOBE_EASE = 0.12;
 
 /**
- * How far down the page the reader is, 0 → 1, written to the DOM without re-rendering: the globe shows
- * the frame for that point (two full turns from top to bottom). Reduced or paused motion keeps frame 0.
+ * Turns the globe with the scroll (v10: smoother). The target is two full turns from top to bottom; the
+ * shown position eases towards it every animation frame, so a flick of the wheel becomes a short glide.
+ * Frames are swapped by a data attribute without re-rendering. Reduced or paused motion holds frame 0.
  */
-function useScrollTurn(target: RefObject<SVGSVGElement | null>, active: boolean) {
+function useScrollTurn(target: RefObject<SVGSVGElement | null>) {
   useEffect(() => {
     const element = target.current;
-    if (!active || !element) return;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const room = document.documentElement.scrollHeight - window.innerHeight;
-      const turn = room > 0 ? window.scrollY / room : 0;
-      const still =
-        document.documentElement.dataset.motion === "paused" ||
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const shown = still ? 0 : Math.floor(turn * GLOBE_FRAMES * 2) % GLOBE_FRAMES;
-      element.setAttribute("data-frame", String(shown));
+    if (!element) return;
+    const frames = Array.from(element.children);
+    let shown = 0;
+    let goal = 0;
+    let visible = 0;
+    let raf = 0;
+    const still = () =>
+      document.documentElement.dataset.motion === "paused" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const show = (index: number) => {
+      if (index === visible) return;
+      frames[visible]?.removeAttribute("data-on");
+      frames[index]?.setAttribute("data-on", "");
+      visible = index;
+    };
+    const step = () => {
+      raf = 0;
+      shown += (goal - shown) * GLOBE_EASE;
+      if (Math.abs(goal - shown) < 0.05) shown = goal;
+      show(((Math.round(shown) % GLOBE_FRAMES) + GLOBE_FRAMES) % GLOBE_FRAMES);
+      if (shown !== goal) raf = requestAnimationFrame(step);
     };
     const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
+      const room = document.documentElement.scrollHeight - window.innerHeight;
+      goal = still() ? 0 : (room > 0 ? window.scrollY / room : 0) * GLOBE_FRAMES * 2;
+      if (still()) shown = 0;
+      if (!raf) raf = requestAnimationFrame(step);
     };
-    update();
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(frame);
+      cancelAnimationFrame(raf);
     };
-  }, [target, active]);
+  }, [target]);
 }
 
 const TICK_MS = 30_000;
@@ -86,22 +95,19 @@ function useNow(): Date | null {
 
 /**
  * The dock (V2, INS-07 grown up; v3: always there, the site's only navigation): at the top on wide
- * screens and within thumb reach at the bottom on phones, from the first screen on. It is server-rendered
- * like any client component, so its links work before (and without) hydration. A pixel globe (v4; the
- * yin-yang before it) turns as the reader scrolls and leads back to the top; "Now: …" opens the J-card contents (sections and the seven tapes);
- * on wide screens hovering or focusing it unfolds the five sections; a clock shows Istanbul and Łódź.
- * No aria-live: the label changes as you scroll and announcing every change would be noise (D6).
+ * screens and within thumb reach at the bottom on phones. Server-rendered like any client component, so
+ * its links work before (and without) hydration. v10 (user: "şu an kısmını kaldır, giriş ekle"): no menu
+ * to open; every section is one link, the pixel globe being the first ("Intro"). Phones show the icons
+ * with their names for screen readers, wide screens the names too. The marker on the current link is the
+ * only "you are here": no aria-live, announcing every change while scrolling would be noise (D6).
  */
-export function Dock({ locale, labels, languageSwitch, dock, nav, tapes }: DockProps) {
+export function Dock({ locale, languageSwitch, dock, nav }: DockProps) {
   const section = useActiveSection();
   const turn = useRef<SVGSVGElement>(null);
-  useScrollTurn(turn, true);
+  useScrollTurn(turn);
   const now = useNow();
   const wide = useMediaQuery("(width >= 48rem)");
-  const [menuOpen, setMenuOpen] = useState(false);
 
-  const current = section === "top" ? dock.intro : nav[section as Exclude<SectionId, "top">];
-  const closeMenu = () => setMenuOpen(false);
   const clockTime = (timeZone: string) =>
     !now
       ? "--:--"
@@ -112,141 +118,70 @@ export function Dock({ locale, labels, languageSwitch, dock, nav, tapes }: DockP
           timeZone,
         }).format(now);
   const [home] = dock.clock.cities;
-  // The J-card and the clock open away from the screen edge the dock sits on
+  // The clock opens away from the screen edge the dock sits on
   const side = wide ? "bottom" : "top";
+  const marker = (
+    // One marker that glides from link to link, so the eye follows the change
+    <m.span layoutId="dock-active" className="absolute inset-0 -z-10 rounded-full bg-paper" />
+  );
 
   return (
     <nav
       aria-label={dock.label}
       className="dock fixed inset-x-0 bottom-4 z-(--z-indicator) mx-auto flex w-fit items-center gap-1 rounded-full border border-line bg-ink p-1 text-paper shadow-lift md:top-4 md:bottom-auto"
     >
-      <a
-        href="#top"
-        aria-label={dock.top}
-        className="grid size-10 shrink-0 place-items-center rounded-full bg-paper"
-      >
-        {/* All frames in one drawing; CSS shows the one the scroll picked (dock.css) */}
-        <svg
-          ref={turn}
-          data-frame="0"
-          viewBox="0 0 16 16"
-          shapeRendering="crispEdges"
-          aria-hidden="true"
-          focusable="false"
-          className="dock-globe block w-7"
-        >
-          {globeFrames.map((grid, index) => (
-            <PixelLayer key={index} grid={grid} palette={globePalette} />
-          ))}
-        </svg>
-      </a>
-
-      <Popover.Root open={menuOpen} onOpenChange={setMenuOpen}>
-        <Popover.Trigger className={`section-indicator min-w-0 ${pillClass}`}>
-          {/* A long label ends in "…" instead of running off the screen; the full name is in the menu */}
-          <span className="min-w-0 truncate">
-            {fillTemplate(labels.current, { section: current })}
-          </span>
-          <span className="sr-only"> · {labels.contents}</span>
-          <span aria-hidden="true">{menuOpen === wide ? "▴" : "▾"}</span>
-        </Popover.Trigger>
-        <Popover.Portal>
-          <Popover.Content
-            side={side}
-            align="center"
-            sideOffset={12}
-            collisionPadding={16}
-            // Radix gives the panel role="dialog"; it is named by its own heading
-            aria-labelledby="jcard-heading"
-            // Start on the section the reader is in, not on the panel: they see where they are at once
-            onOpenAutoFocus={(event) => {
-              const here = (event.currentTarget as HTMLElement | null)?.querySelector<HTMLElement>(
-                '[aria-current="location"]',
-              );
-              if (!here) return;
-              event.preventDefault();
-              here.focus();
-            }}
-            className="jcard z-(--z-indicator) w-jcard max-w-(--radix-popover-content-available-width) rounded-md border border-line bg-paper text-ink shadow-overlay"
+      <ul className="flex items-center gap-1">
+        <li>
+          <a
+            href="#top"
+            aria-current={section === "top" ? "location" : undefined}
+            className={`dock-link ${pillClass} pl-1`}
           >
-            <nav aria-label={labels.contents}>
-              <p
-                id="jcard-heading"
-                className="border-b border-ink px-4 py-3 font-mono text-label tracking-wide uppercase"
+            {section === "top" && marker}
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-paper">
+              {/* Every frame in one drawing; the scroll shows one (dock.css) */}
+              <svg
+                ref={turn}
+                viewBox="0 0 16 16"
+                shapeRendering="crispEdges"
+                aria-hidden="true"
+                focusable="false"
+                className="dock-globe block w-6"
               >
-                {labels.contents}
-              </p>
-              <div className="grid md:grid-cols-2">
-                <ul className="p-2">
-                  {listedSections.map((id) => (
-                    <li key={id}>
-                      <a
-                        href={`#${id}`}
-                        onClick={closeMenu}
-                        aria-current={id === section ? "location" : undefined}
-                        className={jcardLinkClass}
-                      >
-                        {nav[id]}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-                <ul className="jcard-fold p-2">
-                  {tapes.map((tape) => (
-                    <li key={tape.slug}>
-                      <a
-                        href={`#${tape.slug}`}
-                        data-case-source="menu"
-                        onClick={closeMenu}
-                        className={jcardLinkClass}
-                      >
-                        <span className="shrink-0 font-mono text-label whitespace-nowrap text-ink-muted">
-                          {tape.catalog}
-                        </span>
-                        {/* One unbreakable Turkish word must wrap, not leave the panel */}
-                        <span className="min-w-0 wrap-anywhere">{tape.title}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </nav>
-          </Popover.Content>
-        </Popover.Portal>
-      </Popover.Root>
-
-      {/* From lg (all five fit there): the sections unfold out of the dock on hover or keyboard focus (dock.css) */}
-      <div className="dock-links hidden lg:grid">
-        <ul className="flex">
-          {listedSections.map((id) => (
-            <li key={id}>
-              <a
-                href={`#${id}`}
-                aria-current={id === section ? "location" : undefined}
-                className={`relative isolate ${pillClass} aria-[current=location]:text-ink`}
-              >
-                {id === section && (
-                  // One marker that glides from section to section, so the eye follows the change
-                  <m.span
-                    layoutId="dock-active"
-                    className="absolute inset-0 -z-10 rounded-full bg-paper"
-                  />
-                )}
-                <PixelSprite
-                  grid={dockIcons[id]}
-                  palette={dockIconPalette}
-                  className="dock-icon w-3"
-                />
-                {nav[id]}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
+                {globeFrames.map((grid, index) => (
+                  <g key={index} data-on={index === 0 ? "" : undefined}>
+                    <PixelLayer grid={grid} palette={globePalette} />
+                  </g>
+                ))}
+              </svg>
+            </span>
+            <span className="dock-label">{dock.intro}</span>
+          </a>
+        </li>
+        {listedSections.map((id) => (
+          <li key={id}>
+            <a
+              href={`#${id}`}
+              aria-current={id === section ? "location" : undefined}
+              className={`dock-link ${pillClass}`}
+            >
+              {id === section && marker}
+              <PixelSprite
+                grid={dockIcons[id]}
+                palette={dockIconPalette}
+                className="dock-icon w-3"
+              />
+              <span className="dock-label">{nav[id]}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
 
       <Popover.Root>
         {/* The visible time leads the name, so voice users can say what they see (WCAG 2.5.3) */}
-        <Popover.Trigger className={`shrink-0 ${pillClass}`}>
+        <Popover.Trigger
+          className={`dock-clock shrink-0 font-mono text-label tracking-wide max-md:hidden ${pillClass}`}
+        >
           <span>
             {home?.short} {home && clockTime(home.timeZone)}
           </span>
@@ -259,9 +194,9 @@ export function Dock({ locale, labels, languageSwitch, dock, nav, tapes }: DockP
             sideOffset={12}
             collisionPadding={16}
             aria-labelledby="clock-heading"
-            className="jcard z-(--z-indicator) rounded-md border border-line bg-paper p-4 text-ink shadow-overlay"
+            className="dock-popover z-(--z-indicator) rounded-md border border-line bg-paper p-4 text-ink shadow-overlay"
           >
-            <p id="clock-heading" className="font-mono text-label tracking-wide uppercase">
+            <p id="clock-heading" className="font-display text-body font-bold">
               {dock.clock.heading}
             </p>
             <ul className="mt-3 flex flex-col gap-2">

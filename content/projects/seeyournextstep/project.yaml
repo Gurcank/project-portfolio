@@ -8,6 +8,7 @@ respectful: false
 links:
   live: https://seeyournextstep.vercel.app
   source: https://github.com/Gurcank/project-SeeYourNextStep
+favicon: ./media/favicon.svg
 cover:
   image: ./media/cover.jpg
   alt:

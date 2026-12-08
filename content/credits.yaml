@@ -1,50 +1,32 @@
 # Credits (SPEC §9, §14.5): every font, photo and outside image on the site, with its source and licence.
-# Links checked 2026-11-22 (v2 fonts 2026-11-27); font designers as listed in google/fonts METADATA.pb. The build fails if a font in lib/fonts.ts or the Atatürk portrait has no entry.
+# Links checked 2026-11-22 (v10 fonts 2026-12-07); font designers as listed in google/fonts METADATA.pb. The build fails if a font in lib/fonts.ts or the Atatürk portrait has no entry.
 - kind: font
-  name: Bricolage Grotesque
-  author: Mathieu Triay
-  source: https://fonts.google.com/specimen/Bricolage+Grotesque
+  name: Fraunces
+  author: Undercase Type, Phaedra Charles, Flavia Zimbardi
+  source: https://fonts.google.com/specimen/Fraunces
   license: SIL OFL 1.1
-  licenseUrl: https://github.com/google/fonts/blob/main/ofl/bricolagegrotesque/OFL.txt
+  licenseUrl: https://github.com/google/fonts/blob/main/ofl/fraunces/OFL.txt
   usedFor:
-    tr: Başlıklar ve kaset sırtları
-    en: Headings and tape spines
+    tr: Başlıklar, italik vurgu ve kaset sırtları
+    en: Headings, the italic accent and tape spines
 - kind: font
-  name: Instrument Serif
-  author: Rodrigo Fuenzalida, Jordan Egstad
-  source: https://fonts.google.com/specimen/Instrument+Serif
+  name: Atkinson Hyperlegible Next
+  author: Braille Institute, Applied Design Works, Elliott Scott, Megan Eiswerth, Letters From Sweden
+  source: https://fonts.google.com/specimen/Atkinson+Hyperlegible+Next
   license: SIL OFL 1.1
-  licenseUrl: https://github.com/google/fonts/blob/main/ofl/instrumentserif/OFL.txt
-  usedFor:
-    tr: Başlıktaki italik vurgu
-    en: Italic accent in headings
-- kind: font
-  name: Instrument Sans
-  author: Rodrigo Fuenzalida, Jordan Egstad
-  source: https://fonts.google.com/specimen/Instrument+Sans
-  license: SIL OFL 1.1
-  licenseUrl: https://github.com/google/fonts/blob/main/ofl/instrumentsans/OFL.txt
+  licenseUrl: https://github.com/google/fonts/blob/main/ofl/atkinsonhyperlegiblenext/OFL.txt
   usedFor:
     tr: Gövde metni
     en: Body text
 - kind: font
-  name: Fragment Mono
-  author: Wei Huang, URW Design Studio
-  source: https://fonts.google.com/specimen/Fragment+Mono
+  name: Geist Mono
+  author: Andrés Briganti, Mateo Zaragoza, Guillermo Rauch, Evil Rabbit, José Rago, Facundo Santana
+  source: https://fonts.google.com/specimen/Geist+Mono
   license: SIL OFL 1.1
-  licenseUrl: https://github.com/google/fonts/blob/main/ofl/fragmentmono/OFL.txt
+  licenseUrl: https://github.com/google/fonts/blob/main/ofl/geistmono/OFL.txt
   usedFor:
-    tr: Etiketler ve süreler
-    en: Labels and durations
-- kind: font
-  name: Caveat
-  author: Impallari Type
-  source: https://fonts.google.com/specimen/Caveat
-  license: SIL OFL 1.1
-  licenseUrl: https://github.com/google/fonts/blob/main/ofl/caveat/OFL.txt
-  usedFor:
-    tr: Post-it'ler ve el yazısı etiketler
-    en: Sticky notes and handwritten labels
+    tr: Künye ve dosya etiketleri
+    en: Credits and file labels
 - kind: font
   name: Kalam
   author: Indian Type Foundry
@@ -52,8 +34,8 @@
   license: SIL OFL 1.1
   licenseUrl: https://github.com/google/fonts/blob/main/ofl/kalam/OFL.txt
   usedFor:
-    tr: Kenar notları
-    en: Margin notes
+    tr: Kenar notları, post-itler ve kaset etiketleri
+    en: Margin notes, sticky notes and tape labels
 - kind: photo
   name: Mustafa Kemal Atatürk, 1922
   author: Agence Meurisse · Bibliothèque nationale de France
@@ -95,8 +77,8 @@
   license: CC0 1.0
   licenseUrl: https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md
   usedFor:
-    tr: Hakkımda'daki araç logoları (tek renk)
-    en: Tool logos in About (one colour)
+    tr: Hakkımda'daki araç logoları ve GitHub işareti (tek renk)
+    en: Tool logos in About and the GitHub mark (one colour)
 - kind: ai
   name: Claude
   author: Anthropic

@@ -54,11 +54,13 @@ test.describe("hero desk", () => {
     });
   }
 
-  test("plays once, then rests: no animation left running", async ({ page }) => {
+  // v10 (user: "küçük hareketler ekle"): typing, the caret, the chair, the leaves and the cloud loop
+  // slowly; the footer's pause control (D7) stops every one of them
+  test("its small loops stop when motion is paused", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
     await expect(desk(page)).toBeVisible({ timeout: 8000 });
-    await page.waitForTimeout(4500);
+    await page.getByRole("button", { name: "Hareketi durdur" }).click();
     const running = await page.evaluate(() =>
       document
         .getAnimations()
@@ -100,7 +102,9 @@ test.describe("hero desk", () => {
     await page.goto("/");
     await expect(desk(page)).toBeVisible({ timeout: 8000 });
     await expect(desk(page)).toHaveAttribute("aria-hidden", "true");
-    // Measure the scene at rest: axe reads a fading-in notification as a low-contrast blend
+    // Measure the scene at rest (v10: its loops paused): axe reads a fading-in notification as a
+    // low-contrast blend
+    await page.getByRole("button", { name: "Hareketi durdur" }).click();
     await expect(page.locator(".desk-notification")).toHaveCSS("opacity", "1", { timeout: 8000 });
     await expect
       .poll(

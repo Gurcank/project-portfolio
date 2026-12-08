@@ -1,6 +1,7 @@
 "use client";
 
 import "@/components/case-study/overlay.css";
+import { useScroll } from "motion/react";
 import * as m from "motion/react-m";
 import { Dialog } from "radix-ui";
 import {
@@ -11,6 +12,7 @@ import {
   useState,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
+  type RefObject,
 } from "react";
 
 import { TapeProgress } from "@/components/case-study/TapeProgress";
@@ -21,7 +23,7 @@ import { ExperienceBoundary } from "@/components/experience/ExperienceBoundary";
 import { Emphasis } from "@/components/markdown/Emphasis";
 import { trackCaseStudyOpen, type CaseStudySource } from "@/lib/analytics";
 import { markOpenSource, ROUTE_EVENT, useLocationHash } from "@/lib/case-study-route";
-import type { Project, ProjectCover, SiteCopy } from "@/lib/content";
+import type { Project, SiteCopy } from "@/lib/content";
 import { fillTemplate, projectFromHash } from "@/lib/hash-route";
 
 export type OverlayStudy = {
@@ -35,10 +37,10 @@ export type OverlayStudy = {
   highlights: { hardest: string; useful: string; learned: string };
   readingTime: string;
   links: Project["links"];
+  /** v10: the live site's own icon, when the project has one */
+  favicon?: string;
   next: { slug: string; title: string };
   tracks: { id: string; title: string }[];
-  /** Printed on the tape that plays in the deck (V2b) */
-  cover?: ProjectCover["image"];
 };
 
 type CaseStudyOverlayProps = {
@@ -58,20 +60,68 @@ function currentDepth(): number {
   return typeof depth === "number" ? depth : 0;
 }
 
-const STRING_PATH =
-  "M0 13 C 6 3, 12 3, 18 11 S 30 21, 36 12 S 48 1, 54 11 S 66 22, 72 12 S 84 2, 90 10 S 98 16, 100 12";
-
-/** The "next tape" string (v9): decoration over the link text, drawn with the path's own length. */
-function NextString({ layer }: { layer: "back" | "front" }) {
+/*
+ * The "next tape" cord (v9 string; v10, user 2026-12-07: "sıradaki kasetin ipini düzelt, hover'ı
+ * düzelt"). Two drawings that meet at the arrow's tail: the cord under the words, stretched to their
+ * width (it sags between the ends, both ends at the same height), and the arrow itself, which the cord
+ * winds round once, behind the shaft and back in front, before it ends in a knot. Only there does it pass
+ * behind anything, so over and under is drawn with two paths, not a mask. Both share the 24-unit height.
+ */
+function NextCord() {
   return (
     <svg
       aria-hidden="true"
       focusable="false"
       viewBox="0 0 100 24"
       preserveAspectRatio="none"
-      className={`case-next-string case-next-string-${layer}`}
+      className="case-next-cord"
     >
-      <path d={STRING_PATH} pathLength={1} vectorEffect="non-scaling-stroke" />
+      <path className="case-next-twist" d="M0 18 C 22 23.5, 70 23.5, 100 18" />
+      <path className="case-next-strand" d="M0 18 C 22 23.5, 70 23.5, 100 18" />
+    </svg>
+  );
+}
+
+function NextArrow() {
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 40 24" className="case-next-arrow">
+      {/* Behind the shaft: the part of the turn that goes round the back */}
+      <path
+        className="case-next-twist case-next-twist-back"
+        d="M12 6 C 14 2, 18 4, 17 12 C 16.5 16, 16 19, 19 20"
+      />
+      <path className="case-next-shaft" d="M2 12 H34 M27 5 L35 12 L27 19" />
+      {/* In front: up over the shaft, then out from under it to the knot */}
+      <path className="case-next-twist" d="M0 18 C 6 18, 10 16, 12 6" />
+      <path className="case-next-strand" d="M0 18 C 6 18, 10 16, 12 6" />
+      <path className="case-next-twist" d="M19 20 C 22 21, 24 19.5, 26.5 21" />
+      <circle className="case-next-knot" cx="27.5" cy="21" r="2.4" />
+      <path className="case-next-twist" d="M29 22 L32 23.5" />
+    </svg>
+  );
+}
+
+/** v10: how far through the case study the reader is, as a thin line along the bar's bottom edge. */
+function BarProgress({ containerRef }: { containerRef: RefObject<HTMLElement | null> }) {
+  const { scrollYProgress } = useScroll({ container: containerRef });
+  return (
+    <m.span
+      aria-hidden="true"
+      className="case-study-progress"
+      style={{ scaleX: scrollYProgress }}
+    />
+  );
+}
+
+/** v10: a small globe for a live site with no icon of its own */
+function GlobeMark() {
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 16 16" className="case-link-icon">
+      <circle cx="8" cy="8" r="6.5" className="case-link-globe" />
+      <path
+        d="M1.5 8 H14.5 M8 1.5 C4.5 5 4.5 11 8 14.5 M8 1.5 C11.5 5 11.5 11 8 14.5"
+        className="case-link-globe"
+      />
     </svg>
   );
 }
@@ -226,25 +276,33 @@ export function CaseStudyOverlay({
                   onPointerMove={onSheetMove}
                   onPointerUp={onSheetUp}
                   onPointerCancel={onSheetUp}
-                  className={`case-study-bar sticky top-0 z-(--z-nav) flex items-center justify-between gap-4 px-(--gutter) py-3 ${cassetteSurface[study.color]}`}
+                  className={`case-study-bar sticky top-0 z-(--z-nav) flex items-center gap-4 px-(--gutter) py-1 ${cassetteSurface[study.color]}`}
                 >
                   {/* Phones: the grab handle that says the sheet pulls down */}
                   <span aria-hidden="true" className="case-study-handle" />
-                  <span className="font-mono text-label tracking-wide">{study.catalog}</span>
                   <ExperienceBoundary name="tape-progress">
                     <TapeProgress
                       slug={study.slug}
                       color={study.color}
                       catalog={study.catalog}
                       title={study.title}
-                      image={study.cover}
                       playing={active === study.slug}
+                      containerRef={panelRef}
+                    />
+                  </ExperienceBoundary>
+                  {/* v10 (user: "nav bar çok büyük, incelt"): "now playing" moved up from the corner of
+                      the screen into the bar, beside the deck */}
+                  <ExperienceBoundary name="track-indicator">
+                    <TrackIndicator
+                      slug={study.slug}
+                      tracks={study.tracks}
+                      template={nowLabel}
                       containerRef={panelRef}
                     />
                   </ExperienceBoundary>
                   {/* v9 (user: "el işiyle yapılmış bir şey gibi olsun"): "Kapat" in magazine-cut
                       letters on a taped scrap of paper, a torn paper cross; " (Esc)" is still read */}
-                  <span className="collage-tape">
+                  <span className="collage-tape ml-auto shrink-0">
                     <button type="button" onClick={close} className="collage-btn case-close">
                       <CutoutWord text={closeWord} />
                       <span className="sr-only">{labels.close.slice(closeWord.length)}</span>
@@ -253,6 +311,7 @@ export function CaseStudyOverlay({
                       </span>
                     </button>
                   </span>
+                  <BarProgress containerRef={panelRef} />
                 </div>
 
                 {/* <article>, not <div>: it scopes the header and footer below to the case study; otherwise
@@ -268,7 +327,7 @@ export function CaseStudyOverlay({
                     <Dialog.Title
                       ref={titleRef}
                       tabIndex={-1}
-                      className="font-display text-display font-black tracking-tight wrap-anywhere font-stretch-condensed focus:outline-none lg:col-span-12"
+                      className="font-display text-display font-black tracking-tight wrap-anywhere focus:outline-none lg:col-span-12"
                     >
                       {study.title}
                     </Dialog.Title>
@@ -297,9 +356,26 @@ export function CaseStudyOverlay({
                                   data-link={kind}
                                   className="case-link inline-flex min-h-12 items-center gap-3 px-4 font-mono text-label tracking-wide uppercase"
                                 >
-                                  <span aria-hidden="true" className="case-link-mark">
-                                    {kind === "live" ? "●" : "</>"}
-                                  </span>
+                                  {/* v10 (user: "linklere sitelerin ikonlarını ekle"): the live site's
+                                      own favicon (a globe when it has none), GitHub's mark for the code */}
+                                  {kind === "source" ? (
+                                    <span
+                                      aria-hidden="true"
+                                      className="case-link-icon case-link-mask"
+                                      style={{ ["--logo" as string]: "url(/icons/github.svg)" }}
+                                    />
+                                  ) : study.favicon ? (
+                                    // eslint-disable-next-line @next/next/no-img-element -- a tiny SVG icon: next/image adds nothing
+                                    <img
+                                      src={study.favicon}
+                                      alt=""
+                                      width={20}
+                                      height={20}
+                                      className="case-link-icon"
+                                    />
+                                  ) : (
+                                    <GlobeMark />
+                                  )}
                                   {label}
                                   <span aria-hidden="true">↗</span>
                                   <span className="sr-only"> {labels.newTab}</span>
@@ -340,30 +416,20 @@ export function CaseStudyOverlay({
                   </header>
 
                   <div className="pt-12">{panels[study.slug]}</div>
-                  <ExperienceBoundary name="track-indicator">
-                    <TrackIndicator
-                      slug={study.slug}
-                      tracks={study.tracks}
-                      template={nowLabel}
-                      containerRef={panelRef}
-                    />
-                  </ExperienceBoundary>
 
                   <footer className="mt-24 flex flex-col gap-4 border-t border-line pt-8 md:flex-row md:items-center md:justify-between">
-                    {/* v9 (user: "ipler dolaşsın harflerin etrafında"): a string in the tape's colour
-                        winds over and under the words, drawn once as it comes into view. No hover
-                        change and the plain arrow cursor (user: "pointer'da hover efekti oluşuyor") */}
+                    {/* v9 string; v10 cord (NextCord, NextArrow): under the words, round the arrow, a
+                        knot. Hover pulls it taut as the words and arrow slide on (overlay.css) */}
                     <a
                       href={`#${study.next.slug}`}
                       data-case-source="next"
-                      className="case-next relative self-start font-display text-h3 font-black font-stretch-condensed"
+                      className="case-next relative inline-flex items-end gap-2 self-start font-display text-h3 font-black"
                     >
-                      <NextString layer="back" />
-                      <span className="relative">
+                      <NextCord />
+                      <span className="case-next-text">
                         {fillTemplate(labels.next, { project: study.next.title })}
-                        <span aria-hidden="true"> →</span>
                       </span>
-                      <NextString layer="front" />
+                      <NextArrow />
                     </a>
                     {/* v9: a friendship bracelet, one letter bead per character */}
                     <button

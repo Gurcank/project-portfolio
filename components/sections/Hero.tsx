@@ -48,40 +48,48 @@ export function Hero({ name, copy, locale }: HeroProps) {
     <section
       id="top"
       aria-labelledby="hero-name"
-      className="relative mx-auto max-w-page px-(--gutter) pt-6 pb-24 md:pt-24 md:pb-32 lg:pb-48 xl:pt-32"
+      className="relative mx-auto max-w-page px-(--gutter) pt-2 pb-24 md:pt-12 md:pb-32 lg:pb-48 xl:pt-16"
     >
-      {/* v6 (user: "sanki bir classified dosyada yazıyormuş gibi"); v7 ("dosya kalsın, siteye uygun yap"):
-          the label as a classified file in the room's own language: page paper with pixel corners, a
-          pixel paperclip, a notched tab, typed fields and a perforated stamp like the place stamps. The tab and the stamp are decoration; the
-          three facts are a description list, so they still read first and plainly, field by field */}
-      <div className="dossier relative max-w-prose">
-        <PixelSprite grid={paperclip} palette={paperclipPalette} className="dossier-clip" />
+      {/* v6 (user: "classified bir dosya"); v10 ("tam bir dosya olarak yap, çapraz dursun, sarı, sol alt
+          ekran dışında"): a real manila folder lying across the top of the page. The back flap rises above
+          the front with its tab, a few sheets and a paperclip peek out, the front flap carries the typed
+          form. The folder is turned and runs off the left edge; the form keeps its own padding, so the
+          three facts always sit on screen. Tab, sheets and stamp are decoration; the facts are a
+          description list, so they still read first and plainly, field by field */}
+      <div className="dossier">
+        <span aria-hidden="true" className="dossier-back" />
         <span
           aria-hidden="true"
           className="dossier-tab font-mono text-label tracking-wide uppercase"
         >
           {copy.dossier.tab}
         </span>
-        <span aria-hidden="true" className="dossier-stamp font-mono tracking-wide uppercase">
-          {copy.dossier.stamp}
-        </span>
-        <dl className="dossier-fields font-mono text-label tracking-wide text-ink uppercase">
-          {labelParts.map((part, index) => (
-            <div key={part.text} className="flex flex-wrap gap-x-3 gap-y-1">
-              <dt className="dossier-field text-ink-muted">{copy.dossier.fields[index]}</dt>
-              <dd className="inline-flex items-center gap-2">
-                {part.status && <span aria-hidden="true" className="size-2 rounded-full bg-pine" />}
-                {index === 0 ? <RoleText text={part.text} locale={locale} /> : part.text}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <span aria-hidden="true" className="dossier-sheets" />
+        <PixelSprite grid={paperclip} palette={paperclipPalette} className="dossier-clip" />
+        <div className="dossier-front">
+          <span aria-hidden="true" className="dossier-stamp font-mono tracking-wide uppercase">
+            {copy.dossier.stamp}
+          </span>
+          <dl className="dossier-fields font-mono text-label tracking-wide text-ink uppercase">
+            {labelParts.map((part, index) => (
+              <div key={part.text} className="flex flex-wrap gap-x-3 gap-y-1">
+                <dt className="dossier-field">{copy.dossier.fields[index]}</dt>
+                <dd className="inline-flex items-center gap-2 font-bold">
+                  {part.status && (
+                    <span aria-hidden="true" className="size-2 rounded-full bg-pine" />
+                  )}
+                  {index === 0 ? <RoleText text={part.text} locale={locale} /> : part.text}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
 
       <h1
         id="hero-name"
         // wrap-anywhere: a surname longer than the narrowest column breaks instead of pushing the page sideways
-        className="mt-4 font-display text-display font-black tracking-tight wrap-anywhere font-stretch-condensed md:mt-8"
+        className="mt-6 font-display text-display font-black tracking-tight wrap-anywhere md:mt-12"
       >
         {name}
       </h1>
@@ -92,7 +100,7 @@ export function Hero({ name, copy, locale }: HeroProps) {
 
       {/* V3 "who am I": the pixel portrait is the one pixel piece shown on every screen size (SPEC §8),
           because it stands for the person, not the room. Decorative: the sentences say who it is */}
-      <div className="mt-4 flex max-w-prose items-start gap-4 md:mt-12 md:gap-6 lg:max-w-3/5 xl:max-w-prose">
+      <div className="mt-4 flex max-w-prose items-start gap-4 md:mt-12 md:gap-6 lg:max-w-3/5">
         <PixelSprite
           grid={avatarPortrait}
           palette={avatarPalette}
@@ -111,7 +119,7 @@ export function Hero({ name, copy, locale }: HeroProps) {
       <div className="relative mt-4 flex flex-wrap gap-4 md:mt-12">
         <a
           href="#contact"
-          className="cta-key inline-flex min-h-12 items-center gap-3 px-6 font-mono text-label tracking-wide uppercase"
+          className="cta-key inline-flex min-h-12 items-center gap-3 px-6 font-medium"
         >
           <PixelSprite
             grid={envelopeClosed}

@@ -1,70 +1,42 @@
-import {
-  Bricolage_Grotesque,
-  Caveat,
-  Fragment_Mono,
-  Instrument_Sans,
-  Instrument_Serif,
-  Kalam,
-} from "next/font/google";
+import { Atkinson_Hyperlegible_Next, Fraunces, Geist_Mono, Kalam } from "next/font/google";
 
 /*
- * v2 type (SPEC §8): Bricolage Grotesque for headings and the cassette spines (its width axis narrows to
- * 75%), Instrument Serif Italic for each heading's one accent word, Instrument Sans for body text,
- * Fragment Mono for labels. All first-screen faces are preloaded (ADR-15): without preload the hero
- * reflowed when they arrived (mobile Lighthouse CLS 0.177 in D1). Caveat sits far below the fold, so it
- * stays lazy. v9: Kalam, a pen hand with uneven strokes, for the margin notes (user: "elle not almışım
- * gibi"); also lazy, and only the regular weight.
+ * v10 type (user, 2026-12-07: "kolay okunacak şekilde"): four families instead of six.
+ * Fraunces' soft axis gives headings the warmth of a 70s record label, and its italic replaces the
+ * separate accent serif. Atkinson Hyperlegible Next was drawn for legibility, which is the brief for
+ * body text. Geist Mono is kept for the few labels that are data (file fields, credits, clock).
+ * Kalam is the one hand for notes, post-its and tape labels; it sits below the fold, so it stays lazy.
+ * First-screen faces are preloaded (ADR-15): without preload the hero reflowed when they arrived.
  */
-export const bricolage = Bricolage_Grotesque({
+export const fraunces = Fraunces({
   subsets: ["latin", "latin-ext"],
-  axes: ["wdth"],
-  variable: "--font-bricolage",
+  axes: ["SOFT", "opsz"],
+  style: ["normal", "italic"],
+  variable: "--font-fraunces",
   display: "swap",
 });
 
-export const instrumentSerif = Instrument_Serif({
+export const atkinson = Atkinson_Hyperlegible_Next({
   subsets: ["latin", "latin-ext"],
-  weight: "400",
-  style: "italic",
-  variable: "--font-instrument-serif",
+  style: ["normal", "italic"],
+  variable: "--font-atkinson",
   display: "swap",
 });
 
-export const instrumentSans = Instrument_Sans({
+export const geistMono = Geist_Mono({
   subsets: ["latin", "latin-ext"],
-  variable: "--font-instrument-sans",
+  variable: "--font-geist-mono",
   display: "swap",
-});
-
-export const fragmentMono = Fragment_Mono({
-  subsets: ["latin", "latin-ext"],
-  weight: "400",
-  variable: "--font-fragment-mono",
-  display: "swap",
-});
-
-export const caveat = Caveat({
-  subsets: ["latin", "latin-ext"],
-  variable: "--font-caveat",
-  display: "swap",
-  preload: false,
 });
 
 export const kalam = Kalam({
   subsets: ["latin", "latin-ext"],
-  weight: "400",
+  weight: ["400", "700"],
   variable: "--font-kalam",
   display: "swap",
   preload: false,
 });
 
-export const fontVariables = [
-  bricolage,
-  instrumentSerif,
-  instrumentSans,
-  fragmentMono,
-  caveat,
-  kalam,
-]
+export const fontVariables = [fraunces, atkinson, geistMono, kalam]
   .map((font) => font.variable)
   .join(" ");

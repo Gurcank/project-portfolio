@@ -6,7 +6,8 @@ import { expect, test, type Page } from "./fixtures";
 const playerTape = ".case-study-panel [data-deck] [data-cassette]";
 const coverTape = (slug: string) => `#cassette-${slug} ~ .shelf-card [data-cassette]`;
 // The tape in the deck: 80px on phones (w-20), 112px from md (w-28)
-const DECK_TAPE = { phone: 80, wide: 112 };
+// v10 (user: "nav bar çok büyük, incelt"): one small deck at every width
+const DECK_TAPE = { phone: 64, wide: 64 };
 
 /**
  * Width of the player's tape on every frame for `ms` from the moment it first appears (up to 5 s of

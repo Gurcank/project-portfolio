@@ -85,7 +85,6 @@ export const worstCopy: SiteCopy = {
     // 59 characters, limit 60
     desk: {
       notification: "Vercel · Production deployment ready",
-      cursor: "Claude Opus",
       board: [
         "Önce sorun, sonra da çözüm",
         "Kaynağı yoksa yayın da yok",
@@ -97,6 +96,7 @@ export const worstCopy: SiteCopy = {
         "> portfolyoyu güncelle lütfen",
         "✓ 196 testin hepsi geçti",
       ],
+      thinking: "Düşünüyor, az kaldı…", // 20, the limit
       egg: "hire gurcan karadag ✓",
     },
     dossier: { tab: "GİZLİ DOSYA", stamp: "ÇOK GİZLİ", fields: ["ROL", "KONUM", "DURUM"] },
@@ -135,6 +135,12 @@ export const worstCopy: SiteCopy = {
   // 89 characters, limit 90
   principlesOpening:
     "Ne yaptığımdan çok, belirsizlik içinde nasıl karar verdiğim ve neden vazgeçtiğim anlatır.",
+  // 16 characters each, the limit
+  principleLabels: {
+    when: "Hangi durumlarda",
+    action: "Ne yapıyorum ben",
+    proof: "Kanıt kasetleri:",
+  },
   about: {
     // ~118 words as read (limit 120); four chips, one of them two words with a dotless ı
     story:
@@ -156,11 +162,13 @@ export const worstCopy: SiteCopy = {
           name: "İstanbul Okan Üniversitesi, Bilişim Sistemleri ve Teknolojileri",
           place: "Kuşadası üzerinden İstanbul",
           dates: "Eylül 2023 – Haziran 2027",
+          code: "ADB",
         },
         {
           name: "Erasmus+ Łódź Teknik Üniversitesi",
           place: "Łódź, Polonya",
           dates: "Ekim 2026 – Şubat 2027",
+          code: "LCJ",
         },
       ],
       fields: ["NEREDEYDİM", "NE OKUDUM", "NE ZAMANDI"],
@@ -230,11 +238,10 @@ export const worstCopy: SiteCopy = {
       github: "GitHub",
     },
     cassette: { open: "{project} kasetinin case study'sini aç", pill: "▶ Hemen aç" },
-    indicator: { current: "Şu an buradasın: {section}", contents: "Bütün içindekiler listesi" },
+    indicator: { current: "Şu an buradasın: {section}" },
     // Schema limits: label 60, heading 3 words, name 20, short 4, note 40
     dock: {
       label: "Sitenin bütün bölümleri",
-      top: "En başa dön",
       intro: "Giriş ekranı",
       clock: {
         label: "Yerel saat: İstanbul ile Łódź, iki şehrin şu anki saati",

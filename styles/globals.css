@@ -10,6 +10,16 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /* v10: Fraunces' soft axis rounds the terminals: warm like a 70s record label, never sharp. Optical
+     size follows the font size, so the giant name gets the display cut and small headings the text cut */
+  .font-display,
+  .font-accent {
+    font-variation-settings:
+      "SOFT" 100,
+      "WONK" 0;
+    font-optical-sizing: auto;
+  }
+
   /*
    * Day → night (v2, SPEC §8). A section names its time of day and re-points the working colours, so its
    * ground and its text change together, in the HTML itself: no script, and a screenshot shows the whole

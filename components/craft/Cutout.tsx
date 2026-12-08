@@ -78,3 +78,56 @@ export function CutoutLead({ text }: { text: string }) {
     </>
   );
 }
+
+/*
+ * v10 (user: "linklere sitelerin ikonlarını ekle"): the contact labels lead with the site's mark on a
+ * scrap of paper instead of a cut-out letter. The envelope and the "in" are drawn here: LinkedIn's logo
+ * is not in Simple Icons (checked 2026-12-07, simple-icons 16.38.1: no linkedin.svg), so it is a plain
+ * lowercase "in" of our own, not LinkedIn's artwork. GitHub's mark comes from Simple Icons (CC0, credits).
+ */
+const SCRAP_ICONS = {
+  mail: (
+    <svg viewBox="0 0 16 16" className="cutout-icon-mark">
+      <rect
+        x="1.5"
+        y="3.5"
+        width="13"
+        height="9"
+        rx="1"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <path d="M2 4.5 L8 9 L14 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  ),
+  linkedin: (
+    <svg viewBox="0 0 16 16" className="cutout-icon-mark">
+      <circle cx="3.7" cy="3.4" r="1.5" fill="currentColor" />
+      <rect x="2.5" y="6" width="2.4" height="7.5" fill="currentColor" />
+      <path
+        d="M7 6h2.3v1.1c.5-.8 1.4-1.3 2.5-1.3 1.9 0 2.7 1.2 2.7 3.2v4.5h-2.4V9.6c0-1-.4-1.6-1.3-1.6-.9 0-1.5.6-1.5 1.7v3.8H7z"
+        fill="currentColor"
+      />
+    </svg>
+  ),
+  github: <span className="cutout-icon-mark cutout-icon-github" />,
+} as const;
+
+/** A collage label led by a site's mark on its own scrap of paper; the text is plain and read as is. */
+export function CutoutIcon({ icon, text }: { icon: keyof typeof SCRAP_ICONS; text: string }) {
+  const paper = { mail: 1, linkedin: 2, github: 0 }[icon];
+  return (
+    <span className="cutout-lead">
+      <span
+        aria-hidden="true"
+        className="cutout-letter cutout-icon"
+        data-paper={paper}
+        data-face={0}
+      >
+        {SCRAP_ICONS[icon]}
+      </span>
+      {text}
+    </span>
+  );
+}

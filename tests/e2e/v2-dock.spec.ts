@@ -13,16 +13,18 @@ async function scrollToSection(page: Page, id: string) {
 }
 
 test.describe("dock", () => {
-  test("there from the first screen (v3), named Intro on the hero; the globe leads back to the top", async ({
+  // v10: Giriş is the first link (the globe), marked on the hero; "Şu an" and its menu are gone
+  test("there from the first screen (v3); Giriş, the globe, leads back to the top", async ({
     page,
   }) => {
     await page.goto("/");
     await expect(dock(page)).toBeVisible();
-    await expect(page.locator(".section-indicator")).toContainText("Şu an: Giriş");
+    const intro = dock(page).getByRole("link", { name: "Giriş" });
+    await expect(intro).toHaveAttribute("aria-current", "location");
     await expect(dock(page).getByRole("link", { name: "Switch to English" })).toBeVisible();
     await scrollToSection(page, "work");
     await expect(dock(page)).toBeVisible();
-    await dock(page).getByRole("link", { name: "Başa dön" }).click();
+    await intro.click();
     await expect(page).toHaveURL(/#top$/);
   });
 
@@ -49,11 +51,11 @@ test.describe("dock", () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
     await scrollToSection(page, "about");
-    const about = dock(page).locator('.dock-links a[href="#about"]');
-    await dock(page).getByRole("link", { name: "Başa dön" }).focus();
+    const about = dock(page).locator('ul a[href="#about"]');
+    await dock(page).getByRole("link", { name: "Giriş" }).focus();
     await expect(about).toBeVisible();
     await expect(about).toHaveAttribute("aria-current", "location");
-    await expect(dock(page).locator('.dock-links a[href="#contact"]')).toBeVisible();
+    await expect(dock(page).locator('ul a[href="#contact"]')).toBeVisible();
   });
 
   test("the clock shows both cities with a 24-hour time", async ({ page }) => {
@@ -75,7 +77,8 @@ test.describe("dock", () => {
     await page.goto("/en");
     await scrollToSection(page, "work");
     const en = page.getByRole("navigation", { name: "Sections" });
-    await expect(en.getByRole("link", { name: "Back to top" })).toBeVisible();
+    await expect(en.getByRole("link", { name: "Intro" })).toBeVisible();
+    await expect(en.getByRole("link", { name: "Projects" })).toBeAttached();
     await expect(en.getByRole("button", { name: /Local time/ })).toHaveAccessibleName(
       /^IST \d{2}:\d{2} · Local time: Istanbul and Łódź$/,
     );
@@ -85,7 +88,9 @@ test.describe("dock", () => {
     page,
   }) => {
     const globe = page.locator(".dock-globe");
-    const frame = () => globe.getAttribute("data-frame");
+    // v10: 32 frames, the shown one marked data-on
+    const frame = () =>
+      globe.evaluate((el) => String([...el.children].findIndex((g) => g.hasAttribute("data-on"))));
     const shown = () =>
       globe.evaluate(
         (el) =>
@@ -94,7 +99,7 @@ test.describe("dock", () => {
           ).length,
       );
     await page.goto("/");
-    await expect(globe.locator(":scope > g")).toHaveCount(8);
+    await expect(globe.locator(":scope > g")).toHaveCount(32);
     expect(await shown()).toBe(1);
     await scrollToSection(page, "work");
     const early = await frame();
@@ -108,13 +113,22 @@ test.describe("dock", () => {
     await expect.poll(frame).toBe("0");
   });
 
-  test("phone: the menu opens from the dock with every section and tape", async ({ page }) => {
+  // v10: phones get the six links as icons (the J-card menu is gone), each a 40px target with its name
+  test("phone: every section is one tap away, as an icon with its name", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/");
-    await scrollToSection(page, "about");
-    await page.locator(".section-indicator").click();
-    const jcard = page.locator(".jcard");
-    await expect(jcard.locator('a[href^="#"]')).toHaveCount(5 + 7);
+    const links = dock(page).locator("ul > li > a");
+    await expect(links).toHaveCount(6);
+    for (const link of await links.all()) {
+      await expect(link).toBeVisible();
+      const box = (await link.boundingBox())!;
+      expect(box.width).toBeGreaterThanOrEqual(40);
+      expect(box.height).toBeGreaterThanOrEqual(40);
+      expect((await link.textContent())?.trim().length).toBeGreaterThan(0);
+    }
+    const box = (await dock(page).boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(375);
   });
 
   test("no serious or critical axe findings, closed and with the clock open", async ({ page }) => {
@@ -134,6 +148,6 @@ test.describe("dock", () => {
       .getByRole("button", { name: /Yerel saat/ })
       .click();
     await expect(page.getByRole("dialog", { name: "İki şehrim" })).toBeVisible();
-    expect(await scan(".dock", ".jcard")).toEqual([]);
+    expect(await scan(".dock", ".dock-popover")).toEqual([]);
   });
 });

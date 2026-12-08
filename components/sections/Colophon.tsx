@@ -56,10 +56,7 @@ export function Colophon({ heading, text, stats, credits, groups }: ColophonProp
         <DecorSlot name="colophon-right" side="right" at="bottom" />
         <DecorSlot name="colophon-low-right" side="right" />
         <div className="lg:col-span-6">
-          <h2
-            id="colophon-heading"
-            className="font-display text-h1 font-black font-stretch-condensed"
-          >
+          <h2 id="colophon-heading" className="font-display text-h1 font-black">
             <WaveText text={heading} />
           </h2>
           <p className="mt-8 max-w-prose text-lead">{text}</p>
@@ -73,9 +70,7 @@ export function Colophon({ heading, text, stats, credits, groups }: ColophonProp
                 <dt className="font-mono text-label tracking-wide text-ink-muted uppercase">
                   {stat.label}
                 </dt>
-                <dd className="font-display text-h1 leading-tight font-black font-stretch-condensed">
-                  {stat.value}
-                </dd>
+                <dd className="font-display text-h1 leading-tight font-black">{stat.value}</dd>
               </div>
             ))}
           </dl>

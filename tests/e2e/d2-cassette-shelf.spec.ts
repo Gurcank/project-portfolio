@@ -147,7 +147,11 @@ test.describe("shelf", () => {
       await expect(card).toBeVisible();
       expect(await card.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
     }
-    await expect(page.getByRole("banner").getByRole("link", { name: "Seçili işler" })).toBeHidden();
+    // v10: phones get the dock's links as icons (named for screen readers), not the J-card
+    const work = page.getByRole("banner").getByRole("link", { name: "Projeler" });
+    await expect(work).toBeVisible();
+    // The name stays for screen readers (sr-only, a hairline box), not on screen
+    expect((await work.locator(".dock-label").boundingBox())!.width).toBeLessThan(2);
   });
 
   test("desktop: the featured card shows by default, keyboard focus switches it", async ({
@@ -165,8 +169,6 @@ test.describe("shelf", () => {
     await page.locator("#cassette-erasmusmap").focus();
     await expect.poll(() => opacityOf("erasmusmap")).toBe("1");
     await expect.poll(() => opacityOf("atamap")).toBe("0");
-    await expect(
-      page.getByRole("banner").getByRole("link", { name: "Seçili işler" }),
-    ).toBeVisible();
+    await expect(page.getByRole("banner").getByRole("link", { name: "Projeler" })).toBeVisible();
   });
 });

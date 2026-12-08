@@ -1,6 +1,6 @@
 /*
- * Dock (V2, /animate). Every duration comes from tokens, so reduced motion and "pause motion" make each
- * change instant.
+ * Dock (V2, /animate; v10: one link per section, no menu). Every duration comes from tokens, so reduced
+ * motion and "pause motion" make each change instant.
  */
 
 @keyframes dock-in {
@@ -9,51 +9,62 @@
   }
 }
 
-/* It appears once the hero is behind the reader: a fade, so it doesn't jump into view. Never wider than
-   the screen minus both gutters */
+/* A fade on first paint, so it doesn't jump into view. Never wider than the screen minus both gutters */
 .dock {
   max-width: calc(100vw - var(--spacing) * 8);
   animation: dock-in var(--duration-base) var(--ease-out);
 }
 
-/* The sections unfold from zero width; a grid track animates where `width: auto` can't */
-.dock-links {
-  grid-template-columns: 0fr;
-  transition: grid-template-columns var(--duration-base) var(--ease-out);
+/* At the 320 reflow width seven 40-wide targets only fit edge to edge: the gaps go, the margins halve */
+@media (width < 22.5rem) {
+  .dock,
+  .dock > ul {
+    gap: 0;
+  }
+  .dock {
+    max-width: calc(100vw - var(--spacing) * 4);
+  }
 }
 
-.dock-links > ul {
-  min-width: 0;
-  overflow: hidden;
+.dock-link {
+  transition: color var(--duration-fast) var(--ease-out);
 }
 
-.dock:hover .dock-links,
-.dock:focus-within .dock-links {
-  grid-template-columns: 1fr;
+.dock-link:hover:not([aria-current="location"]) {
+  color: color-mix(in oklab, var(--color-paper) 70%, var(--color-ink));
+}
+
+.dock-link[aria-current="location"] {
+  color: var(--color-ink);
+}
+
+/* Phones: the icons alone (six fit in the thumb bar); the name stays for screen readers */
+@media (width < 64rem) {
+  .dock-link {
+    padding-inline: calc(var(--spacing) * 2);
+  }
+
+  .dock-label {
+    position: absolute;
+    width: var(--hairline);
+    height: var(--hairline);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .dock-icon {
   image-rendering: pixelated;
 }
 
-/* The active link is paper on ink: its icon turns ink with it */
-.dock-links [aria-current="location"] .dock-icon rect {
+/* The current link is paper on ink: its icon turns ink with it */
+.dock-link[aria-current="location"] .dock-icon rect,
+.dock-link[aria-current="location"] .dock-icon path {
   fill: var(--color-ink);
 }
 
-/* The globe (v4): one frame at a time. Dock.tsx picks the frame from the scroll position and holds
-   frame 0 when motion is reduced or paused */
-.dock-globe > g {
+/* The globe: one frame at a time; Dock.tsx moves the data-on mark as the page scrolls */
+.dock-globe > g:not([data-on]) {
   display: none;
-}
-
-.dock-globe[data-frame="0"] > g:nth-of-type(1),
-.dock-globe[data-frame="1"] > g:nth-of-type(2),
-.dock-globe[data-frame="2"] > g:nth-of-type(3),
-.dock-globe[data-frame="3"] > g:nth-of-type(4),
-.dock-globe[data-frame="4"] > g:nth-of-type(5),
-.dock-globe[data-frame="5"] > g:nth-of-type(6),
-.dock-globe[data-frame="6"] > g:nth-of-type(7),
-.dock-globe[data-frame="7"] > g:nth-of-type(8) {
-  display: inline;
 }

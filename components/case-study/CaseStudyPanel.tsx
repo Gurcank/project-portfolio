@@ -1,5 +1,6 @@
 import Image, { getImageProps } from "next/image";
 
+import { Cinema } from "@/components/case-study/Cinema";
 import { Tracklist } from "@/components/case-study/Tracklist";
 import { CaseStudyMarkdown } from "@/components/markdown/CaseStudyMarkdown";
 import type { ProjectView, SiteCopy } from "@/lib/content";
@@ -91,38 +92,24 @@ export function CaseStudyPanel({ project, labels }: CaseStudyPanelProps) {
       {/* v5: the product moving. Nothing downloads until the reader presses play (preload none); no
           autoplay, so reduced motion needs nothing extra. Muted and silent by nature: no captions track
           is needed, the visible caption says what it shows */}
-      {/* v8 (user: "videoya sinema gibi bir tema"); v9 ("perdeyi geliştir"): a small picture house.
-          A valance with a fringe, two velvet curtains gathered by gold cords, a spotlit screen, a stage
-          edge; the caption is the ticket stub */}
+      {/* v8 (user: "videoya sinema gibi bir tema"), v9, v10: a small picture house (Cinema) */}
       {video && (
-        <figure className="cinema flex flex-col items-center gap-4">
-          <span aria-hidden="true" className="cinema-valance" />
-          <span aria-hidden="true" className="cinema-curtain cinema-curtain-left" />
-          <span aria-hidden="true" className="cinema-curtain cinema-curtain-right" />
-          <div className="cinema-screen w-full">
-            <video
-              controls
-              muted
-              loop
-              playsInline
-              preload="none"
-              poster={poster}
-              width={960}
-              height={600}
-              aria-describedby={`${slug}-video-caption`}
-              className="aspect-16/10 w-full bg-ink"
-            >
-              <source src={video.src} type="video/webm" />
-            </video>
-          </div>
-          <figcaption id={`${slug}-video-caption`} className="cinema-ticket font-mono text-label">
-            <span aria-hidden="true" className="cinema-ticket-stub">
-              ▶
-            </span>
-            <span>{video.label}</span>
-          </figcaption>
-          <span aria-hidden="true" className="cinema-stage" />
-        </figure>
+        <Cinema slug={slug} caption={video.label}>
+          <video
+            controls
+            muted
+            loop
+            playsInline
+            preload="none"
+            poster={poster}
+            width={960}
+            height={600}
+            aria-describedby={`${slug}-video-caption`}
+            className="aspect-16/10 w-full bg-ink"
+          >
+            <source src={video.src} type="video/webm" />
+          </video>
+        </Cinema>
       )}
       <div className="grid gap-12 lg:grid-cols-12">
         <aside className="lg:col-span-4">
@@ -144,7 +131,7 @@ export function CaseStudyPanel({ project, labels }: CaseStudyPanelProps) {
                     <h3
                       id={`${slug}-${track.id}`}
                       tabIndex={-1}
-                      className="flex scroll-mt-24 items-baseline justify-between gap-4 font-display text-h3 font-bold font-stretch-semi-condensed focus:outline-none"
+                      className="flex scroll-mt-24 items-baseline justify-between gap-4 font-display text-h3 font-bold focus:outline-none"
                     >
                       <span className="flex items-baseline gap-3">
                         <span className="tape-chip font-mono text-label font-regular tracking-wide">

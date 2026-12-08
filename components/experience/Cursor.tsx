@@ -18,7 +18,9 @@ const DROP_MS = 45;
 // v6 (user: "imleci takip eden efekt gereksiz, sadece footerda olsun"): only the footer leaves a trail
 function trailAt(target: Element | null): Trail {
   if (!target?.closest) return "none";
-  return target.closest("footer") ? "leaf" : "none";
+  // v10: the site footer only. The case study has its own <footer> (the "next tape" row), which left
+  // leaves behind the cursor over the overlay
+  return target.closest('footer[data-time="night"]') ? "leaf" : "none";
 }
 
 /**

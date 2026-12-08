@@ -8,21 +8,88 @@ import { useEffect } from "react";
  * right, then the arrow draws. Without script, with reduced motion or with motion paused, the notes are
  * simply there (about.css only hides them while script is running and motion is allowed).
  *
- * v9 (user: "oklar doğru yeri göstermiyor, çok yapay"): the arrow is aimed at the note's own chip (the
- * cassette name just before it), measured on the page and redrawn when the story reflows. One wobbly
- * pen curve from the start of the note up to just under the chip, and a two-stroke head that follows
- * the curve's last direction. A note with no chip (the closing one) points back up at the sentence end.
+ * v9: the arrow is aimed at the note's own chip (the cassette name just before it), measured on the
+ * page and redrawn when the story reflows. v10 (user 2026-12-07: "oklar düzgün değil, kötü duruyor,
+ * ilhamdaki gibi gerçekçi olsun"): drawn the way a pen draws, not as a thin even line. The reference's
+ * arrows are hand-drawn shapes; ours are built the same way in code (none of its paths are copied):
+ *
+ *   - the body is a filled shape around a slightly wavering centre line, thin where the pen lands,
+ *     heaviest in the middle of the stroke and lighter again towards the tip, as pressure changes;
+ *   - the head is one open V, its two wings unequal, each tapering from the tip;
+ *   - it draws itself through a mask: a wide stroke along the same centre line uncovers the shape from
+ *     the note to the chip, then the head's two wings (about.css);
+ *   - points are mapped through the note's own rotation (getScreenCTM), so a tilted note still aims true.
+ *
+ * A note with no chip (the closing one) points back up at the sentence end.
  */
 
-// How far the pen stops short of the chip, and the head's stroke length, in CSS pixels
-const GAP = 6;
-const HEAD = 9;
+type Point = { x: number; y: number };
 
-function aim(note: HTMLElement) {
+// How far the pen stops short of the chip, and the head's wing lengths, in CSS pixels
+const GAP = 7;
+const WING = [10.5, 8.5] as const;
+const SAMPLES = 28;
+
+const fmt = (p: Point) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+
+/** A small repeatable random per note, so each arrow wavers its own way and the same way every load. */
+function seeded(seed: number) {
+  let value = seed * 9301 + 49297;
+  return () => {
+    value = (value * 9301 + 49297) % 233280;
+    return value / 233280;
+  };
+}
+
+function cubic(p0: Point, p1: Point, p2: Point, p3: Point, t: number): Point {
+  const u = 1 - t;
+  const a = u * u * u;
+  const b = 3 * u * u * t;
+  const c = 3 * u * t * t;
+  const d = t * t * t;
+  return {
+    x: a * p0.x + b * p1.x + c * p2.x + d * p3.x,
+    y: a * p0.y + b * p1.y + c * p2.y + d * p3.y,
+  };
+}
+
+/** A stroke of varying width around a centre line: one side forward, the other back, closed. */
+function outline(points: Point[], width: (t: number) => number): string {
+  const left: Point[] = [];
+  const right: Point[] = [];
+  points.forEach((point, index) => {
+    const prev = points[Math.max(0, index - 1)]!;
+    const next = points[Math.min(points.length - 1, index + 1)]!;
+    const length = Math.hypot(next.x - prev.x, next.y - prev.y) || 1;
+    const normal = { x: -(next.y - prev.y) / length, y: (next.x - prev.x) / length };
+    const half = width(index / (points.length - 1)) / 2;
+    left.push({ x: point.x + normal.x * half, y: point.y + normal.y * half });
+    right.push({ x: point.x - normal.x * half, y: point.y - normal.y * half });
+  });
+  return `M${left.map(fmt).join(" L")} L${right.reverse().map(fmt).join(" L")} Z`;
+}
+
+const polyline = (points: Point[]) => `M${points.map(fmt).join(" L")}`;
+
+// Pen pressure along the body: lands light, presses through the middle, eases off near the tip
+const bodyWidth = (t: number) =>
+  0.7 + 2.1 * Math.sin(Math.PI * Math.min(1, t * 1.1)) ** 0.7 + 0.5 * t;
+// A wing is heaviest at the tip, where the pen turns, and thins out
+const wingWidth = (t: number) => 2.1 - 1.6 * t;
+
+function aim(note: HTMLElement, index: number) {
   const svg = note.querySelector<SVGSVGElement>(".margin-note-arrow");
-  const [stroke, head] = svg ? [...svg.querySelectorAll("path")] : [];
-  if (!svg || !stroke || !head) return;
-  const origin = svg.getBoundingClientRect();
+  const text = note.querySelector<HTMLElement>(".margin-note-text");
+  const matrix = svg?.getScreenCTM();
+  if (!svg || !text || !matrix) return;
+  const pens = svg.querySelectorAll<SVGPathElement>(".margin-note-pen");
+  const shapes = svg.querySelectorAll<SVGPathElement>(".margin-note-ink");
+  if (pens.length < 3 || shapes.length < 3) return;
+  const toLocal = (x: number, y: number) => {
+    const point = new DOMPoint(x, y).matrixTransform(matrix.inverse());
+    return { x: point.x, y: point.y };
+  };
+
   // The chip is right before the note, or one step further when punctuation that followed it (a comma)
   // was kept with it
   let before = note.previousElementSibling;
@@ -30,35 +97,68 @@ function aim(note: HTMLElement) {
     before = before.previousElementSibling;
   }
   const chip = before?.matches("a[href^='#']") ? before.getBoundingClientRect() : null;
-  const textStart = note.querySelector(".margin-note-text")?.getBoundingClientRect();
-  if (!textStart) return;
 
-  // From just left of the note's first letter, half a line down
-  const start = { x: textStart.left - origin.left - GAP, y: textStart.top - origin.top + 10 };
+  // From left of the note's first letter, near its baseline (layout coordinates: the svg's own)
+  const start = { x: text.offsetLeft - GAP * 1.6, y: text.offsetTop + 17 };
   const end = chip
-    ? { x: chip.left + chip.width / 2 - origin.left, y: chip.bottom - origin.top + GAP }
-    : { x: start.x + 28, y: start.y - 36 };
+    ? (() => {
+        const under = toLocal(chip.left + chip.width / 2, chip.bottom);
+        return { x: under.x, y: under.y + GAP };
+      })()
+    : { x: start.x + 30, y: start.y - 38 };
   const dx = end.x - start.x;
   const dy = end.y - start.y;
-  // A hand never draws a straight line: bow the curve sideways, a little more for longer arrows
-  const bow = Math.min(40, Math.hypot(dx, dy) * 0.3) * (dx >= 0 ? -1 : 1);
-  const c1 = { x: start.x + dx * 0.2 + bow, y: start.y + dy * 0.1 };
-  const c2 = { x: end.x - dx * 0.25 + bow * 0.4, y: end.y - dy * 0.35 };
-  stroke.setAttribute(
-    "d",
-    `M${start.x.toFixed(1)} ${start.y.toFixed(1)} C ${c1.x.toFixed(1)} ${c1.y.toFixed(1)}, ${c2.x.toFixed(1)} ${c2.y.toFixed(1)}, ${end.x.toFixed(1)} ${end.y.toFixed(1)}`,
-  );
-  // The head: two short strokes back along the curve's final direction, opened about 30° each way
-  const angle = Math.atan2(end.y - c2.y, end.x - c2.x);
-  const wing = (turn: number) => ({
-    x: end.x - HEAD * Math.cos(angle + turn),
-    y: end.y - HEAD * Math.sin(angle + turn),
+  const random = seeded(index + 1);
+  // The pen rises first, beside the note's first letter, then sweeps over the note's top towards the
+  // chip and comes up under it: it never crosses the note's own words. A hand never draws a straight
+  // line, so the sweep sags a little, more on longer arrows
+  const side = dx >= 0 ? 1 : -1;
+  const sag = Math.min(10, Math.abs(dx) * 0.04) * (0.7 + random() * 0.6);
+  const c1 = { x: start.x - side * (3 + random() * 4), y: start.y + dy * 0.85 };
+  const c2 = { x: end.x - dx * 0.32, y: end.y + Math.min(14, Math.abs(dy) * 0.45) + sag };
+  const phase = random() * Math.PI * 2;
+  const wobble = 0.8 + random() * 0.9;
+  const body = Array.from({ length: SAMPLES + 1 }, (_, step) => {
+    const t = step / SAMPLES;
+    const point = cubic(start, c1, c2, end, t);
+    // The hand wavers a little in the middle of the stroke, never at its ends
+    const shake = Math.sin(t * Math.PI * 3 + phase) * Math.sin(Math.PI * t) * wobble;
+    return { x: point.x + shake * 0.6, y: point.y + shake };
   });
-  const [left, right] = [wing(0.5), wing(-0.45)];
-  head.setAttribute(
-    "d",
-    `M${end.x.toFixed(1)} ${end.y.toFixed(1)} L ${left.x.toFixed(1)} ${left.y.toFixed(1)} M${end.x.toFixed(1)} ${end.y.toFixed(1)} L ${right.x.toFixed(1)} ${right.y.toFixed(1)}`,
-  );
+
+  // The head: one V, the wings at unequal angles and lengths, bending a little as a pen does
+  const last = body[body.length - 3]!;
+  const angle = Math.atan2(end.y - last.y, end.x - last.x);
+  const wing = (turn: number, length: number, bend: number) => {
+    const far = {
+      x: end.x - length * Math.cos(angle + turn),
+      y: end.y - length * Math.sin(angle + turn),
+    };
+    const mid = {
+      x: (end.x + far.x) / 2 + Math.cos(angle + turn + Math.PI / 2) * bend,
+      y: (end.y + far.y) / 2 + Math.sin(angle + turn + Math.PI / 2) * bend,
+    };
+    return Array.from({ length: 7 }, (_, step) => {
+      const t = step / 6;
+      const u = 1 - t;
+      return {
+        x: u * u * end.x + 2 * u * t * mid.x + t * t * far.x,
+        y: u * u * end.y + 2 * u * t * mid.y + t * t * far.y,
+      };
+    });
+  };
+  const wings = [
+    wing(0.5 + random() * 0.12, WING[0], 1),
+    wing(-0.42 - random() * 0.1, WING[1], -0.8),
+  ];
+
+  // Shapes: what is inked. Pens: the centre lines the mask draws along (body, then each wing tip-out)
+  shapes[0]!.setAttribute("d", outline(body, bodyWidth));
+  pens[0]!.setAttribute("d", polyline(body));
+  wings.forEach((points, side) => {
+    shapes[side + 1]!.setAttribute("d", outline(points, wingWidth));
+    pens[side + 1]!.setAttribute("d", polyline(points));
+  });
 }
 
 export function NoteWriter() {

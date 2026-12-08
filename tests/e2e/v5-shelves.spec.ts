@@ -26,7 +26,8 @@ test.describe("principles as cassette labels (v5b)", () => {
     const labels = page.locator("#principles .principle-label");
     await expect(labels).toHaveCount(9);
     await expect(labels.first()).toContainText("Bir şey yapmaya başlamadan önce");
-    await expect(labels.first().locator(".principle-spine")).toHaveText("GK-04");
+    // v10: the code lives on cassette labels only; the spine is the tape's colour
+    await expect(labels.first().locator(".principle-spine")).toHaveText("");
     await expect(labels.first().locator(".principle-spine")).toHaveAttribute("aria-hidden", "true");
   });
 

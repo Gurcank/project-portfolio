@@ -582,12 +582,29 @@ The viewer is live on the NGO's site. It took 4 days and 4 commits in August 202
 | Ben kimim, 2 (v4, kullanıcı seçimi 2026-11-28) | Yürüyüş, doğa, sinema, müzik, psikoloji ve fantastik evrenler: ürünlere bakışım buradan geliyor. | Hiking, nature, film, music, psychology and fantasy worlds: that's where my eye for products comes from. |
 | ~~Çalışma masası: ticket~~ (v7'de kaldırıldı) | ~~GRCN-1 · Product stajyeri bul · In review~~ | ~~GRCN-1 · Find a product intern · In review~~ |
 | Çalışma masası: bildirim | Vercel · Deployment ready | Vercel · Deployment ready |
-| Çalışma masası: imleç etiketi | Claude | Claude |
+| ~~Çalışma masası: imleç etiketi~~ (v10'da kaldırıldı) | ~~Claude~~ | ~~Claude~~ |
+| Çalışma masası: Claude Code çalışırken (v10) | Düşünüyor… | Thinking… |
 | Intro kelimeleri | Harita. Belgesel. El kitabı. | A map. A documentary. A handbook. |
 | Intro kapanışı | Hepsi birer ürün. | Each one a product. |
 | Intro atlama | Geçmek için herhangi bir yere tıkla | Click anywhere to skip |
 
-Marka adları yalnız metin olarak yazılır, logo kullanılmaz (ARCHITECTURE ADR-16).
+~~Marka adları yalnız metin olarak yazılır, logo kullanılmaz (ARCHITECTURE ADR-16).~~ ADR-16 v2'de kalktı; v10'da proje linklerinde sitenin kendi favicon'u ve GitHub işareti, iletişimde zarf, kendi çizdiğimiz "in" ve GitHub işareti var.
+
+### v10 (2026-12-07): yeni ve değişen metinler
+
+> Kullanıcının UI/UX listesiyle gelen metinler. **İlke girişi onaylandı** (AskUserQuestion, 2026-12-07); diğerleri onaya sunuldu.
+
+| Yer | TR | EN |
+|---|---|---|
+| Nav, ilk link | Giriş | Intro |
+| Nav, projeler | Projeler | Projects |
+| Masa, Claude Code çalışırken | Düşünüyor… | Thinking… |
+| İlkeler girişi (onaylı) | Projeler değişir; nasıl karar verdiğim değişmez. | The projects change; how I decide doesn't. |
+| İlke kartı etiketleri | Ne zaman · Ne yaparım · Kanıt | When · I do · Proof |
+| Eğitim biletleri, havalimanı kodları (dekor) | IST · LCJ | IST · LCJ |
+| Eğitim biletleri, seri numarası (dekor) | No. 00{yıl}{sıra} | No. 00{year}{index} |
+| Hedeflerim kaseti, ışık (dekor) | REC | REC |
+| Kredi: Simple Icons kullanımı | Hakkımda'daki araç logoları ve GitHub işareti (tek renk) | Tool logos in About and the GitHub mark (one colour) |
 
 ## 5. Bölüm başlıkları ve Ürün ilkelerim
 
@@ -674,7 +691,7 @@ EN (~140 words):
 
 | Yer | TR | EN |
 |---|---|---|
-| Nav | Seçili işler · İlkeler · Hakkımda · Site · İletişim | Work · Principles · About · Site · Contact |
+| Nav (v10: Giriş başa eklendi, "Seçili işler" → "Projeler") | Giriş · Projeler · İlkeler · Hakkımda · Site · İletişim | Intro · Projects · Principles · About · Site · Contact |
 | Dil geçişi | EN | TR |
 | Kaset imleç pill'i (dekoratif) | ▶ Aç | ▶ Play |
 | Kaset butonu (erişilebilir ad) | {Proje} case study'sini aç | Open the {Project} case study |
@@ -682,10 +699,10 @@ EN (~140 words):
 | Overlay | A yüzü · B yüzü · Kapat (Esc) · {m:ss} okuma | Side A · Side B · Close (Esc) · {m:ss} read |
 | Overlay linkleri | Canlı site · Kaynak kod | Live site · Source code |
 | Overlay sonu | Sıradaki kaset: {Proje} · Rafa dön | Next tape: {Project} · Back to the shelf |
-| Bölüm göstergesi | Şu an: {bölüm} | Now: {section} |
-| J-card menü | İçindekiler | Contents |
+| Bölüm göstergesi (v10: yalnız proje sayfasının barında) | Şu an: {bölüm} | Now: {section} |
+| ~~J-card menü~~ (v10'da "Şu an" düğmesiyle birlikte kaldırıldı) | ~~İçindekiler~~ | ~~Contents~~ |
 | Dock (ekran okuyucu adı; V2, kullanıcı onayı 2026-11-27) | Bölümler | Sections |
-| Dock yin-yang bağlantısı | Başa dön | Back to top |
+| ~~Dock yin-yang bağlantısı~~ (v10: yerine "Giriş" linki) | ~~Başa dön~~ | ~~Back to top~~ |
 | Dock, hero'dayken bölüm adı (v3, kullanıcı onayı 2026-11-28) | Giriş | Intro |
 | Saat düğmesi (ekran okuyucu adı; görünen saatten sonra okunur, WCAG 2.5.3: "İST 19:24 · Yerel saat: İstanbul ve Łódź") | Yerel saat: İstanbul ve Łódź | Local time: Istanbul and Łódź |
 | Saat düğmesinin görünen hali | İST {ss:dd} | IST {hh:mm} |

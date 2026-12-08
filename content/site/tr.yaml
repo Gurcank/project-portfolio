@@ -4,7 +4,7 @@ meta:
   description: Gürcan Karadağ, Product intern adayı. Dağınık bilgiyi ve ihtiyaçları somut ürünlere çeviriyorum. Şubat 2027'den itibaren İstanbul'da müsait.
 
 nav:
-  work: Seçili işler
+  work: Projeler
   principles: İlkeler
   about: Hakkımda
   colophon: Site
@@ -24,7 +24,6 @@ hero:
     skip: Geçmek için herhangi bir yere tıkla
   desk:
     notification: Vercel · Deployment ready
-    cursor: Claude
     board:
       - "Önce sorun, sonra çözüm"
       - "Kaynak yoksa yayın yok"
@@ -34,6 +33,8 @@ hero:
       - "$ claude"
       - "> portfolyoyu güncelle"
       - "✓ 212 test geçti"
+    # v10: the line under the prompt while Claude Code works
+    thinking: Düşünüyor…
     egg: "hire gurcan ✓"
   dossier:
     tab: DOSYA
@@ -74,7 +75,13 @@ credits:
     asset: Logolar
     ai: Yapay zekâ
 
-principlesOpening: Neyi yaptığım değişir. Nasıl karar verdiğim pek değişmez.
+# v10 (user approved 2026-12-07): one line under the heading, no longer a screen of its own
+principlesOpening: Projeler değişir; nasıl karar verdiğim değişmez.
+# v10: the three parts of each principle card
+principleLabels:
+  when: Ne zaman
+  action: Ne yaparım
+  proof: Kanıt
 
 about:
   # Chips open the case study: [Label](#slug). Margin notes sit after a chip (or at the end); never on ATAMap.
@@ -100,9 +107,11 @@ about:
       - name: İstanbul Okan Üniversitesi, Bilişim Sistemleri ve Teknolojileri
         place: İstanbul
         dates: 2023 – 2027
+        code: IST
       - name: University of Lodz, Erasmus+ öğrenim hareketliliği
         place: Łódź
         dates: Ekim 2026 – Şubat 2027
+        code: LCJ
     fields: [NEREDE, NE, NE ZAMAN]
   goalsHeading: Hedeflerim
   goals: >-
@@ -161,11 +170,9 @@ microcopy:
     pill: ▶ Aç
   indicator:
     current: "Şu an: {section}"
-    contents: İçindekiler
   dock:
     label: Bölümler
-    top: Başa dön
-    # v3: the dock is there from the first screen; this is the hero's name in "Şu an: …"
+    # v10: the first dock link, the globe, leads back to the hero
     intro: Giriş
     clock:
       label: "Yerel saat: İstanbul ve Łódź"

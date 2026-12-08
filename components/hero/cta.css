@@ -52,64 +52,132 @@
 }
 
 /*
- * The hero label as a classified file (v6; v7: in the room's own language). The card is the page's
- * own paper with the same pixel-notched edge as the CTA below, a pixel paperclip on the top edge, a tab
- * with pixel corners, and a stamp with the perforated edge of the place stamps on the shelves.
+ * The hero label as a manila folder (v6 file; v10: a real folder, user 2026-12-07). Three layers: the
+ * taller back flap with its tab, a few sheets of paper, then the front flap with the typed form. The
+ * whole folder is turned and its bottom left runs past the screen edge (<main> clips it, no sideways
+ * scroll); --fold-bleed is how far, and the form pads itself by the same amount.
  */
 .dossier {
-  --file-edge: calc(var(--spacing) * 0.5);
-  margin-top: calc(var(--spacing) * 6);
-  /* Phones: compact, so "Write to me" stays on the first screen at 375 × 667, clear of the dock (D1) */
-  padding: calc(var(--spacing) * 3);
-  background-color: color-mix(in oklab, var(--color-paper) 70%, var(--color-time-noon));
-  box-shadow:
-    0 calc(var(--file-edge) * -1) 0 0 var(--color-ink),
-    0 var(--file-edge) 0 0 var(--color-ink),
-    calc(var(--file-edge) * -1) 0 0 0 var(--color-ink),
-    var(--file-edge) 0 0 0 var(--color-ink),
-    calc(var(--spacing) * 1.5) calc(var(--spacing) * 1.5) 0 0
-      color-mix(in oklab, var(--color-ink) 12%, var(--color-transparent));
+  --fold-tilt: -4deg;
+  --fold-bleed: calc(var(--gutter) + var(--spacing) * 6);
+  --fold-rise: calc(var(--spacing) * 4); /* how far the back flap shows above the front */
+  position: relative;
+  /* Room above for the tab and the sheets that stick out */
+  margin-top: calc(var(--spacing) * 12);
+  margin-left: calc(var(--fold-bleed) * -1);
+  width: calc(100% + var(--fold-bleed));
+  max-width: calc(var(--container-prose) + var(--fold-bleed));
+  rotate: var(--fold-tilt);
+  transform-origin: 0 100%;
+  filter: drop-shadow(
+    0 calc(var(--spacing) * 3) calc(var(--spacing) * 3)
+      color-mix(in oklab, var(--color-ink) 22%, var(--color-transparent))
+  );
 }
 
-/* The paperclip, half over the top edge */
+/* The back flap: darker and taller than the front, so its top edge shows */
+.dossier-back {
+  position: absolute;
+  inset: calc(var(--fold-rise) * -1) 0 0;
+  border-radius: var(--radius-md) var(--radius-lg) var(--radius-md) var(--radius-md);
+  background-color: var(--color-folder-shade);
+}
+
+/* The tab, cut from the back flap, with slanted shoulders */
+.dossier-tab {
+  position: absolute;
+  bottom: calc(100% + var(--fold-rise) - var(--hairline));
+  /* Clear of the screen edge even after the turn pulls the top of the folder left */
+  left: calc(var(--fold-bleed) + var(--spacing) * 8);
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 6) calc(var(--spacing) * 0.5);
+  background-color: var(--color-folder-shade);
+  color: var(--color-ink);
+  clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+/* Two sheets of paper inside, a little skewed, peeking above the front */
+.dossier-sheets {
+  position: absolute;
+  top: calc(var(--fold-rise) * -1 - var(--spacing) * 3);
+  left: calc(var(--fold-bleed) + var(--spacing) * 32);
+  right: calc(var(--spacing) * 6);
+  height: calc(var(--spacing) * 12);
+  border-radius: var(--radius-sm);
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      var(--color-transparent) 0 calc(var(--spacing) * 2),
+      color-mix(in oklab, var(--color-accent) 18%, var(--color-transparent))
+        calc(var(--spacing) * 2) calc(var(--spacing) * 2 + var(--hairline))
+    ),
+    var(--color-paper);
+  box-shadow:
+    calc(var(--spacing) * -2) calc(var(--spacing) * 1) 0 0
+      color-mix(in oklab, var(--color-paper) 85%, var(--color-ink)),
+    0 0 0 var(--hairline) color-mix(in oklab, var(--color-ink) 15%, var(--color-transparent));
+  rotate: 1.5deg;
+}
+
+/* The paperclip holds the sheets, half over their top edge */
 .dossier-clip {
   position: absolute;
-  top: calc(var(--spacing) * -6);
-  left: calc(var(--spacing) * 24);
+  top: calc(var(--fold-rise) * -1 - var(--spacing) * 6);
+  /* On a phone the stamp sits at the right end of the sheets, so the clip holds their left end */
+  left: calc(var(--fold-bleed) + var(--spacing) * 40);
   width: calc(var(--spacing) * 4);
   image-rendering: pixelated;
 }
 
-/* The folder tab on the top edge, pixel corners like the card */
-.dossier-tab {
-  position: absolute;
-  bottom: calc(100% + var(--file-edge));
-  left: 0;
-  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
-  background-color: var(--color-ink);
-  color: var(--color-paper);
-  box-shadow:
-    0 calc(var(--file-edge) * -1) 0 0 var(--color-ink),
-    calc(var(--file-edge) * -1) 0 0 0 var(--color-ink),
-    var(--file-edge) 0 0 0 var(--color-ink);
+@media (width >= 48rem) {
+  .dossier-clip {
+    left: auto;
+    right: calc(var(--spacing) * 16);
+  }
 }
 
-/* The stamp: burgundy ink inside a perforated stamp edge (the place stamps' dots), turned a little.
-   On a phone it sits on the tab's line, above the card, so it never takes room from a typed line */
+/* The front flap: manila with the light falling from the top, two score lines near the fold */
+.dossier-front {
+  position: relative;
+  padding: calc(var(--spacing) * 4) calc(var(--spacing) * 4) calc(var(--spacing) * 8)
+    calc(var(--fold-bleed) + var(--spacing) * 2);
+  border-radius: var(--radius-md);
+  background: linear-gradient(
+    172deg,
+    color-mix(in oklab, var(--color-folder) 80%, var(--color-paper)),
+    var(--color-folder) 45%,
+    color-mix(in oklab, var(--color-folder) 92%, var(--color-ink))
+  );
+  box-shadow: inset 0 var(--hairline) 0
+    color-mix(in oklab, var(--color-paper) 60%, var(--color-transparent));
+}
+
+.dossier-front::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(var(--spacing) * 3);
+  height: calc(var(--spacing) * 2);
+  border-block: var(--hairline) solid var(--color-folder-shade);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* The stamp: burgundy ink inside a perforated edge, turned. On a phone it sits on the back flap beside
+   the tab, so it never takes room from a typed line */
 .dossier-stamp {
   position: absolute;
-  bottom: calc(100% + var(--file-edge));
-  right: 0;
-  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
-  background-color: var(--color-paper);
-  /* The perforated edge, then the inked frame inside it */
+  bottom: calc(100% + var(--spacing) * 1);
+  right: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 2);
   border: calc(var(--spacing) * 0.75) dotted var(--color-cassette-burgundy);
   outline: calc(var(--spacing) * 0.5) solid var(--color-cassette-burgundy);
   outline-offset: calc(var(--spacing) * -2);
   color: var(--color-cassette-burgundy);
   font-size: var(--text-label);
   font-weight: var(--font-weight-bold);
-  rotate: -6deg;
+  rotate: -8deg;
+  mix-blend-mode: multiply;
 }
 
 .dossier-fields {
@@ -127,14 +195,22 @@
 
 @media (width >= 48rem) {
   .dossier {
-    padding: calc(var(--spacing) * 6) calc(var(--spacing) * 6) calc(var(--spacing) * 4);
+    --fold-tilt: -6deg;
+    --fold-rise: calc(var(--spacing) * 6);
+    margin-top: calc(var(--spacing) * 16);
   }
 
-  /* From md the stamp lies on the card itself, top right, with room kept for it */
+  .dossier-front {
+    padding: calc(var(--spacing) * 6) calc(var(--spacing) * 6) calc(var(--spacing) * 8)
+      calc(var(--fold-bleed) + var(--spacing) * 4);
+  }
+
+  /* From md the stamp lies on the front flap itself, top right, with room kept for it */
   .dossier-stamp {
     bottom: auto;
-    top: calc(var(--spacing) * 3);
-    right: calc(var(--spacing) * 4);
+    top: calc(var(--spacing) * 4);
+    right: calc(var(--spacing) * 6);
+    padding: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
     font-size: var(--text-small);
     rotate: -9deg;
   }

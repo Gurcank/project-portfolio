@@ -4,7 +4,7 @@ meta:
   description: Gürcan Karadağ, product intern candidate. I turn messy information and needs into tangible products. Available in Istanbul from Feb 2027.
 
 nav:
-  work: Work
+  work: Projects
   principles: Principles
   about: About
   colophon: Site
@@ -24,7 +24,6 @@ hero:
     skip: Click anywhere to skip
   desk:
     notification: Vercel · Deployment ready
-    cursor: Claude
     board:
       - "Problem first"
       - "No source, no ship"
@@ -34,6 +33,8 @@ hero:
       - "$ claude"
       - "> update the portfolio"
       - "✓ 212 tests passed"
+    # v10: the line under the prompt while Claude Code works
+    thinking: Thinking…
     egg: "hire gurcan ✓"
   dossier:
     tab: FILE
@@ -75,7 +76,13 @@ credits:
     asset: Logos
     ai: AI
 
-principlesOpening: What I build changes. How I decide mostly doesn't.
+# v10 (user approved 2026-12-07): one line under the heading, no longer a screen of its own
+principlesOpening: The projects change; how I decide doesn't.
+# v10: the three parts of each principle card
+principleLabels:
+  when: When
+  action: I do
+  proof: Proof
 
 about:
   # Chips open the case study: [Label](#slug). Margin notes sit after a chip (or at the end); never on ATAMap.
@@ -101,9 +108,11 @@ about:
       - name: Istanbul Okan University, Information Systems and Technologies
         place: Istanbul
         dates: 2023 – 2027
+        code: IST
       - name: University of Lodz, Erasmus+ study mobility
         place: Łódź
         dates: Oct 2026 – Feb 2027
+        code: LCJ
     fields: [WHERE, WHAT, WHEN]
   goalsHeading: Goals
   goals: >-
@@ -162,11 +171,9 @@ microcopy:
     pill: ▶ Play
   indicator:
     current: "Now: {section}"
-    contents: Contents
   dock:
     label: Sections
-    top: Back to top
-    # v3: the dock is there from the first screen; this is the hero's name in "Now: …"
+    # v10: the first dock link, the globe, leads back to the hero
     intro: Intro
     clock:
       label: "Local time: Istanbul and Łódź"

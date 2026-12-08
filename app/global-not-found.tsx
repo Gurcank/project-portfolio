@@ -19,9 +19,7 @@ function NotFoundCopy({ locale, level }: { locale: Locale; level: 1 | 2 }) {
 
   return (
     <section lang={locale}>
-      <Heading
-        className={`${level === 1 ? "text-h1" : "text-h2"} font-display font-black font-stretch-condensed`}
-      >
+      <Heading className={`${level === 1 ? "text-h1" : "text-h2"} font-display font-black`}>
         {notFound.title}
       </Heading>
       <p className="mt-3 text-lead text-ink-muted">{notFound.body}</p>

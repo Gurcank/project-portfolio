@@ -17,6 +17,8 @@ type CassetteProps = {
   title: string;
   /** The live site's screenshot, printed on the label; without one the title is written on it by hand */
   image?: ProjectCover["image"];
+  /** v10: written on the label by hand instead of the picture (the deck's small tape shows its code) */
+  handLabel?: string;
   sizes?: string;
   progress?: MotionValue<number>;
   spinning?: boolean;
@@ -46,6 +48,7 @@ export function Cassette({
   catalog,
   title,
   image,
+  handLabel,
   sizes,
   progress,
   spinning,
@@ -79,10 +82,19 @@ export function Cassette({
           className="stroke-ink/25"
         />
         <rect x="7" y="5" width="86" height="35" rx="1.5" className="fill-paper" />
-        <text x="10" y="8.4" fontSize="3" className="fill-ink font-mono">
+        {/* v10 (user: "GK-01 gibi kodlar çok garip duruyor, direkt kasetin üzerine yazılsın"): the code
+            written on the label's strip by hand, the one place it appears */}
+        <text x="9.5" y="8.9" fontSize="4.6" fontWeight="700" className="fill-ink font-hand">
           {catalog}
         </text>
-        <text x="90" y="8.4" fontSize="3" textAnchor="end" className="fill-ink font-mono">
+        <text
+          x="90.5"
+          y="8.9"
+          fontSize="4.6"
+          fontWeight="700"
+          textAnchor="end"
+          className="fill-ink font-hand"
+        >
           A
         </text>
         {/* The head opening: where the tape meets the deck's head */}
@@ -109,7 +121,11 @@ export function Cassette({
           </g>
         ))}
       </svg>
-      {image ? (
+      {handLabel ? (
+        <span className="cassette-art cassette-art-hand cassette-art-code font-hand font-bold text-ink">
+          {handLabel}
+        </span>
+      ) : image ? (
         <Image
           src={image.src}
           width={image.width}

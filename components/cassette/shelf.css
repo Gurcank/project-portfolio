@@ -4,6 +4,36 @@
  * so nothing here is needed to read the content: it only decides which card shows on desktop.
  */
 
+/*
+ * v10: the spine's paper label (user: "GK-01 gibi kodlar çok garip duruyor"). A strip of paper stuck on
+ * the coloured spine, a little crooked, the code written on it by hand; from lg the title runs up the
+ * same strip, as it would on a real tape case.
+ */
+.shelf-spine-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  min-height: 0;
+  overflow: hidden;
+  padding: calc(var(--spacing) * 1);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow: 0 0 0 var(--hairline) color-mix(in oklab, var(--color-ink) 15%, transparent);
+  rotate: -2deg;
+}
+
+@media (width >= 64rem) {
+  .shelf-spine-label {
+    flex: 1;
+    width: calc(100% - var(--spacing) * 3);
+    margin-block-end: calc(var(--spacing) * 3);
+    padding-block: calc(var(--spacing) * 2);
+    rotate: -1deg;
+  }
+}
+
 /* Spines read bottom to top, like a tape case standing on a shelf */
 .shelf-spine-title {
   writing-mode: vertical-rl;

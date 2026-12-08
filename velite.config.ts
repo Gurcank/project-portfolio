@@ -45,13 +45,7 @@ const profile = defineCollection({
 
 const creditKinds = ["font", "photo", "art", "asset", "ai", "data"] as const;
 // Every family lib/fonts.ts loads must be credited (SPEC §14.5)
-const fontNames = [
-  "Bricolage Grotesque",
-  "Instrument Serif",
-  "Instrument Sans",
-  "Fragment Mono",
-  "Caveat",
-];
+const fontNames = ["Fraunces", "Atkinson Hyperlegible Next", "Geist Mono", "Kalam"];
 
 const site = defineCollection({
   name: "SiteCopy",
@@ -80,7 +74,7 @@ const site = defineCollection({
           closing: s.string().max(30),
           skip: message,
         }),
-        // D9 work desk (CONTENT §4): decor beside the hero; brand names as plain text only (ADR-16)
+        // D9 work desk (CONTENT §4): decor beside the hero
         desk: s.object({
           notification: s
             .string()
@@ -89,10 +83,11 @@ const site = defineCollection({
               (value) => value.split(" · ").length === 2,
               "notification needs SOURCE · MESSAGE",
             ),
-          cursor: s.string().max(16),
           // v6: notes on the cork board, the Claude Code terminal, and the ticket easter egg
           board: s.array(s.string().max(28)).min(1).max(4),
           terminal: s.array(s.string().max(28)).min(1).max(4),
+          // v10: Claude Code at work, under the prompt (✻ is drawn by the component)
+          thinking: s.string().max(20),
           egg: s.string().max(28),
         }),
         // v6: the label drawn as a classified file: a tab, a stamp, a name for each of the three parts
@@ -112,8 +107,14 @@ const site = defineCollection({
         colophon: s.string().max(40),
         contact: emphasized(40),
       }),
-      // INS-18 one-sentence screen: one line on desktop, three at most on a phone
+      // v10: the lead line under "How I decide" (it was INS-18's screen of its own)
       principlesOpening: s.string().max(90),
+      // v10: what each part of a principle card is: the situation, what I do, the tape that proves it
+      principleLabels: s.object({
+        when: s.string().max(16),
+        action: s.string().max(16),
+        proof: s.string().max(16),
+      }),
       // CONTENT §0: ≤ 250 words
       colophon: words(250),
       // v8: the numbers beside it (right column), value big, label small
@@ -148,6 +149,8 @@ const site = defineCollection({
                 name: s.string().max(70),
                 place: s.string().max(24),
                 dates: s.string().max(30),
+                // v10: the airport code printed on the ticket's stub (decor; the place is read above)
+                code: s.string().length(3),
               }),
             )
             .min(1)
@@ -209,12 +212,11 @@ const site = defineCollection({
         cassette: s.object({ open: withPlaceholder("project"), pill: button }),
         // v5b: the three highlight labels on each shelf card
         highlights: s.object({ hardest: button, useful: button, learned: button }),
-        // INS-07 section indicator and its J-card contents (CONTENT §8)
-        indicator: s.object({ current: withPlaceholder("section"), contents: button }),
-        // V2 dock: its name for screen readers, the yin-yang's "back to top", and the two-city clock
+        // The case study's "Now: A1 · …" track indicator (CONTENT §8)
+        indicator: s.object({ current: withPlaceholder("section") }),
+        // V2 dock: its name for screen readers, the first link (v10: the globe is "Intro"), and the clock
         dock: s.object({
           label: button,
-          top: button,
           intro: navItem,
           clock: s.object({
             // An accessible name, not a visible label
@@ -326,6 +328,9 @@ const projects = defineCollection({
       respectful: s.boolean(),
       // A missing link is simply not shown (CONTENT §10)
       links: s.object({ live: s.string().url().optional(), source: s.string().url().optional() }),
+      // v10: the live site's own icon, copied from the project's repository (the owner's work); without
+      // one the link shows a globe
+      favicon: s.file().optional(),
       // A screenshot of the live site (ADR-12); without one the shelf keeps the typographic cover
       cover: screenshot.optional(),
       // v4: the same site on a phone, beside the cover in the case study

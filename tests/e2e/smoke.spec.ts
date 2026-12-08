@@ -50,6 +50,9 @@ test.describe("layout", () => {
             // v7: the phone tape rail scrolls sideways on purpose; what sits inside a scroller is not overflow
             boxes: [...document.querySelectorAll("body *")]
               .filter((el) => !el.parentElement?.closest(".shelf-list"))
+              // Shapes inside an SVG are clipped to it (v10: each puzzle piece holds the whole picture);
+              // the svg box itself is still checked
+              .filter((el) => !el.parentElement?.closest("svg"))
               .filter((el) => el.getBoundingClientRect().right > viewport + 0.5)
               .map((el) => el.outerHTML.slice(0, 80)),
           };

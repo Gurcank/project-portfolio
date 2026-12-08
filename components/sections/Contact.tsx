@@ -1,5 +1,5 @@
 import { DecorSlot, RoomFrame } from "@/components/experience/DecorSlot";
-import { CutoutLead } from "@/components/craft/Cutout";
+import { CutoutIcon } from "@/components/craft/Cutout";
 import { CopyEmailButton } from "@/components/sections/CopyEmailButton";
 import { analyticsEvents } from "@/lib/analytics";
 import type { Profile, SiteCopy } from "@/lib/content";
@@ -21,16 +21,15 @@ const linkClass = "collage-btn font-mono text-label tracking-wide";
  * text when the clipboard is refused. Secondary actions sit in one row under it. v8 (user: "iletişim
  * kısmını genel siteye uygun olacak şekilde gözden geçir"): the heading on its own line like every other
  * section, the address and actions on the left, the painting hung on the right at the address's height.
+ * v10: Fraunces sets the address wider than the old display face, so it steps down a size at each
+ * width to stay on one line (it broke as "gmail.c / om").
  */
 export function Contact({ profile, heading, labels }: ContactProps) {
   return (
     <section id="contact" aria-labelledby="contact-heading" data-time="dusk">
       <div className="relative mx-auto grid max-w-page gap-12 px-(--gutter) py-24 md:py-32 lg:grid-cols-12 lg:gap-8">
         <DecorSlot name="contact-right" side="right" />
-        <h2
-          id="contact-heading"
-          className="font-display text-h1 font-black font-stretch-condensed lg:col-span-12"
-        >
+        <h2 id="contact-heading" className="font-display text-h1 font-black lg:col-span-12">
           <WaveText text={heading} />
         </h2>
 
@@ -40,7 +39,7 @@ export function Contact({ profile, heading, labels }: ContactProps) {
             href={`mailto:${profile.email}`}
             data-umami-event={analyticsEvents.contactEmailClick}
             data-umami-event-method="mailto"
-            className="font-display text-h2 font-bold wrap-anywhere text-accent font-stretch-condensed underline decoration-2 underline-offset-8 md:text-h1"
+            className="sm:text-h3 font-display text-lead font-bold wrap-anywhere text-accent underline decoration-2 underline-offset-8 md:text-h2"
           >
             {profile.email}
           </a>
@@ -58,7 +57,7 @@ export function Contact({ profile, heading, labels }: ContactProps) {
                   className={linkClass}
                   data-paper="sky"
                 >
-                  <CutoutLead text={labels.linkedin} />
+                  <CutoutIcon icon="linkedin" text={labels.linkedin} />
                   <span aria-hidden="true">↗</span>
                 </a>
               </span>
@@ -67,7 +66,7 @@ export function Contact({ profile, heading, labels }: ContactProps) {
               {/* Brand names: lang="en" keeps Turkish uppercasing from turning them into "LİNKEDİN" */}
               <span className="collage-tape">
                 <a href={profile.github} lang="en" className={linkClass} data-paper="rose">
-                  <CutoutLead text={labels.github} />
+                  <CutoutIcon icon="github" text={labels.github} />
                   <span aria-hidden="true">↗</span>
                 </a>
               </span>

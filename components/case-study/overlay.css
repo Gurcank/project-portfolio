@@ -112,10 +112,15 @@
   border-top: calc(var(--spacing) * 1) solid var(--tape);
 }
 
-/* "Now playing" pill (D6): the tape's colour with its AA text pair */
-.tape-indicator {
-  background-color: var(--tape);
-  color: var(--on-tape);
+/* v10: the bar's bottom edge fills as the reader goes through the case study, in the bar's own text
+   colour (the tape's AA pair), so it reads on every tape */
+.case-study-progress {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--spacing) * 0.75);
+  background-color: currentColor;
+  opacity: 0.7;
+  transform-origin: left;
 }
 
 /* v4: the phone screenshot sits in a plain handset: a thick ink bezel with rounded corners. No device
@@ -212,14 +217,24 @@
     calc(var(--spacing) * 1.5) calc(var(--spacing) * 1.5) 0 var(--color-ink);
 }
 
-.case-link[data-link="live"] .case-link-mark {
-  font-size: 0;
-  width: calc(var(--spacing) * 2);
-  height: calc(var(--spacing) * 2);
-  border-radius: var(--radius-full);
+/* v10: the site's icon before the label: a favicon as drawn, or a one-colour mark in the text colour */
+.case-link-icon {
+  flex-shrink: 0;
+  width: calc(var(--spacing) * 5);
+  height: calc(var(--spacing) * 5);
+  border-radius: var(--radius-sm);
+}
+
+/* GitHub's mark (Simple Icons, CC0), painted through a mask in the label's colour */
+.case-link-mask {
   background-color: currentColor;
-  box-shadow: 0 0 0 calc(var(--spacing) * 1)
-    color-mix(in oklab, currentColor 25%, var(--color-transparent));
+  mask: var(--logo) center / contain no-repeat;
+}
+
+.case-link-globe {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
 }
 
 /* v8: the screenshot in a browser window: an ink bar with three lights and the address */
@@ -269,64 +284,118 @@
 }
 
 /*
- * v9: the "next tape" string. One wavy path in the tape's colour: behind the words in full, and in front
- * of them every other stretch (a striped mask), so it winds over and under the letters. It draws itself
- * once as it scrolls into view (a view timeline where supported); otherwise, and with reduced or paused
- * motion, it is simply there. The link keeps the plain cursor and no hover change.
+ * The "next tape" cord (v9 string; v10 cord, CaseStudyOverlay NextCord + NextArrow). A twisted cord in two
+ * tones of the tape's colour: the tape colour with short darker dashes laid over it. The cord's drawing
+ * and the arrow's are bottom-aligned at the same height, so the cord's end meets the arrow's tail.
+ *
+ * Hover (or keyboard focus): the words and the arrow slide on a little, and the cord follows the arrow,
+ * pulled taut (its sag flattens). The pointer is the site's hand again (v9 had turned it off).
+ * Durations are tokens: with reduced or paused motion the change is instant.
  */
 .case-next {
+  --arrow: 1.6em;
+  --slide: calc(var(--spacing) * 2);
   isolation: isolate;
   padding-block: calc(var(--spacing) * 2);
 }
 
-@media (pointer: fine) {
-  .case-next {
-    cursor: inherit;
-  }
+.case-next-text,
+.case-next-arrow {
+  transition: translate var(--duration-base) var(--ease-out);
 }
 
-.case-next-string {
-  position: absolute;
-  inset: 0 calc(var(--spacing) * -2);
-  width: calc(100% + var(--spacing) * 4);
-  height: 100%;
+.case-next-arrow {
+  flex-shrink: 0;
+  /* Both drawings sit a little below the last line, so the cord runs under the letters, not through
+     their descenders */
+  margin-bottom: calc(var(--spacing) * -1.5);
+  width: var(--arrow);
+  height: calc(var(--arrow) * 0.6);
   overflow: visible;
-  pointer-events: none;
 }
 
-.case-next-string path {
+.case-next-cord {
+  position: absolute;
+  z-index: var(--z-behind);
+  left: calc(var(--spacing) * -2);
+  bottom: calc(var(--spacing) * 0.5);
+  /* Ends where the arrow starts (an svg is a replaced element: left and right alone don't size it) */
+  width: calc(100% - var(--arrow));
+  height: calc(var(--arrow) * 0.6);
+  overflow: visible;
+  transition: width var(--duration-base) var(--ease-out);
+}
+
+.case-next-cord path {
+  transition: d var(--duration-base) var(--ease-out);
+}
+
+.case-next:is(:hover, :focus-visible) :is(.case-next-text, .case-next-arrow) {
+  translate: var(--slide) 0;
+}
+
+.case-next:is(:hover, :focus-visible) .case-next-cord {
+  width: calc(100% - var(--arrow) + var(--slide));
+}
+
+/* Pulled taut: the sag flattens (where the d property can change; elsewhere the cord only stretches) */
+.case-next:is(:hover, :focus-visible) .case-next-cord path {
+  d: path("M0 18 C 22 19, 70 19, 100 18");
+}
+
+.case-next-twist {
   fill: none;
   stroke: var(--tape);
+  stroke-width: 4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.case-next-cord,
+.case-next-arrow {
+  --strand: color-mix(in oklab, var(--tape) 55%, var(--color-ink));
+}
+
+/* The darker strand of the twist, laid over the lighter one in short dashes */
+.case-next-strand {
+  fill: none;
+  stroke: var(--strand);
+  stroke-width: 4;
+  stroke-dasharray: 2 5;
+  vector-effect: non-scaling-stroke;
+}
+
+.case-next-twist-back {
+  stroke: var(--strand);
+}
+
+.case-next-shaft {
+  fill: none;
+  stroke: currentColor;
   stroke-width: 3;
   stroke-linecap: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
+  stroke-linejoin: round;
 }
 
-.case-next-string-back {
-  z-index: var(--z-behind);
+.case-next-knot {
+  fill: var(--strand);
 }
 
-.case-next-string-front {
-  mask-image: repeating-linear-gradient(
-    90deg,
-    var(--color-ink) 0 7%,
-    var(--color-transparent) 7% 14%
-  );
-}
-
-@keyframes case-next-wind {
+/* The cord unrolls from the left as the row scrolls into view, where scroll timelines exist */
+@keyframes case-next-unroll {
   from {
-    stroke-dashoffset: 1;
+    clip-path: inset(0 100% 0 0);
   }
 }
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    :root:not([data-motion="paused"]) .case-next-string path {
-      animation: case-next-wind linear both;
+    :root:not([data-motion="paused"]) .case-next-cord {
+      animation: case-next-unroll linear both;
       animation-timeline: view();
-      animation-range: entry 10% cover 45%;
+      /* Within the row's own entry: it is the last thing in the panel, so the scroll can end before a
+         range measured by "cover" would (v9's string never finished drawing) */
+      animation-range: entry 0% entry 100%;
     }
   }
 }
@@ -419,101 +488,74 @@
 }
 
 /*
- * v9: the cinema. A dark hall; a valance across the top with a scalloped hem and a gold fringe; two
- * velvet curtains whose folds are soft light-and-shade gradients, cinched by a gold cord a third of the
- * way up; a pool of light around the screen; a wooden stage edge under the ticket.
+ * The cinema (v9; v10, user: "sinema daha gerçekçi olsun"; markup in Cinema.tsx). Its own stacking
+ * context, so the layers below order themselves inside it: the beam behind the screen, then the screen,
+ * then the curtains, valance, stage and seats in front of it, all at the content level in DOM order.
+ *
+ * The proscenium: a gilded frame, two background layers (the dark hall inside, a gold gradient under
+ * the transparent border), so the moulding catches light on one corner and falls into shade on the other.
  */
 .cinema {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
-  padding: calc(var(--spacing) * 16) 14% calc(var(--spacing) * 6);
+  padding: calc(var(--spacing) * 16) 16% calc(var(--spacing) * 16);
+  border: calc(var(--spacing) * 2.5) solid var(--color-transparent);
   border-radius: var(--radius-lg);
-  background-color: var(--color-time-night);
-  background-image: radial-gradient(
-    ellipse 60% 55% at 50% 45%,
-    color-mix(in oklab, var(--color-paper) 14%, var(--color-transparent)),
-    var(--color-transparent) 70%
-  );
-  box-shadow: var(--shadow-lift);
-}
-
-.cinema-valance {
-  position: absolute;
-  z-index: 2;
-  inset: 0 0 auto;
-  height: calc(var(--spacing) * 12);
-  background-color: var(--color-cassette-burgundy);
-  background-image:
-    repeating-linear-gradient(
-      90deg,
-      color-mix(in oklab, var(--color-ink) 28%, var(--color-transparent)) 0 calc(var(--spacing) * 1),
-      var(--color-transparent) calc(var(--spacing) * 1) calc(var(--spacing) * 6)
-    ),
+  background:
+    radial-gradient(
+        ellipse 60% 55% at 50% 42%,
+        color-mix(in oklab, var(--color-paper) 10%, var(--color-transparent)),
+        var(--color-transparent) 70%
+      )
+      padding-box,
+    linear-gradient(var(--color-time-night), var(--color-time-night)) padding-box,
     linear-gradient(
-      to top,
-      var(--color-cassette-mustard) 0 calc(var(--spacing) * 1.5),
-      var(--color-transparent) calc(var(--spacing) * 1.5)
-    );
-  /* The scalloped hem: a row of half circles cut from the bottom edge */
-  mask-image:
-    linear-gradient(var(--color-ink), var(--color-ink)),
-    radial-gradient(circle at 50% 100%, var(--color-transparent) 48%, var(--color-ink) 50%);
-  mask-size:
-    100% calc(100% - var(--spacing) * 3),
-    calc(var(--spacing) * 8) calc(var(--spacing) * 6);
-  mask-position: top, bottom;
-  mask-repeat: no-repeat, repeat-x;
+        135deg,
+        color-mix(in oklab, var(--color-cassette-mustard) 70%, var(--color-paper)),
+        var(--color-folder-shade) 30%,
+        var(--color-cassette-mustard) 50%,
+        color-mix(in oklab, var(--color-folder-shade) 60%, var(--color-tape)) 80%,
+        var(--color-folder-shade)
+      )
+      border-box;
+  box-shadow:
+    inset 0 0 0 var(--hairline) color-mix(in oklab, var(--color-ink) 60%, var(--color-transparent)),
+    var(--shadow-lift);
 }
 
-.cinema-curtain {
+/* The velvet's three tones and its shadow, read by the SVG gradients' stops */
+.velvet-deep {
+  stop-color: color-mix(in oklab, var(--color-cassette-burgundy) 50%, var(--color-ink));
+}
+
+.velvet-mid {
+  stop-color: var(--color-cassette-burgundy);
+}
+
+.velvet-lit {
+  stop-color: color-mix(in oklab, var(--color-cassette-burgundy) 72%, var(--color-cassette-rose));
+}
+
+.velvet-shadow {
+  stop-color: var(--color-ink);
+}
+
+/* The projector's beam: from the booth behind the seats up to the screen, faint, behind it */
+.cinema-beam {
   position: absolute;
-  z-index: 1;
-  top: 0;
-  bottom: calc(var(--spacing) * 4);
-  width: 13%;
-  background-color: var(--color-cassette-burgundy);
-  background-image: repeating-linear-gradient(
-    90deg,
-    color-mix(in oklab, var(--color-cassette-burgundy) 55%, var(--color-ink)) 0,
-    var(--color-cassette-burgundy) calc(var(--spacing) * 2),
-    color-mix(in oklab, var(--color-cassette-burgundy) 70%, var(--color-paper))
-      calc(var(--spacing) * 3),
-    var(--color-cassette-burgundy) calc(var(--spacing) * 4),
-    color-mix(in oklab, var(--color-cassette-burgundy) 55%, var(--color-ink))
-      calc(var(--spacing) * 6)
+  z-index: var(--z-decor);
+  inset: calc(var(--spacing) * 12) 0 0;
+  clip-path: polygon(47% 100%, 53% 100%, 86% 6%, 14% 6%);
+  /* Clear down among the seats, the haze catching it nearer the screen */
+  background-image: linear-gradient(
+    to top,
+    var(--color-transparent) 10%,
+    color-mix(in oklab, var(--color-paper) 10%, var(--color-transparent)) 55%,
+    color-mix(in oklab, var(--color-paper) 4%, var(--color-transparent))
   );
-}
-
-/* Gathered by the cord: the curtain narrows to it, then falls loose to the floor */
-.cinema-curtain-left {
-  left: 0;
-  clip-path: polygon(0 0, 100% 0, 92% 40%, 42% 64%, 70% 100%, 0 100%);
-}
-
-.cinema-curtain-right {
-  right: 0;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 30% 100%, 58% 64%, 8% 40%);
-}
-
-/* The gold tie-back cord, a knot on each curtain */
-.cinema-curtain::after {
-  content: "";
-  position: absolute;
-  top: 62%;
-  width: calc(var(--spacing) * 4);
-  height: calc(var(--spacing) * 4);
-  border-radius: var(--radius-full);
-  background-color: var(--color-cassette-mustard);
-  box-shadow: 0 0 0 calc(var(--spacing) * 0.5)
-    color-mix(in oklab, var(--color-cassette-mustard) 60%, var(--color-ink));
-}
-
-.cinema-curtain-left::after {
-  left: 36%;
-}
-
-.cinema-curtain-right::after {
-  right: 36%;
+  filter: blur(calc(var(--spacing) * 2));
+  pointer-events: none;
 }
 
 .cinema-screen {
@@ -522,12 +564,84 @@
   border-radius: var(--radius-sm);
   background-color: var(--color-ink);
   box-shadow: 0 0 calc(var(--spacing) * 16)
-    color-mix(in oklab, var(--color-paper) 22%, var(--color-transparent));
+    color-mix(in oklab, var(--color-paper) 20%, var(--color-transparent));
+}
+
+.cinema-curtain,
+.cinema-valance,
+.cinema-stage,
+.cinema-seats {
+  position: absolute;
+  z-index: var(--z-content);
+  pointer-events: none;
+}
+
+.cinema-curtain {
+  top: 0;
+  bottom: calc(var(--spacing) * 10);
+  width: 17%;
+  overflow: visible;
+}
+
+.cinema-curtain-left {
+  left: 0;
+  transform-origin: left;
+}
+
+.cinema-curtain-right {
+  right: 0;
+  transform-origin: right;
+}
+
+.cinema-cord {
+  fill: none;
+  stroke: var(--color-cassette-mustard);
+  stroke-width: 3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.cinema-tassel {
+  fill: var(--color-cassette-mustard);
+  stroke: color-mix(in oklab, var(--color-cassette-mustard) 55%, var(--color-ink));
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* A fringe: a thick gold stroke broken into short threads */
+.cinema-fringe {
+  fill: none;
+  stroke: var(--color-cassette-mustard);
+  stroke-width: 5;
+  stroke-dasharray: 1.5 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.cinema-valance {
+  inset: 0 0 auto;
+  width: 100%;
+  height: calc(var(--spacing) * 16);
+  overflow: visible;
+}
+
+.cinema-band {
+  fill: color-mix(in oklab, var(--color-cassette-burgundy) 60%, var(--color-ink));
+}
+
+.cinema-swag-fold {
+  fill: none;
+  stroke: color-mix(in oklab, var(--color-cassette-burgundy) 45%, var(--color-ink));
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.cinema-tail {
+  fill: color-mix(in oklab, var(--color-cassette-burgundy) 70%, var(--color-ink));
 }
 
 .cinema-ticket {
   position: relative;
-  z-index: 2;
+  z-index: var(--z-content);
   display: inline-flex;
   align-items: stretch;
   max-width: 100%;
@@ -547,21 +661,71 @@
   border-right: calc(var(--spacing) * 0.5) dotted currentColor;
 }
 
+/* The stage's front edge, a wooden lip catching the light */
 .cinema-stage {
-  position: absolute;
-  inset: auto 0 0;
-  height: calc(var(--spacing) * 4);
+  inset: auto 0 calc(var(--spacing) * 9);
+  height: calc(var(--spacing) * 3);
   background-color: var(--color-tape);
   box-shadow: inset 0 calc(var(--spacing) * 0.5) 0
     color-mix(in oklab, var(--color-paper) 25%, var(--color-tape));
 }
 
+/* The front row in silhouette: rounded seat backs, every other one a little taller */
+.cinema-seats {
+  inset: auto 0 0;
+  height: calc(var(--spacing) * 9);
+  background:
+    radial-gradient(
+        ellipse 42% 100% at 50% 100%,
+        var(--color-ink) 97%,
+        var(--color-transparent) 100%
+      )
+      0 calc(var(--spacing) * 2) / calc(var(--spacing) * 14) 100% repeat-x,
+    radial-gradient(
+        ellipse 42% 100% at 50% 100%,
+        color-mix(in oklab, var(--color-ink) 80%, var(--color-time-night)) 97%,
+        var(--color-transparent) 100%
+      )
+      calc(var(--spacing) * 7) 0 / calc(var(--spacing) * 14) 100% repeat-x;
+}
+
+/*
+ * The curtains open as the screen comes into view: drawn across most of the screen, they gather back to
+ * their tie-backs, the folds bunching as they go. Scroll-linked, so it never runs on its own; with reduced
+ * or paused motion, or without scroll timelines, the curtains are simply open.
+ */
+@keyframes cinema-open {
+  from {
+    transform: scaleX(2.8);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="paused"]) .cinema-curtain {
+      animation: cinema-open var(--ease-out) both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 40%;
+    }
+  }
+}
+
 @media (width < 48rem) {
   .cinema {
-    padding: calc(var(--spacing) * 12) 10% calc(var(--spacing) * 6);
+    padding: calc(var(--spacing) * 12) 12% calc(var(--spacing) * 16);
+    border-width: calc(var(--spacing) * 1.5);
   }
 
   .cinema-curtain {
-    width: 9%;
+    width: 13%;
+  }
+
+  .cinema-valance {
+    height: calc(var(--spacing) * 12);
+  }
+
+  .cinema-tassel,
+  .cinema-curtain .cinema-fringe {
+    display: none;
   }
 }

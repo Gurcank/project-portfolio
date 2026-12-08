@@ -115,16 +115,22 @@ test.describe("shelves", () => {
 });
 
 test.describe("Kuşadası to İstanbul", () => {
-  // v7 (user: "sanki footer gibi bölüyor siteyi"): a framed journey window inside the page column
-  test("a journey window of both towns, inside the page column", async ({ page }) => {
+  // v7 put it in a framed window; v10 (user: "Kuşadası kısmını arka plana al"): a faint skyline the full
+  // width of the screen, behind the content
+  test("both towns as a faint skyline behind the page, edge to edge", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await decorLoaded(page);
     const scene = page.locator('[data-decor-slot="seam-scene"] .kusadasi');
     await expect(scene.locator(".kusadasi-scene")).toHaveCount(2);
     const box = (await scene.boundingBox())!;
-    expect(box.x).toBeGreaterThan(0);
-    expect(box.x + box.width).toBeLessThan(1280);
-    expect(box.width).toBeGreaterThan(640);
+    expect(box.x).toBe(0);
+    expect(Math.round(box.width)).toBeGreaterThanOrEqual(1265);
+    const look = await scene.evaluate((el) => ({
+      opacity: Number(getComputedStyle(el).opacity),
+      z: getComputedStyle(el.parentElement!).zIndex,
+    }));
+    expect(look.opacity).toBeLessThan(0.6);
+    expect(look.z).toBe("0");
   });
 });
 

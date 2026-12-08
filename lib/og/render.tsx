@@ -20,7 +20,7 @@ const cassetteTokens = [
 ].map((name) => readToken(`color-cassette-${name}`));
 
 /*
- * Same hierarchy as the hero: mono label → condensed name → role with one italic word.
+ * Same hierarchy as the hero: mono label → display name → role with one italic word.
  * Satori lays out flexbox only and sizes in pixels, hence the plain numbers.
  */
 export async function renderOgImage(locale: Locale) {
@@ -31,10 +31,10 @@ export async function renderOgImage(locale: Locale) {
   const labelText = label.map((part) => part.text).join(" · ");
 
   const [display, body, accent, mono] = await Promise.all([
-    loadGoogleFont("Bricolage+Grotesque:wdth,wght@75,800", name),
-    loadGoogleFont("Instrument+Sans:wght@400", stripEmphasis(hero.role)),
-    loadGoogleFont("Instrument+Serif:ital@1", stripEmphasis(hero.role)),
-    loadGoogleFont("Fragment+Mono", labelText),
+    loadGoogleFont("Fraunces:opsz,wght,SOFT@144,800,100", name),
+    loadGoogleFont("Atkinson+Hyperlegible+Next:wght@400", stripEmphasis(hero.role)),
+    loadGoogleFont("Fraunces:ital,opsz,wght,SOFT@1,72,400,100", stripEmphasis(hero.role)),
+    loadGoogleFont("Geist+Mono", labelText),
   ]);
   const fonts = [
     display && { name: "Display", data: display, weight: 800 as const },
@@ -89,10 +89,10 @@ export async function renderOgImage(locale: Locale) {
         <div
           style={{
             fontFamily: "Display",
-            fontSize: 148,
+            fontSize: 128,
             fontWeight: 800,
             lineHeight: 0.9,
-            letterSpacing: -3,
+            letterSpacing: -2,
           }}
         >
           {name}

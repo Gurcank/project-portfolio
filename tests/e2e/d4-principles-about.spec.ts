@@ -43,16 +43,19 @@ test.describe("principles", () => {
     await expect(
       page
         .locator("#principles")
-        .getByRole("link", { name: "GK-03 Novera Mobility case study'sini aç" })
+        .getByRole("link", { name: "Novera Mobility case study'sini aç" })
         .first(),
     ).toBeVisible();
   });
 
-  test("with reduced motion the opening sentence is fully visible", async ({ page }) => {
+  // v10: the opening is one line under the heading, no longer a screen of its own that faded in
+  test("the opening sentence sits under the heading, fully visible", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/#principles");
-    const opening = page.locator(".principles-opening");
-    await expect(opening).toHaveText("Neyi yaptığım değişir. Nasıl karar verdiğim pek değişmez.");
+    const opening = page
+      .locator("#principles")
+      .getByText("Projeler değişir; nasıl karar verdiğim değişmez.");
+    await expect(opening).toBeVisible();
     expect(await opening.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
   });
 
