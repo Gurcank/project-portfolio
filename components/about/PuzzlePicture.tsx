@@ -15,10 +15,12 @@ const TILES: Record<string, { tile: string; logo: string }> = {
 };
 const FALLBACK = { tile: "fill-cassette-petrol", logo: "text-on-cassette-petrol" };
 
-// The logo's size, as a share of the cell's shorter side, and where its centre sits in the cell: right
-// of and below the middle, clear of the name tag in the top left
-const LOGO = 0.6;
-const LOGO_AT = { x: 0.74, y: 0.56 } as const;
+// The logo's size, as a share of the cell's shorter side, and where logo and name sit in the cell
+// (fourth round: the names are in the picture): both between the sockets cut into the top and bottom
+// edges (puzzle.ts REACH), the logo above the middle, the name below it
+const LOGO = 0.3;
+const LOGO_AT = { x: 0.5, y: 0.38 } as const;
+const NAME_AT = 0.7;
 
 /**
  * The picture the tool pieces make together. v10 third round (user 2026-12-08: "araçlar kısmındaki
@@ -28,8 +30,10 @@ const LOGO_AT = { x: 0.74, y: 0.56 } as const;
  * tiles, and three faint rings centred on the middle tile that run across all nine.
  *
  * Drawn in real pixels from the puzzle's own sizes (the cells change width with the screen). The logos
- * are the same one-colour Simple Icons files as the name tags, drawn as CSS masks inside a
- * foreignObject, so they take the tile's text colour; no SVG ids, because every piece draws the picture.
+ * are the same one-colour Simple Icons files as elsewhere, drawn as CSS masks inside a foreignObject, so
+ * they take the tile's text colour; no SVG ids, because every piece draws the picture. Fourth round
+ * (user: "araçların adı puzzle'ların içerisinde yer alsın"): each tile has its tool's name under the
+ * logo, printed in the same colour; the pieces carry no tags.
  */
 export function PuzzlePicture({
   width,
@@ -72,6 +76,15 @@ export function PuzzlePicture({
                 style={{ ["--logo" as string]: `url(/tools/${toolSlug(name)}.svg)` }}
               />
             </foreignObject>
+            <text
+              x={x + cell.width / 2}
+              y={y + cell.height * NAME_AT}
+              textAnchor="middle"
+              dominantBaseline="middle"
+              className={`pic-name font-mono text-label font-bold ${skin.logo}`}
+            >
+              {name}
+            </text>
           </g>
         );
       })}

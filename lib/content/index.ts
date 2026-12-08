@@ -23,7 +23,7 @@ import type { DecorData } from "@/components/experience/DecorLayer";
 
 export type { CaseStudy, Profile, Project, SiteCopy };
 export type { Track, TrackId } from "./tracks";
-export { parseStory, type StorySegment } from "./story";
+export { layoutStory, parseStory, type StoryItem, type StorySegment } from "./story";
 
 /** A cover screenshot with its text in one language. */
 export type ProjectCover = {

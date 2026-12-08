@@ -235,22 +235,55 @@
 
 /* ── The tower ─────────────────────────────────────────────────────────────────────────────────────── */
 
-/* A tall glass-sided tower under the desk's right end, its side towards us, its front to the right */
+/*
+ * v10 fourth round (user: "kasa simetrik durmuyor, gerçek değil, perspektifi yanlış"): a mid tower
+ * facing us, about 45 × 21 cm on the desk's scale (1.5 cm a room pixel), standing under the desk's right
+ * end. Its front is symmetric: a glass panel with three intake fans down the middle and the power button
+ * on top. We look at it a little from above and from the left, as at the desk, so only a thin strip of
+ * its top and of its left side show, both in shade. Two stickers on the glass, at its corners.
+ */
 .desk-case {
   position: absolute;
-  left: calc(var(--u) * 56);
-  top: calc(var(--u) * 52);
-  width: calc(var(--u) * 42);
-  height: calc(var(--desk-feet) - var(--u) * 52);
-  border-radius: var(--radius-md);
+  left: calc(var(--u) * 80);
+  top: calc(var(--u) * 58);
+  width: calc(var(--u) * 16);
+  height: calc(var(--desk-feet) - var(--u) * 59);
+  border-radius: var(--radius-sm);
   background-color: var(--steel);
-  box-shadow: var(--shadow-note);
+  box-shadow:
+    /* the left side, edge-on */
+    calc(var(--u) * -1.5) 0 0 color-mix(in oklab, var(--steel) 75%, var(--color-time-night)),
+    /* its shadow on the floor, to the right and back */ calc(var(--u) * 2) calc(var(--u) * 1)
+      calc(var(--u) * 2) color-mix(in oklab, var(--color-ink) 30%, var(--color-transparent));
 }
 
-/* The glass side: dark tint, the fans and their light behind it, one reflection across */
+/* The top, seen just from above: a light strip with the power button at its front edge */
+.desk-case-top {
+  position: absolute;
+  left: calc(var(--u) * -1.5);
+  right: 0;
+  bottom: 100%;
+  height: calc(var(--u) * 1.5);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background-color: color-mix(in oklab, var(--steel) 70%, var(--color-paper));
+}
+
+.desk-case-power {
+  position: absolute;
+  bottom: calc(var(--u) * 0.25);
+  left: 50%;
+  width: calc(var(--u) * 2);
+  height: calc(var(--u) * 1);
+  translate: -50% 0;
+  border-radius: var(--radius-full);
+  background-color: var(--color-cassette-petrol);
+  box-shadow: 0 0 calc(var(--u) * 1) var(--color-cassette-petrol);
+}
+
+/* The front glass: a dark tint, the RGB behind it, one reflection across */
 .desk-case-glass {
   position: absolute;
-  inset: calc(var(--u) * 1.5) calc(var(--u) * 7) calc(var(--u) * 2.5) calc(var(--u) * 1.5);
+  inset: calc(var(--u) * 1.5) calc(var(--u) * 1.5) calc(var(--u) * 2.5);
   overflow: hidden;
   border-radius: var(--radius-sm);
   background-color: color-mix(
@@ -278,35 +311,34 @@
   inset: 0;
   background-image:
     radial-gradient(
-      circle at 85% 20%,
-      color-mix(in oklab, var(--color-cassette-rose) 75%, var(--color-transparent)),
+      circle at 50% 15%,
+      color-mix(in oklab, var(--color-cassette-rose) 70%, var(--color-transparent)),
       var(--color-transparent) 45%
     ),
     radial-gradient(
-      circle at 85% 80%,
+      circle at 50% 85%,
       color-mix(in oklab, var(--color-cassette-petrol) 80%, var(--color-transparent)),
       var(--color-transparent) 50%
     ),
     linear-gradient(
-      to right,
+      to bottom,
       color-mix(in oklab, var(--color-cassette-midnight) 60%, var(--color-transparent)),
-      color-mix(in oklab, var(--color-cassette-mustard) 35%, var(--color-transparent))
+      color-mix(in oklab, var(--color-cassette-mustard) 30%, var(--color-transparent))
     );
 }
 
-/* Three intake fans down the front of the case, each a lit ring around a dark hub */
+/* Three intake fans centred down the glass, each a lit ring around a dark hub */
 .desk-fans {
   position: absolute;
-  top: calc(var(--u) * 1);
-  bottom: calc(var(--u) * 1);
-  right: calc(var(--u) * 1);
+  inset: calc(var(--u) * 1) 0;
   display: flex;
   flex-direction: column;
+  align-items: center;
   justify-content: space-between;
 }
 
 .desk-fan {
-  width: calc(var(--u) * 9);
+  width: calc(var(--u) * 8);
   aspect-ratio: 1;
   border-radius: var(--radius-full);
   background-image: radial-gradient(
@@ -318,32 +350,37 @@
   );
 }
 
-/* The front panel, seen edge-on at the right: mesh, the power button lit */
-.desk-case-front {
+/* The two feet under the front corners */
+.desk-case-feet {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 0;
-  width: calc(var(--u) * 6);
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
-  background-color: color-mix(in oklab, var(--steel) 85%, var(--color-paper));
-  background-image: radial-gradient(
-    color-mix(in oklab, var(--steel) 60%, var(--color-transparent)) 30%,
-    var(--color-transparent) 32%
-  );
-  background-size: calc(var(--u) * 1) calc(var(--u) * 1);
+  left: calc(var(--u) * 1);
+  right: calc(var(--u) * 1);
+  top: 100%;
+  height: calc(var(--u) * 1);
+  background-image:
+    linear-gradient(var(--steel), var(--steel)), linear-gradient(var(--steel), var(--steel));
+  background-repeat: no-repeat;
+  background-size: calc(var(--u) * 3) 100%;
+  background-position:
+    left top,
+    right top;
 }
 
-.desk-case-power {
+/* The stickers sit on the glass's top-left and bottom-right corners, a little crooked */
+.desk-case-sticker-top {
   position: absolute;
   top: calc(var(--u) * 2);
-  left: 50%;
-  width: calc(var(--u) * 1.5);
-  height: calc(var(--u) * 1.5);
-  translate: -50% 0;
-  border-radius: var(--radius-full);
-  background-color: var(--color-cassette-petrol);
-  box-shadow: 0 0 calc(var(--u) * 1) var(--color-cassette-petrol);
+  left: calc(var(--u) * 1);
+  width: calc(var(--u) * 5);
+  rotate: -12deg;
+}
+
+.desk-case-sticker-bottom {
+  position: absolute;
+  bottom: calc(var(--u) * 3.5);
+  right: calc(var(--u) * 1);
+  width: calc(var(--u) * 4);
+  rotate: 8deg;
 }
 
 /* ── On the desk ───────────────────────────────────────────────────────────────────────────────────── */

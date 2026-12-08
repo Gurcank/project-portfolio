@@ -48,12 +48,16 @@ export const avatarPortrait: PixelGrid = [
 ];
 
 /*
- * The small walker, 12 × 16, for the scroll journey (V5) and the footer camp (V8). Two steps and a
- * wave; the trousers are midnight so the legs read apart from the black shirt.
+ * The small walker, 12 × 16, for the scroll journey (V5) and the footer camp (V8). v10 fourth round
+ * (user: "sol tarafta scrolladıkça aşağı inen beni de aynı şekilde düzenle"): dressed as at the desk, a
+ * white T-shirt (paper, edged in the line colour so it reads on the light page), black shorts, bare
+ * shins and white socks. The hero portrait keeps its black shirt. A four-frame walk: one foot forward,
+ * passing, the other foot forward, passing; and a wave.
  */
 export const walkerPalette: PixelPalette = {
   ...avatarPalette,
-  b: pixelFill.midnight,
+  w: pixelFill.paper, // the T-shirt
+  l: pixelFill.line, // its edges and folds, the socks
 };
 
 const walkerTop = [
@@ -64,56 +68,69 @@ const walkerTop = [
   "..ssssssss..",
   "...ssrrss...",
   "....dssd....",
-  "..kkkkkkkk..",
+  "..lwwwwwwl..",
 ];
 
 export const walkerStand: PixelGrid = [
   ...walkerTop,
-  ".kkkkpkkkkk.",
-  ".skkkkkkkks.",
-  ".s.kkkkkk.s.",
-  "...bbbbbb...",
-  "...bb..bb...",
-  "...bb..bb...",
-  "...bb..bb...",
-  "..kkk..kkk..",
+  ".lwwwwwwwwl.",
+  ".swwwwwwwws.",
+  ".s.lwwwwl.s.",
+  "...kkkkkk...",
+  "...kk..kk...",
+  "...ss..ss...",
+  "...ss..ss...",
+  "..lll..lll..",
 ];
 
 export const walkerStepA: PixelGrid = [
   ...walkerTop,
-  ".kkkkpkkkkk.",
-  "skkkkkkkkks.",
-  "s..kkkkkk..s",
-  "...bbbbbb...",
-  "..bb....bb..",
-  "..bb....bb..",
-  ".bb......bb.",
-  ".kk......kk.",
+  ".lwwwwwwwwl.",
+  "swwwwwwwwws.",
+  "s..lwwwwl..s",
+  "...kkkkkk...",
+  "..kk....kk..",
+  "..ss....ss..",
+  ".ss......ss.",
+  ".ll......ll.",
+];
+
+/** Passing: the legs together under him, between the two strides. */
+export const walkerPass: PixelGrid = [
+  ...walkerTop,
+  ".lwwwwwwwwl.",
+  ".swwwwwwwws.",
+  ".s.lwwwwl.s.",
+  "...kkkkkk...",
+  "....kkkk....",
+  "....ssss....",
+  "....s.ss....",
+  "...ll.lll...",
 ];
 
 export const walkerStepB: PixelGrid = [
   ...walkerTop,
-  ".kkkkpkkkkk.",
-  ".skkkkkkkkks",
-  ".s.kkkkkk..s",
-  "...bbbbbb...",
-  "....bbbb....",
-  "....bbbb....",
-  "....bbbb....",
-  "...kk..kk...",
+  ".lwwwwwwwwl.",
+  ".swwwwwwwwws",
+  ".s.lwwwwl..s",
+  "...kkkkkk...",
+  "....kkkk....",
+  "....ssss....",
+  "....ssss....",
+  "...ll..ll...",
 ];
 
 export const walkerWave: PixelGrid = [
   ...walkerTop.slice(0, 7),
-  "..kkkkkkkk.s",
-  ".kkkkpkkkkks",
-  ".skkkkkkkk..",
-  ".s.kkkkkk...",
-  "...bbbbbb...",
-  "...bb..bb...",
-  "...bb..bb...",
-  "...bb..bb...",
-  "..kkk..kkk..",
+  "..lwwwwwwl.s",
+  ".lwwwwwwwwls",
+  ".swwwwwwwl..",
+  ".s.lwwwwl...",
+  "...kkkkkk...",
+  "...kk..kk...",
+  "...ss..ss...",
+  "...ss..ss...",
+  "..lll..lll..",
 ];
 
 /** Sitting by the fire (V8), 12 × 12: knees up, hands out to the warmth. */
@@ -125,9 +142,9 @@ export const walkerSitting: PixelGrid = [
   "..ssssssss..",
   "...ssrrss...",
   "....dssd....",
-  "..kkkkkkkk..",
-  ".kkkkpkkkkss",
-  ".kkkkkkkk...",
-  ".bbbbbbbbb..",
-  ".kkk....kkk.",
+  "..lwwwwwwl..",
+  ".lwwwwwwwwss",
+  ".lwwwwwwwl..",
+  ".kkkkkssss..",
+  ".kkk....lll.",
 ];

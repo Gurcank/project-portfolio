@@ -34,7 +34,7 @@ test.describe("hero: the 30-second test", () => {
 
   test("primary CTA goes to the contact section", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "Bana yaz" }).click();
+    await page.getByRole("link", { name: "Bana yaz", exact: true }).click();
     await expect(page).toHaveURL(/#contact$/);
   });
 });

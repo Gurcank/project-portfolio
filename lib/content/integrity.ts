@@ -2,11 +2,14 @@
  * Cross-file content rules a single schema can't see (ARCHITECTURE §3). velite.config.ts calls them in
  * prepare; throwing stops the build, so the live site stays on the previous version.
  */
-import { storyChipSlugs } from "./story";
+import { findTarget, parseStory, storyChipSlugs } from "./story";
 
-/** Chips and margin notes point at tapes: a broken one fails the build (ROADMAP D4 acceptance). */
+/**
+ * Chips point at tapes, and each margin note at a phrase of the story: a broken one fails the build
+ * (ROADMAP D4 acceptance). v10 fourth round: notes are bound to a phrase (target), not a chip.
+ */
 export function checkAboutLinks(
-  copies: { locale: string; about: { story: string; notes: { after: string }[] } }[],
+  copies: { locale: string; about: { story: string; notes: { target: string }[] } }[],
   projectList: { slug: string; respectful: boolean }[],
 ) {
   const problems: string[] = [];
@@ -17,12 +20,18 @@ export function checkAboutLinks(
     for (const slug of chips) {
       if (!known.has(slug)) problems.push(`site/${locale}.yaml: chip #${slug} is not a tape`);
     }
-    for (const { after } of about.notes) {
-      if (after !== "end" && !chips.includes(after)) {
-        problems.push(`site/${locale}.yaml: note after "${after}" has no such chip in the story`);
+    const segments = parseStory(about.story);
+    for (const { target } of about.notes) {
+      const found = findTarget(segments, target);
+      if (!found) {
+        problems.push(`site/${locale}.yaml: note target "${target}" is not in the story's text`);
+        continue;
       }
-      // SPEC §6: no margin notes on ATAMap
-      if (respectful.has(after)) problems.push(`site/${locale}.yaml: no margin note on ${after}`);
+      // SPEC §6: no margin notes on ATAMap, not even on the words that lead into its chip
+      const next = segments[found.segment + 1];
+      if (next?.kind === "chip" && respectful.has(next.slug)) {
+        problems.push(`site/${locale}.yaml: no margin note on ${next.slug}`);
+      }
     }
   }
   if (problems.length > 0) throw new Error(`content/site:\n  ${problems.join("\n  ")}`);

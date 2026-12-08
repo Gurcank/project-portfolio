@@ -596,6 +596,8 @@ The viewer is live on the NGO's site. It took 4 days and 4 commits in August 202
 >
 > **İkinci tur (2026-12-08, kullanıcı seçimi):** Hakkımda'nın son cümlesi kısaldı, çünkü "ikisi aynı anda olmuyor, denedim" notu "film ya da fantastik evren"e bağlanınca tutarsızdı: TR "Yürüyüşte değilsem büyük ihtimalle film izliyorumdur." / EN "If I'm not hiking, I'm probably watching a film." Not aynı kaldı. Intro'da görünür yazı yok (yabancı bir ziyaretçi Türkçe kelimeleri anlamaz): etiket kelimeleri karalama çizgisi, kapanış damga, "geçmek için tıkla" ⏭ ikonu oldu; intro dekor olduğu (aria-hidden) için bu üç metin `content/site`'tan kaldırıldı.
 >
+> **Dördüncü tur (2026-12-08, onaylı plan, "Onaylıyorum, başla"):** Hakkımda hikâyesi yeniden yazıldı (TR/EN, `content/site/*.yaml` → `about.story`); "yedi rolün" yerine "rollerin yolunu tek tek" (SeeYourNextStep kapağında sekiz rol kartı var). Kenar notları artık hikâyedeki bir ifadeye bağlı (`notes[].target` + `text`, en çok 4; ATAMap'e not yok): "ilk kullanıcısı bendim" / "I was its first user", "1602 şehir; hepsini gezmedim (henüz)" / "1,602 cities. Haven't visited them all (yet)", "en zoru kodu bırakmaktı" / "The hard part was letting go of the code", "ikisi aynı anda olmuyor, denedim" / "Can't do both at once. I tried." Dördüncü notun hedefi tüm cümle ("Yürüyüşte değilsem büyük ihtimalle film izliyorumdur" / "If I'm not hiking, I'm probably watching a film"): görünen metin değişmedi, yalnız altı çizilen kısım. Hedeflerim: GK-08 kaseti, REC ve J-card kalktı; yerine ters iş ilanı (`about.posting`): Aranan / Wanted · Product intern · "İstanbul · Şubat 2027'den itibaren · Tam zamanlı, uzun dönem; yaz boyunca da devam edebilirim" / "Istanbul · from February 2027 · Full-time, long-term; happy to continue through the summer" · Getirdiklerim / What I bring (üç madde) · Öğrenmek istediklerim / What I want to learn · Uzun vade / Long term · "Başvur: Bana yaz" / "Apply: Get in touch". İlke kartlarındaki "Kanıt / Proof" etiketi kalktı (`principleLabels.proof`); proje chip'i duruyor.
+
 > **Üçüncü tur (2026-12-08, kullanıcı: "kasanın üstünden postitleri kaldır, stickerlar kalsın"):** masadaki dört post-it ve metinleri (`hero.desk.board`) kaldırıldı. Kredilere MSI logosu satırı eklendi (onaylı plan): TR "MSI logosu: Simple Icons (CC0); MSI, Micro-Star International'ın markasıdır." / EN "MSI logo: Simple Icons (CC0); MSI is a trademark of Micro-Star International."
 
 | Yer | TR | EN |
@@ -604,10 +606,9 @@ The viewer is live on the NGO's site. It took 4 days and 4 commits in August 202
 | Nav, projeler | Projeler | Projects |
 | Masa, Claude Code çalışırken | Düşünüyor… | Thinking… |
 | İlkeler girişi (onaylı) | Projeler değişir; nasıl karar verdiğim değişmez. | The projects change; how I decide doesn't. |
-| İlke kartı etiketleri | Ne zaman · Ne yaparım · Kanıt | When · I do · Proof |
+| İlke kartı etiketleri | Ne zaman · Ne yaparım | When · I do |
 | Eğitim biletleri, havalimanı kodları (dekor) | IST · LCJ | IST · LCJ |
 | Eğitim biletleri, seri numarası (dekor) | No. 00{yıl}{sıra} | No. 00{year}{index} |
-| Hedeflerim kaseti, ışık (dekor) | REC | REC |
 | Kredi: Simple Icons kullanımı | Hakkımda'daki araç logoları ve GitHub işareti (tek renk) | Tool logos in About and the GitHub mark (one colour) |
 
 ## 5. Bölüm başlıkları ve Ürün ilkelerim

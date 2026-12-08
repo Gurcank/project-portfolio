@@ -57,14 +57,20 @@ test.describe("case study", () => {
 test.describe("about", () => {
   test.beforeEach(async ({ page }) => page.setViewportSize({ width: 1280, height: 900 }));
 
-  // v10 third round: in the text (below lg) the arrow still ends under its chip; beside it, see v10-ui
-  test("notes are written in pen and their arrow ends under their chip", async ({ page }) => {
+  // v10 third round: in the text (below lg) the arrow ends under the note's line above; fourth round: under
+  // its phrase. Beside the story, see v10-ui
+  test("notes are written in pen and their arrow ends under their phrase", async ({ page }) => {
     await page.setViewportSize({ width: 768, height: 1024 });
     await page.goto("/");
     const note = page.locator("#about .margin-note").first();
     await expect(note).toHaveCSS("font-family", /Kalam/i);
     await note.scrollIntoViewIfNeeded();
-    const chip = (await page.locator('#about a[href="#seeyournextstep"]').boundingBox())!;
+    const line = await page.locator('#about .note-target[data-note="0"]').evaluate((el) =>
+      [...el.getClientRects()]
+        .filter((rect) => rect.width > 1)
+        .at(-1)!
+        .toJSON(),
+    );
     // The stroke's last point, in page coordinates
     await expect
       .poll(() =>
@@ -80,7 +86,7 @@ test.describe("about", () => {
       )
       .toEqual(
         expect.objectContaining({
-          x: expect.closeTo(chip.x + chip.width / 2, -1),
+          x: expect.closeTo(line.left + line.width / 2, -1),
         }),
       );
   });
@@ -142,14 +148,10 @@ test.describe("about", () => {
     expect(Math.round(b2.y - joined.y)).toBe(Math.round(a2.y - a.y));
   });
 
-  test("goals: the blank GK-08 tape and a three-stop roadmap; education: two tickets", async ({
-    page,
-  }) => {
+  // v10 fourth round: the GK-08 tape gave way to a reverse job posting (v10-ui); the roadmap stays
+  test("goals: a three-stop roadmap; education: two tickets", async ({ page }) => {
     await page.goto("/");
     const about = page.locator("#about");
-    // v10: GK-08 is the shelf's own cassette, in an open case with a REC light
-    await expect(about.locator(".goals-case")).toHaveAttribute("aria-hidden", "true");
-    await expect(about.locator(".goals-case")).toContainText("GK-08");
     await expect(about.locator(".roadmap-stop")).toHaveCount(3);
     await expect(about.locator(".ticket")).toHaveCount(2);
     await expect(about.locator(".ticket dt")).toContainText(["NEREDE", "NE", "NE ZAMAN"]);

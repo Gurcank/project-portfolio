@@ -128,20 +128,29 @@ export const worstCopy: SiteCopy = {
   principleLabels: {
     when: "Hangi durumlarda",
     action: "Ne yapıyorum ben",
-    proof: "Kanıt kasetleri:",
   },
   about: {
     // ~118 words as read (limit 120); four chips, one of them two words with a dotless ı
     story:
       "Ben Gürcan. İstanbul Okan Üniversitesi'nde Bilişim Sistemleri ve Teknolojileri son sınıftayım; bu dönem Erasmus+ ile Łódź'dayım ve dönüşte mezun olacağım. Ürün tarafına bir soruyla geldim: hangi rol gerçekten bana uygun, hangisi yalnızca kulağa hoş geliyor? Cevabı bulmak için yedi rolün yolunu adım adım çizdim [SeeYourNextStep](#seeyournextstep) ve sonunda Product Manager'da karar kıldım. O günden beri dağınık, eksik ve çelişkili bilgiyi dokunulabilir ürünlere çeviriyorum: Erasmus şehirleri için bir harita [ErasmusMap](#erasmusmap), Atatürk'ün yolculuğu için bir başkası [ATAMap](#atamap), iklim krizini anlatan bir belgesel [İklim Krizi](#iklim-krizi). Tasarlıyor ve kodluyorum, çünkü bir ürünü uçtan uca anlamanın en kısa ve en dürüst yolu bu. Yürüyüşte değilsem muhtemelen film izliyorumdur.",
-    // 60 characters each (limit 60)
+    // Four notes, 60 characters each (limit 60), each bound to a phrase of the story
     notes: [
       {
-        after: "seeyournextstep",
+        target: "yedi rolün yolunu adım adım çizdim",
         text: "ilk kullanıcısı bendim, ikinci kullanıcısı da annemdi ↑ ↑",
       },
-      { after: "erasmusmap", text: "1602 şehir; hepsini gezmedim, gezeceğim de demiyorum (henüz)" },
-      { after: "end", text: "ikisi aynı anda olmuyor, denedim; yokuşta film izlenmiyor :)" },
+      {
+        target: "Erasmus şehirleri için bir harita",
+        text: "1602 şehir; hepsini gezmedim, gezeceğim de demiyorum (henüz)",
+      },
+      {
+        target: "Tasarlıyor ve kodluyorum",
+        text: "ikisini aynı gün yapınca akşam hiçbir şey yapamıyorum, inan",
+      },
+      {
+        target: "Yürüyüşte değilsem muhtemelen film izliyorumdur",
+        text: "ikisi aynı anda olmuyor, denedim; yokuşta film izlenmiyor :)",
+      },
     ],
     // 158 characters, limit 160; one unbreakable segment
     education: {
@@ -163,15 +172,35 @@ export const worstCopy: SiteCopy = {
       fields: ["NEREDEYDİM", "NE OKUDUM", "NE ZAMANDI"],
     },
     goalsHeading: "Kısaca hedeflerim",
-    goalsTape: { label: "GK-08 · Şubat 2027 · İstanbul · Kadıköy", note: "Henüz kaydı yapılmadı" },
     roadmap: [
       "Şimdi · Łódź'da Erasmus+ ve bir portfolyo",
       "Şubat 2027 · İstanbul'da uzun dönem bir Product stajı",
       "Uzun vade · Gerçek kullanıcısı olan bir ürünün PM'i olmak",
     ],
-    // 59 words, limit 60
-    goals:
-      "Şubat 2027'den itibaren İstanbul'da tam zamanlı, uzun dönem bir Product stajı arıyorum; yaz boyunca kesintisiz devam edebilirim ve gerekirse hibrit çalışmaya da açığım. Bir ürün ekibinde kullanıcıyla konuşmayı, önceliklendirmeyi, ödünleşimleri yazmayı ve karar vermeyi gerçek sonuçlarla öğrenmek istiyorum. Uzun vadede hedefim, gerçekten kullanıcısı olan ve her gün açılan bir ürünün PM'i olmak.",
+    // Near every limit of the posting
+    posting: {
+      kicker: "Aranan stajyer",
+      role: "Product intern / ürün stajyeri",
+      meta: "İstanbul, Kadıköy veya Levent · Şubat 2027'den itibaren · Tam zamanlı, uzun dönem; yaz boyunca da devam edebilirim",
+      bring: {
+        heading: "Ekibe getirebileceklerim",
+        items: [
+          "Rafımda yedi proje var; birinde kodu bilerek bırakıp ürünü baştan sona yönettim ve çok şey öğrendim",
+          "Gereksinim analizi, kapsam ve kabul kriterleri, teknik dokümantasyon, kullanıcı hikâyeleri",
+          "Geliştiriciyle aynı dili konuşurum: Next.js, TypeScript, SQL, PostgreSQL, Prisma ve Git",
+          "Erişilebilirlik ve mobil öncelikli tasarım: her ekranı 375, 768 ve 1280 pikselde denerim",
+        ],
+      },
+      learn: {
+        heading: "Ekipte öğrenmek istediklerim",
+        text: "Kullanıcıyla konuşmak, önceliklendirmek, ödünleşimleri yazmak ve gerçek bir ekipte sonuçları olan kararlar vermek",
+      },
+      longTerm: {
+        heading: "Uzun vadede nereye",
+        text: "Gerçekten kullanıcısı olan ve her gün açılan bir ürünün PM'i olmak",
+      },
+      apply: "Başvuru için: hemen bana yaz",
+    },
     // Near the schema limits (label ≤ 32, items ≤ 140): 29 and 137 characters
     skills: {
       heading: "Beceriler",

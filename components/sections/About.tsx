@@ -3,9 +3,8 @@ import { NoteWriter } from "@/components/about/NoteWriter";
 import { PatchBoard } from "@/components/about/PatchBoard";
 import { ToolPuzzle } from "@/components/about/ToolPuzzle";
 import "@/components/sections/about.css";
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 
-import { Cassette } from "@/components/cassette/Cassette";
 import { CassetteChip } from "@/components/cassette/CassetteChip";
 import { DecorSlot, RoomShelf } from "@/components/experience/DecorSlot";
 import { PixelSprite } from "@/components/pixel/PixelSprite";
@@ -13,13 +12,7 @@ import { plane, planePalette } from "@/components/pixel/sprites/plane";
 import { AtaturkPortrait } from "@/components/respect/AtaturkPortrait";
 import { WaveText } from "@/components/markdown/WaveText";
 import { readWords, wordCount } from "@/components/markdown/ReadText";
-import {
-  parseStory,
-  type Portrait,
-  type ProjectView,
-  type SiteCopy,
-  type StorySegment,
-} from "@/lib/content";
+import { layoutStory, type Portrait, type ProjectView, type SiteCopy } from "@/lib/content";
 
 type AboutProps = {
   heading: string;
@@ -46,7 +39,7 @@ function NoteText({ text }: { text: string }) {
  * A hand-drawn arrow (v5b, INS-13 as on the reference site), drawn by NoteWriter: the pen-shaped body
  * and the two wings of its head are filled shapes (.margin-note-ink), uncovered by wide strokes along
  * their centre lines (.margin-note-pen, in the mask) when the note scrolls into view (about.css). The
- * shapes are empty until script measures where the note's chip is. Decoration: the note's place says
+ * shapes are empty until script measures where the note's phrase is. Decoration: the underlined phrase says
  * what it is about.
  */
 function NoteArrow({ id }: { id: string }) {
@@ -112,36 +105,17 @@ const ROADMAP = {
 /** The plane's climb from the Łódź ticket, in px of its 200 × 140 box (about.css follows the same line) */
 const FLIGHT = "M4 136 C40 132, 80 122, 110 94 C138 68, 158 32, 196 6";
 
-type StoryItem = StorySegment | { kind: "note"; text: string; order: number };
-
 /**
- * Places each note right after its chip, or after the last sentence for "end". Punctuation that follows
- * the chip stays with it: on a phone the note takes its own line, and a comma must not start the next one.
+ * A note's arrow and the underline both point at a phrase of the story (v10 fourth round, user: "metindeki
+ * atıf edilen kısmı gösteren okları olan yeni şeyler yaz"): this is that phrase, matched to its note by
+ * data-note. The underline is drawn by the pen too (about.css); without script it is simply there.
  */
-function withNotes(segments: StorySegment[], notes: SiteCopy["about"]["notes"]): StoryItem[] {
-  const items: StoryItem[] = [];
-  // Characters already moved in front of a note, to drop from the start of the next text segment
-  let skip = 0;
-  let order = 0;
-  segments.forEach((segment, index) => {
-    if (segment.kind === "text") {
-      const text = segment.text.slice(skip);
-      skip = 0;
-      if (text) items.push({ kind: "text", text });
-      return;
-    }
-    items.push(segment);
-    const note = notes.find((entry) => entry.after === segment.slug);
-    if (!note) return;
-    const next = segments[index + 1];
-    const punctuation = next?.kind === "text" ? (/^[,.;:!?]+/.exec(next.text)?.[0] ?? "") : "";
-    if (punctuation) items.push({ kind: "text", text: punctuation });
-    items.push({ kind: "note", text: note.text, order: order++ });
-    skip = punctuation.length;
-  });
-  const end = notes.find((entry) => entry.after === "end");
-  if (end) items.push({ kind: "note", text: end.text, order });
-  return items;
+function NoteTarget({ order, children }: { order: number; children: ReactNode }) {
+  return (
+    <span className="note-target" data-note={order}>
+      {children}
+    </span>
+  );
 }
 
 function MarginNote({ text, order }: { text: string; order: number }) {
@@ -150,6 +124,7 @@ function MarginNote({ text, order }: { text: string; order: number }) {
     // --chars: one pen step per letter (about.css); data-tilt: every other note leans the other way
     <span
       className="margin-note"
+      data-note={order}
       data-tilt={order % 2}
       style={{ ["--chars" as string]: Math.max(1, shown.length) }}
     >
@@ -164,9 +139,10 @@ function MarginNote({ text, order }: { text: string; order: number }) {
 /*
  * About (v5b; v8: no flag, notes under their sentence at every width; v10 third round: from lg the notes
  * are in the margin right of the story, level with their sentence). From lg: the Atatürk portrait in
- * its own frame on the left, near the top; the story, goals, the GitHub calendar, education and the
- * skill laptop beside it, the notes' margin to its right. The portrait stays apart from any decor
- * (SPEC §6). Below the story, the collection: the tool puzzle and the record shelf. On a phone it is one column in reading order.
+ * its own frame on the left, near the top; the story, the job posting, education and the skill laptop
+ * beside it, the notes' margin to its right. The portrait stays apart from any decor (SPEC §6). Below
+ * the story, the collection: the tool puzzle with the GitHub calendar beside it, and the record shelf.
+ * On a phone it is one column in reading order.
  */
 export function About({
   heading,
@@ -177,23 +153,20 @@ export function About({
   githubUrl,
   locale,
 }: AboutProps) {
-  const items = withNotes(parseStory(about.story), about.notes);
+  const items = layoutStory(about.story, about.notes);
 
-  // Where each text piece starts in the story, so the brightening runs through it as one passage
+  // Where each piece of the story's own words starts, so the brightening runs through it as one passage
+  const words = (item: (typeof items)[number]) =>
+    item.kind === "text" || item.kind === "target" ? wordCount(item.text) : 0;
   const offsets = items.map((_, index) =>
-    items
-      .slice(0, index)
-      .reduce((sum, item) => (item.kind === "text" ? sum + wordCount(item.text) : sum), 0),
+    items.slice(0, index).reduce((sum, item) => sum + words(item), 0),
   );
-  const storyTotal = items.reduce(
-    (sum, item) => (item.kind === "text" ? sum + wordCount(item.text) : sum),
-    0,
-  );
+  const storyTotal = items.reduce((sum, item) => sum + words(item), 0);
 
   const h3 = "font-display text-h3 font-bold";
-  // "GK-08 · Şubat 2027 · İstanbul": the code goes on the label's strip, the plan on the label itself
-  const [goalsCode = "", ...goalsRest] = about.goalsTape.label.split(" · ");
-  const goalsPlan = goalsRest.join(" · ");
+  const { posting } = about;
+  // "Başvur: Bana yaz": the tear-off strips repeat only what comes after the colon
+  const strip = posting.apply.split(/:\s*/).at(-1) ?? posting.apply;
 
   return (
     <section id="about" aria-labelledby="about-heading" data-time="sunset">
@@ -214,7 +187,7 @@ export function About({
         )}
 
         <div className="lg:col-span-7 lg:col-start-3 lg:row-start-2">
-          <p className="relative max-w-prose text-body-lg">
+          <p className="about-story relative max-w-prose text-body-lg">
             {items.map((item, index) => {
               if (item.kind === "text") {
                 // One passage: the brightening runs through the whole story, chips and notes aside
@@ -224,6 +197,12 @@ export function About({
                   </Fragment>
                 );
               }
+              if (item.kind === "target")
+                return (
+                  <NoteTarget key={index} order={item.order}>
+                    {readWords(item.text, offsets[index], storyTotal)}
+                  </NoteTarget>
+                );
               if (item.kind === "note")
                 return <MarginNote key={index} text={item.text} order={item.order} />;
               const project = projects.find((tape) => tape.slug === item.slug);
@@ -242,42 +221,60 @@ export function About({
             })}
           </p>
 
-          {/* v9 (user: "hedeflerim ve eğitim çok düz kalmış"): the goals as the next tape on the shelf,
-              still blank (GK-08). v10 (user: "hedeflerim kısmını geliştirebiliriz"): the same cassette
-              as on the shelf, its code and plan written on the label by hand, in an open case with a
-              REC light waiting; the paragraph on the case's J-card. Under it the road there */}
+          {/* v9 the goals as the next blank tape (GK-08); v10 fourth round (user: "hedeflerim kısmı pek
+              içime sinmedi, fikir araştır"; decision: a reverse job posting): the posting I'd answer,
+              written the other way round, as a notice pinned up in the room. What I'm looking for, what I
+              bring, what I want to learn, where it leads; the tear-off strips at its foot are for the
+              reader, and the real way to answer is the link to the contact section. Under it the road */}
           <h3 className={`mt-16 ${h3}`}>{about.goalsHeading}</h3>
-          <div className="mt-6 flex flex-col gap-8 md:flex-row md:items-start">
-            <div aria-hidden="true" className="goals-case shrink-0">
-              <Cassette
-                slug="goals"
-                color="midnight"
-                catalog={goalsCode}
-                title={goalsPlan}
-                className="goals-tape w-full"
-              />
-              <span lang="en" className="goals-rec font-mono text-label font-bold tracking-wide">
-                <span className="goals-rec-dot" />
-                REC
-              </span>
-              <span className="goals-note font-hand text-body">{about.goalsTape.note}</span>
-            </div>
-            <p className="goals-jcard max-w-prose">{about.goals}</p>
-          </div>
-          {/* The tape is decoration over the paragraph; its words are read here, with the roadmap */}
-          <p className="sr-only">
-            {about.goalsTape.label} · {about.goalsTape.note}
-          </p>
-          {/* v10 (user: "github kısmını arka plana al"): GitHub is a calendar on the wall. Third round
-              (the notes took the column beside the story): it hangs under the goals, small */}
-          <div className="mt-12 max-w-72">
-            <GithubActivity
-              profileUrl={githubUrl}
-              copy={about.github}
-              headingClass={h3}
-              locale={locale}
-            />
-          </div>
+          <article className="posting mt-8" aria-labelledby="posting-role">
+            <span aria-hidden="true" className="posting-pin" />
+            <p className="posting-kicker font-mono text-label font-bold tracking-wide uppercase">
+              {posting.kicker}
+            </p>
+            <p
+              id="posting-role"
+              lang={locale === "tr" ? "en" : undefined}
+              className="mt-3 font-display text-h2 font-black"
+            >
+              {posting.role}
+            </p>
+            <p className="mt-2 font-mono text-small text-ink-muted">{posting.meta}</p>
+            <dl className="posting-body mt-6">
+              <div>
+                <dt className="posting-term">{posting.bring.heading}</dt>
+                <dd>
+                  <ul className="posting-list">
+                    {posting.bring.items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+              <div>
+                <dt className="posting-term">{posting.learn.heading}</dt>
+                <dd>{posting.learn.text}</dd>
+              </div>
+              <div>
+                <dt className="posting-term">{posting.longTerm.heading}</dt>
+                <dd>{posting.longTerm.text}</dd>
+              </div>
+            </dl>
+            <a
+              href="#contact"
+              className="posting-apply mt-8 inline-flex min-h-12 items-center gap-2 px-6 font-medium"
+            >
+              {posting.apply}
+              <span aria-hidden="true">→</span>
+            </a>
+            <span aria-hidden="true" className="posting-strips">
+              {Array.from({ length: 7 }, (_, index) => (
+                <span key={index} className="posting-strip font-note text-small">
+                  {strip}
+                </span>
+              ))}
+            </span>
+          </article>
           {/* v10 (user: "kronoloji kısmını dağınık yap: solda yamuk ilk adım, kesikli çizgi dönsün dönsün
               ortadaki 2. adıma gelsin, sonra döne döne sağdaki son adıma varsın"): the three stops
               scattered over a box of fixed shape, the dashed trail looping between them in an SVG of
@@ -413,6 +410,17 @@ export function About({
               tidyLabel={about.tools.tidy}
               shuffleLabel={about.tools.shuffle}
               hint={about.tools.hint}
+            />
+          </div>
+          {/* v10 (user: "github kısmını arka plana al"): GitHub is a calendar on the wall. Fourth round
+              ("github kısmını araçların yanına koy"): beside the tool puzzle, level with its top; under
+              it on smaller screens */}
+          <div className="max-w-72 lg:col-span-3 lg:col-start-10 lg:max-w-none lg:self-start">
+            <GithubActivity
+              profileUrl={githubUrl}
+              copy={about.github}
+              headingClass={h3}
+              locale={locale}
             />
           </div>
           {/* v3: the records on a shelf, face out, with the turntable and (v4) the CD player */}

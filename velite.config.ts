@@ -103,11 +103,11 @@ const site = defineCollection({
       }),
       // v10: the lead line under "How I decide" (it was INS-18's screen of its own)
       principlesOpening: s.string().max(90),
-      // v10: what each part of a principle card is: the situation, what I do, the tape that proves it
+      // v10: what each part of a principle card is: the situation and what I do (fourth round: the
+      // project link stands on its own, no "proof" label)
       principleLabels: s.object({
         when: s.string().max(16),
         action: s.string().max(16),
-        proof: s.string().max(16),
       }),
       // CONTENT §0: ≤ 250 words
       colophon: words(250),
@@ -130,9 +130,11 @@ const site = defineCollection({
             (value) => countWords(storyPlainText(value)) <= 120,
             "more than 120 words (CONTENT §0)",
           ),
-        // A handwritten aside after a chip (its slug) or after the last sentence ("end");
-        // which slugs are allowed is a cross-file rule, checked in prepare
-        notes: s.array(s.object({ after: s.string(), text: s.string().max(60) })).max(3),
+        // A handwritten aside bound to a phrase of the story (v10 fourth round): the target must be in
+        // the story's own text, never ATAMap's (a cross-file rule, checked in prepare)
+        notes: s
+          .array(s.object({ target: s.string().min(3).max(60), text: s.string().max(60) }))
+          .max(4),
         // v5b: where I study, as a two-stop trail (the all-caps credentials line before it)
         education: s.object({
           heading: button,
@@ -152,9 +154,19 @@ const site = defineCollection({
           fields: s.array(s.string().max(12)).length(3),
         }),
         goalsHeading: button,
-        goals: words(60),
-        // v9: the goals as a blank tape on the shelf (GK-08) and a three-stop roadmap ("when · what")
-        goalsTape: s.object({ label: s.string().max(40), note: s.string().max(30) }),
+        // v10 fourth round: the goals as a reverse job posting, then the three-stop roadmap
+        posting: s.object({
+          kicker: s.string().max(16),
+          role: s.string().max(32),
+          meta: s.string().max(120),
+          bring: s.object({
+            heading: s.string().max(32),
+            items: s.array(s.string().max(100)).min(1).max(4),
+          }),
+          learn: s.object({ heading: s.string().max(32), text: s.string().max(120) }),
+          longTerm: s.object({ heading: s.string().max(32), text: s.string().max(80) }),
+          apply: s.string().max(32),
+        }),
         roadmap: s
           .array(
             s

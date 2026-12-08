@@ -73,7 +73,7 @@ test.describe("R2–R3 · the room and the desk", () => {
 
   test("the hero CTAs have pixel corners and keep a visible focus ring", async ({ page }) => {
     await page.goto("/");
-    const cta = page.getByRole("link", { name: "Bana yaz" });
+    const cta = page.getByRole("link", { name: "Bana yaz", exact: true });
     expect(await cta.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe("none");
     await cta.focus();
     expect(await cta.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe("none");

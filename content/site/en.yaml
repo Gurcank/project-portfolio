@@ -73,25 +73,28 @@ principlesOpening: The projects change; how I decide doesn't.
 principleLabels:
   when: When
   action: I do
-  proof: Proof
 
 about:
-  # Chips open the case study: [Label](#slug). Margin notes sit after a chip (or at the end); never on ATAMap.
+  # Chips open the case study: [Label](#slug). A note is bound to a phrase of the story (target), never
+  # to ATAMap's (v10 fourth round, approved 2026-12-08)
   story: >-
-    I'm Gürcan. I'm in my final year of Information Systems and Technologies at Okan University,
+    I'm Gürcan, a final-year Information Systems and Technologies student at Okan University,
     spending this term in Łódź on Erasmus+. I came to product with a question: which role is mine?
-    To answer it I mapped the path of seven roles [SeeYourNextStep](#seeyournextstep) and landed on
-    Product Manager. Since then I've been turning scattered information into products: a map for
-    Erasmus cities [ErasmusMap](#erasmusmap), another for Atatürk's journey [ATAMap](#atamap), a
-    climate documentary [İklim Krizi](#iklim-krizi). On one team I put the code down and managed the
-    product [Novera Mobility](#novera-mobility). I'm a bit quiet with new people at first; it
-    passes. If I'm not hiking, I'm probably watching a film.
+    To find out, I mapped the path of each role one by one [SeeYourNextStep](#seeyournextstep) and
+    landed on Product Manager. Since then I've been turning scattered information into products
+    people can use: a map for Erasmus cities [ErasmusMap](#erasmusmap), another for Atatürk's
+    journey [ATAMap](#atamap), a documentary on the climate crisis [İklim Krizi](#iklim-krizi). On a
+    team project I put the code down and managed the product [Novera
+    Mobility](#novera-mobility). I'm a bit quiet with new people at first; it passes. If I'm not
+    hiking, I'm probably watching a film.
   notes:
-    - after: seeyournextstep
-      text: I was its first user ↑
-    - after: erasmusmap
+    - target: mapped the path of each role one by one
+      text: I was its first user
+    - target: a map for Erasmus cities
       text: 1,602 cities. Haven't visited them all (yet)
-    - after: end
+    - target: put the code down and managed the product
+      text: The hard part was letting go of the code
+    - target: "If I'm not hiking, I'm probably watching a film"
       text: Can't do both at once. I tried.
   education:
     heading: Education
@@ -106,14 +109,24 @@ about:
         code: LCJ
     fields: [WHERE, WHAT, WHEN]
   goalsHeading: Goals
-  goals: >-
-    From February 2027 I'm looking for a full-time, long-term Product internship in Istanbul, and I
-    can carry on through the summer. I want to learn talking to users, prioritising and deciding
-    inside a real team. Long term? PM of a product people actually use.
-  # v9 (approved with the plan, 2026-11-30): the goals as a blank tape and a roadmap
-  goalsTape:
-    label: "GK-08 · Feb 2027 · Istanbul"
-    note: Not recorded yet
+  # v10 fourth round (approved 2026-12-08): the goals as a reverse job posting
+  posting:
+    kicker: Wanted
+    role: Product intern
+    meta: "Istanbul · from February 2027 · Full-time, long-term; happy to continue through the summer"
+    bring:
+      heading: What I bring
+      items:
+        - Seven projects on my shelf; on one I put the code down and managed the product
+        - Requirements analysis, scope and acceptance criteria, technical documentation
+        - "I speak the developers' language: Next.js, TypeScript, SQL"
+    learn:
+      heading: What I want to learn
+      text: Talking to users, prioritising and making decisions in a real team
+    longTerm:
+      heading: Long term
+      text: Being the PM of a product people use
+    apply: "Apply: Get in touch"
   roadmap:
     - "Now · Erasmus+ in Łódź"
     - "Feb 2027 · Product internship in Istanbul"

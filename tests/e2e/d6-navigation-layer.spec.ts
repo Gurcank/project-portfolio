@@ -46,7 +46,7 @@ test.describe("the dock marks where you are", () => {
   test("375px: it never covers the hero CTA or the contact links", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/");
-    const cta = page.getByRole("link", { name: "Bana yaz" });
+    const cta = page.getByRole("link", { name: "Bana yaz", exact: true });
     await expect(cta).toBeVisible();
     // The dock is at the bottom on phones: never over the CTA
     const ctaBox = (await cta.boundingBox())!;

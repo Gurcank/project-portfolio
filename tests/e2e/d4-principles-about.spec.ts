@@ -79,27 +79,35 @@ test.describe("about", () => {
     }
   });
 
-  test("margin notes are real text, and none sits next to ATAMap", async ({ page }) => {
+  // v10 fourth round: each note is bound to a phrase of the story, which is underlined
+  test("margin notes are real text bound to a phrase, and none is about ATAMap", async ({
+    page,
+  }) => {
     await page.goto("/");
     const notes = page.locator("#about .margin-note");
-    await expect(notes).toHaveCount(3);
+    await expect(notes).toHaveCount(4);
     await expect(notes.first()).toContainText("ilk kullanıcısı bendim");
-    const afterAtamap = await page
+    const targets = page.locator("#about .note-target");
+    await expect(targets).toHaveCount(4);
+    await expect(targets.first()).toHaveText("rollerin yolunu tek tek çıkardım");
+    const besideAtamap = await page
       .locator('#about a[href="#atamap"]')
-      .evaluate((chip) => chip.nextElementSibling?.className ?? "");
-    expect(afterAtamap).not.toContain("margin-note");
+      .evaluate((chip) =>
+        [chip.previousElementSibling, chip.nextElementSibling].map((el) => el?.className ?? ""),
+      );
+    expect(besideAtamap.join(" ")).not.toMatch(/margin-note|note-target/);
   });
 
   // v8 put them under the chip's line; v10 third round (user: "metinlerin arasına değil, yan
-  // taraflarına yaz"): from lg they stand beside the story, level with their chip's line
-  test("desktop: notes sit beside the story, level with their chip", async ({ page }) => {
+  // taraflarına yaz"): from lg they stand beside the story; fourth round: level with their phrase
+  test("desktop: notes sit beside the story, level with their phrase", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
     const story = (await page.locator("#about p").first().boundingBox())!;
     const note = (await page.locator("#about .margin-note").first().boundingBox())!;
-    const chip = (await page.locator('#about a[href="#seeyournextstep"]').boundingBox())!;
+    const target = (await page.locator('#about .note-target[data-note="0"]').boundingBox())!;
     expect(note.x).toBeGreaterThan(story.x + story.width);
-    expect(Math.abs(note.y - chip.y)).toBeLessThan(48);
+    expect(Math.abs(note.y - target.y)).toBeLessThan(48);
   });
 
   test("mobile: notes are on their own line inside the story", async ({ page }) => {

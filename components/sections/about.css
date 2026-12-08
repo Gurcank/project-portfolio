@@ -117,6 +117,40 @@
 }
 
 /*
+ * v10 fourth round: the phrase a note is about, underlined in the same pen. Without script, with
+ * reduced motion or motion paused it is simply underlined; otherwise the line is drawn left to right
+ * once the note is written, while its arrow draws.
+ */
+.note-target {
+  background-image: linear-gradient(var(--color-ink-muted), var(--color-ink-muted));
+  background-repeat: no-repeat;
+  background-position: 0 92%;
+  background-size: 100% calc(var(--hairline) * 2);
+  box-decoration-break: clone;
+}
+
+/*
+ * In the margin an arrow runs along the narrow band between two lines, where a chip's padding reaches
+ * up into it: the chips lie over the ink, as a sticker over a pen line, so the line passes behind them
+ */
+.about-story > a {
+  position: relative;
+  z-index: var(--z-content);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-intro]:not([data-motion="paused"]) .note-target {
+    background-size: 0% calc(var(--hairline) * 2);
+    transition: background-size var(--duration-slow) var(--ease-in-out);
+  }
+
+  :root[data-intro]:not([data-motion="paused"]) .note-target[data-written] {
+    background-size: 100% calc(var(--hairline) * 2);
+    transition-delay: var(--duration-base);
+  }
+}
+
+/*
  * The portrait (v5b, user: "çerçeve çiz"; v8: the flag is gone): a plain wooden frame with a paper mat,
  * drawn with shadows so the frame takes no layout space of its own. Never animated, never hovered
  * (SPEC §6): the frame is a still border, nothing more.
@@ -295,20 +329,24 @@
 }
 
 /*
- * The board (v8 canvas; v10 laptop lid; second round: the whole laptop). Third round (user: "laptop
- * hiç gerçekçi durmuyor, msi logosu kullan"): an MSI-style laptop, open, seen from behind. What made the
- * last one read as a box was its shape: a real lid is wider than tall (16:10), so from md the lid keeps
- * that ratio and the sticker groups sit in two columns, smaller, as stickers on a real lid are. The lid
- * is dark anodised aluminium with a fine horizontal brush, the light falling across it from the top
- * left, a bright chamfer round the edge, two cut lines across the top corners as on MSI's lids, and the
- * dragon shield in brushed silver in the middle. Under it the rear of the base: the hinge bar, the
- * exhaust vents, the base's wedge a little wider than the lid, two rubber feet and the shadow on the
- * table. On a phone the lid grows with the stickers, the rest stays the same.
+ * The board (v8 canvas; v10 laptop lid; second round: the whole laptop; third round: an MSI-style lid in
+ * a real 16:10 shape, the stickers smaller in two columns). Fourth round (user: "laptop A15 Thin'e
+ * benzemeli, MSI logosu bir kalkanın içinde olmalı"): the lid of an MSI Thin A15 as its pages show it, in
+ * Cosmos Grey, a charcoal with a little blue in it. Our reading of the lid, not a copy of it: a fine
+ * sandblasted finish, crossed off-centre by a diagonal line, beyond which the metal is brushed on the
+ * slant and catches a touch more light; the dragon in a silver shield in the middle. (MSI's page could
+ * not be fetched; the details are from its product photos as described in its own blog.) Under it the
+ * rear of the base: the hinge bar, the exhaust vents, the base's wedge a little wider than the lid, two
+ * rubber feet and the shadow on the table. On a phone the lid grows with the stickers.
  */
 .laptop {
-  --lid: color-mix(in oklab, var(--color-ink) 86%, var(--color-ink-muted));
-  --lid-light: color-mix(in oklab, var(--color-ink-muted) 70%, var(--color-time-noon));
-  --lid-edge: color-mix(in oklab, var(--color-ink-muted) 60%, var(--color-ink));
+  --lid: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--color-ink-muted) 50%, var(--color-ink)) 72%,
+    var(--color-cassette-midnight)
+  );
+  --lid-light: color-mix(in oklab, var(--color-ink-muted) 60%, var(--color-time-noon));
+  --lid-edge: color-mix(in oklab, var(--color-ink-muted) 70%, var(--color-ink));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -326,48 +364,67 @@
     var(--radius-sm);
   background-color: var(--lid);
   background-image:
-    /* The cut lines across the two top corners */
-    linear-gradient(
-      135deg,
-      var(--color-transparent) calc(var(--spacing) * 16),
-      color-mix(in oklab, var(--lid-light) 35%, var(--color-transparent)) calc(var(--spacing) * 16)
-        calc(var(--spacing) * 16 + var(--hairline)),
-      var(--color-transparent) calc(var(--spacing) * 16 + var(--hairline))
-    ),
-    linear-gradient(
-      225deg,
-      var(--color-transparent) calc(var(--spacing) * 16),
-      color-mix(in oklab, var(--lid-light) 35%, var(--color-transparent)) calc(var(--spacing) * 16)
-        calc(var(--spacing) * 16 + var(--hairline)),
-      var(--color-transparent) calc(var(--spacing) * 16 + var(--hairline))
-    ),
     /* The light from the top left */
     radial-gradient(
-        110% 80% at 10% 0%,
-        color-mix(in oklab, var(--lid-light) 30%, var(--color-transparent)),
-        var(--color-transparent) 65%
+      110% 80% at 10% 0%,
+      color-mix(in oklab, var(--lid-light) 22%, var(--color-transparent)),
+      var(--color-transparent) 65%
+    ),
+    /* The sandblasted grain: a fine, slightly uneven speckle */
+    radial-gradient(
+        color-mix(in oklab, var(--lid-light) 16%, var(--color-transparent)) 30%,
+        var(--color-transparent) 40%
       ),
-    /* The brush */
-    repeating-linear-gradient(
-        to bottom,
-        color-mix(in oklab, var(--lid-light) 7%, var(--color-transparent)) 0 var(--hairline),
-        var(--color-transparent) var(--hairline) calc(var(--hairline) * 3)
-      );
+    radial-gradient(
+      color-mix(in oklab, var(--color-ink) 22%, var(--color-transparent)) 30%,
+      var(--color-transparent) 40%
+    );
+  background-size:
+    100% 100%,
+    calc(var(--hairline) * 3) calc(var(--hairline) * 3),
+    calc(var(--hairline) * 5) calc(var(--hairline) * 5);
+  background-position:
+    0 0,
+    0 0,
+    var(--hairline) calc(var(--hairline) * 2);
   box-shadow:
     inset 0 0 0 var(--hairline) var(--lid-edge),
     inset 0 calc(var(--hairline) * 2) 0 0
-      color-mix(in oklab, var(--lid-light) 55%, var(--color-transparent)),
+      color-mix(in oklab, var(--lid-light) 45%, var(--color-transparent)),
     inset 0 calc(var(--hairline) * -3) 0 0
       color-mix(in oklab, var(--color-ink) 60%, var(--color-transparent));
 }
 
-/* The dragon shield, brushed silver, a little raised: light on its top edge, shade under it */
+/* Beyond the diagonal: brushed on the slant, a touch lighter, a bright edge where the finishes meet */
+.patch-board::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: color-mix(in oklab, var(--lid) 90%, var(--lid-light));
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklab, var(--lid-light) 50%, var(--color-transparent)) 0 var(--hairline),
+      var(--color-transparent) var(--hairline)
+    ),
+    repeating-linear-gradient(
+      62deg,
+      color-mix(in oklab, var(--lid-light) 9%, var(--color-transparent)) 0 var(--hairline),
+      var(--color-transparent) var(--hairline) calc(var(--hairline) * 3)
+    );
+  clip-path: polygon(64% 0, 100% 0, 100% 100%, 38% 100%);
+  pointer-events: none;
+}
+
+/* The dragon in a shield: a silver rim, the lid's grey inside it, the dragon in silver over that */
 .patch-lid-logo {
   position: absolute;
   inset: 50% auto auto 50%;
   z-index: -1;
   width: calc(var(--spacing) * 24);
-  aspect-ratio: 1;
+  aspect-ratio: 5 / 6;
   translate: -50% -50%;
   background-image: linear-gradient(
     160deg,
@@ -375,9 +432,28 @@
     var(--lid-light) 55%,
     color-mix(in oklab, var(--lid-light) 70%, var(--color-ink))
   );
-  mask: url("/marks/msi.svg") center / contain no-repeat;
-  filter: drop-shadow(0 var(--hairline) 0 var(--color-ink));
+  clip-path: polygon(50% 0, 100% 10%, 100% 52%, 88% 76%, 50% 100%, 12% 76%, 0 52%, 0 10%);
   pointer-events: none;
+}
+
+.patch-lid-logo::before,
+.patch-lid-logo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: inherit;
+}
+
+.patch-lid-logo::before {
+  scale: 0.9;
+  background-color: var(--lid);
+}
+
+.patch-lid-logo::after {
+  scale: 0.66;
+  background-image: inherit;
+  mask: url("/marks/msi.svg") center / contain no-repeat;
+  clip-path: none;
 }
 
 /* The hinge bar, a little narrower than the lid, darker */
@@ -557,111 +633,127 @@
 }
 
 /*
- * v10: the goals tape (GK-08) in an open case. The case is clear plastic: a faint tinted panel with a
- * bright edge and the hinge's ridges along its top, lying a little crooked. The tape in it is the
- * shelf's own cassette (Cassette), its label written by hand. Beside it a REC light that has not started
- * yet, and the pencilled "not recorded yet".
+ * v10 fourth round: the goals as a reverse job posting, a notice pinned up in the room. Plain paper with
+ * a pin at the top and the tear-off strips street notices have at their foot, one already taken. The
+ * kicker is a red stamp, the role the headline; what follows is a short list, nothing more.
  */
-.goals-case {
+.posting {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--spacing) * 3);
-  width: calc(var(--spacing) * 64);
-  max-width: 100%;
-  padding: calc(var(--spacing) * 6) calc(var(--spacing) * 4) calc(var(--spacing) * 4);
-  border-radius: var(--radius-md);
-  background-color: color-mix(in oklab, var(--color-paper) 55%, var(--color-transparent));
-  background-image:
-    /* the hinge: two ridges along the top edge */
-    linear-gradient(
-      to bottom,
-      var(--color-transparent) calc(var(--spacing) * 2),
-      color-mix(in oklab, var(--color-ink) 14%, var(--color-transparent)) calc(var(--spacing) * 2)
-        calc(var(--spacing) * 2.5),
-      var(--color-transparent) calc(var(--spacing) * 2.5) calc(var(--spacing) * 3.5),
-      color-mix(in oklab, var(--color-ink) 10%, var(--color-transparent)) calc(var(--spacing) * 3.5)
-        calc(var(--spacing) * 4),
-      var(--color-transparent) calc(var(--spacing) * 4)
-    ),
-    /* light across the plastic */
-    linear-gradient(
-        125deg,
-        color-mix(in oklab, var(--color-paper) 70%, var(--color-transparent)) 0 20%,
-        var(--color-transparent) 45%
-      );
-  box-shadow:
-    inset 0 0 0 var(--hairline)
-      color-mix(in oklab, var(--color-paper) 90%, var(--color-transparent)),
-    0 0 0 var(--hairline) color-mix(in oklab, var(--color-ink) 18%, var(--color-transparent)),
-    var(--shadow-lift);
-  rotate: -2deg;
-}
-
-.goals-tape {
-  rotate: 1.5deg;
-}
-
-/* "● REC": a recorder's light, waiting. It pulses slowly; still with reduced motion or motion paused */
-.goals-rec {
-  position: absolute;
-  top: calc(var(--spacing) * -3);
-  right: calc(var(--spacing) * -3);
-  display: inline-flex;
-  align-items: center;
-  gap: calc(var(--spacing) * 1);
-  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+  max-width: var(--container-prose);
+  padding: calc(var(--spacing) * 8) calc(var(--spacing) * 6) 0;
   border-radius: var(--radius-sm);
-  background-color: var(--color-ink);
-  color: var(--color-paper);
-  rotate: 4deg;
+  background-color: var(--color-paper);
+  box-shadow:
+    0 0 0 var(--hairline) var(--color-line),
+    var(--shadow-lift);
+  rotate: -0.6deg;
 }
 
-.goals-rec-dot {
-  width: calc(var(--spacing) * 2);
-  height: calc(var(--spacing) * 2);
+.posting-pin {
+  position: absolute;
+  top: calc(var(--spacing) * 3);
+  left: 50%;
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
   border-radius: var(--radius-full);
-  background-color: var(--color-cassette-rose);
+  background: radial-gradient(
+    circle at 35% 35%,
+    color-mix(in oklab, var(--color-cassette-rose) 50%, var(--color-paper)) 0 20%,
+    var(--color-cassette-rose) 45%,
+    color-mix(in oklab, var(--color-cassette-rose) 60%, var(--color-ink)) 100%
+  );
+  box-shadow: var(--shadow-note);
+  translate: -50% 0;
 }
 
-@keyframes goals-rec {
-  50% {
-    opacity: 0.25;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion="paused"]) .goals-rec-dot {
-    animation: goals-rec calc(var(--duration-slow) * 4) var(--ease-in-out) infinite;
-  }
-}
-
-.goals-note {
-  align-self: center;
-  color: var(--color-ink-muted);
+/* "ARANAN": a rubber stamp, a little crooked, its ink not quite even */
+.posting-kicker {
+  display: inline-block;
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+  border: calc(var(--hairline) * 2) solid currentColor;
+  border-radius: var(--radius-sm);
+  color: color-mix(in oklab, var(--color-cassette-rose) 40%, var(--color-ink));
   rotate: -3deg;
 }
 
-/* The paragraph on the case's J-card: ruled paper with the fold line a third of the way down its edge */
-.goals-jcard {
+.posting-body {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 4);
+  padding-top: calc(var(--spacing) * 6);
+  border-top: var(--hairline) dashed var(--color-line);
+}
+
+.posting-term {
+  margin-bottom: calc(var(--spacing) * 1);
+  font-weight: 700;
+}
+
+.posting-list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 1);
+}
+
+/* A pen tick before each line, not a bullet */
+.posting-list li {
   position: relative;
-  padding: calc(var(--spacing) * 6);
+  padding-left: calc(var(--spacing) * 6);
+}
+
+.posting-list li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  font-family: var(--font-note);
+  color: var(--color-pine);
+}
+
+.posting-apply {
   border-radius: var(--radius-sm);
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+  transition: translate var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .posting-apply:hover {
+    translate: calc(var(--spacing) * 1) 0;
+  }
+}
+
+/* The tear-off strips: cut apart by dashed lines, the third one torn away, leaving a ragged stub */
+.posting-strips {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: calc(var(--spacing) * 8) calc(var(--spacing) * -6) 0;
+  border-top: var(--hairline) dashed var(--color-line);
+}
+
+.posting-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--spacing) * 24);
+  overflow: hidden;
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
+
+.posting-strip + .posting-strip {
+  border-left: var(--hairline) dashed var(--color-line);
+}
+
+.posting-strip:nth-child(3) {
+  height: calc(var(--spacing) * 2);
+  color: var(--color-transparent);
   background-color: var(--color-paper);
-  background-image: repeating-linear-gradient(
-    to bottom,
-    var(--color-transparent) 0 calc(var(--spacing) * 7.25),
-    color-mix(in oklab, var(--color-cassette-midnight) 14%, var(--color-transparent))
-      calc(var(--spacing) * 7.25) calc(var(--spacing) * 7.5)
-  );
-  background-position: 0 calc(var(--spacing) * 5);
-  box-shadow:
-    var(--shadow-note),
-    inset calc(var(--spacing) * 2) 0 0
-      color-mix(in oklab, var(--color-cassette-midnight) 80%, var(--color-paper));
-  padding-left: calc(var(--spacing) * 8);
-  line-height: calc(var(--spacing) * 7.5);
-  rotate: 0.5deg;
+  clip-path: polygon(0 0, 100% 0, 100% 60%, 80% 100%, 60% 50%, 40% 90%, 20% 40%, 0 80%);
+}
+
+.posting-strip:nth-child(even) {
+  rotate: 1.5deg;
 }
 
 /*

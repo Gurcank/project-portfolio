@@ -72,25 +72,27 @@ principlesOpening: Projeler değişir; nasıl karar verdiğim değişmez.
 principleLabels:
   when: Ne zaman
   action: Ne yaparım
-  proof: Kanıt
 
 about:
-  # Chips open the case study: [Label](#slug). Margin notes sit after a chip (or at the end); never on ATAMap.
+  # Chips open the case study: [Label](#slug). A note is bound to a phrase of the story (target), never
+  # to ATAMap's (v10 fourth round, approved 2026-12-08)
   story: >-
-    Ben Gürcan. Okan Üniversitesi'nde Bilişim Sistemleri ve Teknolojileri son sınıftayım, bu dönem
-    Erasmus+ ile Łódź'dayım. Ürün tarafına bir soruyla geldim: hangi rol bana göre? Cevap için yedi
-    rolün yolunu çizdim [SeeYourNextStep](#seeyournextstep) ve Product Manager'da karar kıldım. O
-    günden beri dağınık bilgiyi ürüne çeviriyorum: Erasmus şehirleri için bir harita
-    [ErasmusMap](#erasmusmap), Atatürk'ün yolculuğu için bir başkası [ATAMap](#atamap), bir iklim
-    belgeseli [İklim Krizi](#iklim-krizi). Bir ekipte de kodu bırakıp ürünü yönettim [Novera
-    Mobility](#novera-mobility). Yeni insanlarla önce biraz sessizimdir, tanışınca geçer. Yürüyüşte
-    değilsem büyük ihtimalle film izliyorumdur.
+    Ben Gürcan. Okan Üniversitesi'nde Bilişim Sistemleri ve Teknolojileri son sınıf öğrencisiyim; bu
+    dönem Erasmus+ ile Łódź'dayım. Ürün tarafına bir soruyla geldim: hangi rol bana göre? Cevabı
+    aramak için rollerin yolunu tek tek çıkardım [SeeYourNextStep](#seeyournextstep) ve Product
+    Manager'da karar kıldım. O günden beri dağınık bilgiyi kullanılabilir ürünlere çeviriyorum:
+    Erasmus şehirleri için bir harita [ErasmusMap](#erasmusmap), Atatürk'ün yolculuğu için bir
+    başkası [ATAMap](#atamap), iklim krizi üzerine bir belgesel [İklim Krizi](#iklim-krizi). Bir ekip
+    projesinde kodu bırakıp ürünü yönettim [Novera Mobility](#novera-mobility). Yeni insanlarla önce
+    biraz sessizimdir, tanışınca geçer. Yürüyüşte değilsem büyük ihtimalle film izliyorumdur.
   notes:
-    - after: seeyournextstep
-      text: ilk kullanıcısı bendim ↑
-    - after: erasmusmap
+    - target: rollerin yolunu tek tek çıkardım
+      text: ilk kullanıcısı bendim
+    - target: Erasmus şehirleri için bir harita
       text: 1602 şehir; hepsini gezmedim (henüz)
-    - after: end
+    - target: kodu bırakıp ürünü yönettim
+      text: en zoru kodu bırakmaktı
+    - target: Yürüyüşte değilsem büyük ihtimalle film izliyorumdur
       text: ikisi aynı anda olmuyor, denedim
   education:
     heading: Eğitim
@@ -105,14 +107,24 @@ about:
         code: LCJ
     fields: [NEREDE, NE, NE ZAMAN]
   goalsHeading: Hedeflerim
-  goals: >-
-    Şubat 2027'den itibaren İstanbul'da tam zamanlı, uzun dönem bir Product stajı arıyorum; yaz
-    boyunca da devam edebilirim. Kullanıcıyla konuşmayı, önceliklendirmeyi ve karar vermeyi gerçek
-    bir ekipte öğrenmek istiyorum. Uzun vadede mi? Kullanıcısı olan bir ürünün PM'i olmak.
-  # v9 (approved with the plan, 2026-11-30): the goals as a blank tape and a roadmap
-  goalsTape:
-    label: "GK-08 · Şubat 2027 · İstanbul"
-    note: Henüz kaydedilmedi
+  # v10 fourth round (approved 2026-12-08): the goals as a reverse job posting
+  posting:
+    kicker: Aranan
+    role: Product intern
+    meta: "İstanbul · Şubat 2027'den itibaren · Tam zamanlı, uzun dönem; yaz boyunca da devam edebilirim"
+    bring:
+      heading: Getirdiklerim
+      items:
+        - Rafımda yedi proje; birinde kodu bırakıp ürünü yönettim
+        - Gereksinim analizi, kapsam ve kabul kriterleri, teknik dokümantasyon
+        - "Geliştiriciyle aynı dili konuşurum: Next.js, TypeScript, SQL"
+    learn:
+      heading: Öğrenmek istediklerim
+      text: Kullanıcıyla konuşmak, önceliklendirmek ve gerçek bir ekipte karar vermek
+    longTerm:
+      heading: Uzun vade
+      text: Kullanıcısı olan bir ürünün PM'i olmak
+    apply: "Başvur: Bana yaz"
   roadmap:
     - "Şimdi · Łódź'da Erasmus+"
     - "Şubat 2027 · İstanbul'da Product stajı"

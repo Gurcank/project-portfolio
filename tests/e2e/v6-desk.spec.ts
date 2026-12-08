@@ -36,7 +36,7 @@ test.describe("hero", () => {
   test('375 × 667: "Bana yaz" sits fully above the dock on the first screen', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto("/");
-    const cta = (await page.getByRole("link", { name: "Bana yaz" }).boundingBox())!;
+    const cta = (await page.getByRole("link", { name: "Bana yaz", exact: true }).boundingBox())!;
     const dock = (await page.getByRole("navigation", { name: "Bölümler" }).boundingBox())!;
     expect(cta.y + cta.height).toBeLessThanOrEqual(dock.y);
   });

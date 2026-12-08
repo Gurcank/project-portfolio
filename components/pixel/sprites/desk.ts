@@ -10,8 +10,9 @@ import { pixelFill, type PixelGrid, type PixelPalette } from "@/components/pixel
  */
 
 export const deskPalette: PixelPalette = {
-  k: pixelFill.ink, // hair, shirt, shoes, chair frame
-  m: pixelFill.inkMuted, // shirt folds, soles, casters
+  k: pixelFill.ink, // hair, shorts, chair frame
+  m: pixelFill.inkMuted, // casters, the shorts' seams
+  l: pixelFill.line, // the white T-shirt's folds and edges, the socks' soles
   s: pixelFill.skin,
   d: pixelFill.skinShade,
   r: pixelFill.rose, // lips
@@ -40,18 +41,24 @@ const FIGURE_HEIGHT = 100;
  */
 export const seatedBody: PixelGrid = (() => {
   const canvas = new PixelCanvas(FIGURE_WIDTH, FIGURE_HEIGHT);
-  // The shirt: rounded shoulders, then a back that narrows a little towards the waist
+  // Fourth round (user: "üstümde beyaz tişört, altımda siyah şort, ayağımda beyaz çorap"). The white
+  // T-shirt: rounded shoulders, then a back that narrows a little towards the waist, its edge and folds
+  // in the line colour so it reads against the light wall
   canvas.each((x, y) => {
-    if (y < 19 || y > 62) return null;
+    if (y < 19 || y > 60) return null;
     const half = y < 22 ? 13 + (y - 19) * 2 : 18 - Math.round((y - 22) / 14);
-    if (Math.abs(x - 19.5) > half) return null;
-    // A fold down the spine and the shoulder blades, in the muted ink
-    if (x === 19 && y > 24) return "m";
-    if ((x === 12 || x === 27) && y > 26 && y < 36) return "m";
-    return "k";
+    const dx = Math.abs(x - 19.5);
+    if (dx > half) return null;
+    if (dx > half - 1 || y === 60) return "l";
+    // A fold down the spine and the shoulder blades
+    if (x === 19 && y > 24) return "l";
+    if ((x === 12 || x === 27) && y > 26 && y < 36) return "l";
+    return "o";
   });
-  // The collar line round the nape
-  canvas.rect(15, 19, 10, 1, "m");
+  // The ribbed collar round the nape
+  canvas.rect(15, 19, 10, 1, "l");
+  // The black shorts at the hips, either side of the chair back, a seam down each side
+  canvas.rect(5, 61, 30, 6, "k").rect(5, 61, 1, 6, "m").rect(34, 61, 1, 6, "m");
   // The nape and the ears, skin with a shaded edge
   canvas.rect(16, 15, 8, 4, "s").rect(16, 15, 1, 4, "d").rect(23, 15, 1, 4, "d");
   canvas.rect(12, 8, 2, 4, "s").rect(12, 11, 2, 1, "d");
@@ -66,18 +73,22 @@ export const seatedBody: PixelGrid = (() => {
   });
   canvas.rect(17, 3, 3, 1, "m").rect(16, 4, 2, 1, "m").rect(21, 5, 2, 1, "m");
   // The legs (third round, user: "bacaklarımı oluştur"): from behind, the shins come down from under the
-  // seat on either side of the gas lift, a little apart, to the shoes resting on the rug further in, so
-  // they end above the casters. Trousers in midnight with a muted inner edge, black shoes, muted soles
+  // seat on either side of the gas lift, a little apart, to the feet resting on the rug further in, so
+  // they end above the casters. Fourth round: the shorts' hems, then bare shins with a shaded inner
+  // edge, white socks and no shoes, the soles in the line colour
   for (const [left, lean] of [
     [8, -1],
     [26, 1],
   ] as const) {
     for (let y = 64; y <= 88; y += 1) {
       const x = left + Math.round(((y - 64) / 24) * lean * 2);
-      canvas.rect(x, y, 6, 1, "b").set(lean < 0 ? x + 5 : x, y, "m");
+      const inner = lean < 0 ? x + 5 : x;
+      if (y < 67) canvas.rect(x - 1, y, 8, 1, "k");
+      else if (y < 84) canvas.rect(x, y, 6, 1, "s").set(inner, y, "d");
+      else canvas.rect(x, y, 6, 1, "o").set(inner, y, "l");
     }
     const foot = left + lean * 2;
-    canvas.rect(foot - 1, 89, 8, 2, "k").rect(foot - 1, 91, 8, 1, "m");
+    canvas.rect(foot - 1, 89, 8, 2, "o").rect(foot - 1, 91, 8, 1, "l");
   }
   return canvas.grid();
 })();
@@ -86,15 +97,19 @@ function arms(elbowLift: number): PixelGrid {
   const canvas = new PixelCanvas(FIGURE_WIDTH, FIGURE_HEIGHT);
   // Each upper arm hangs from the shoulder to the elbow, a muted edge against the shirt; the forearms
   // reach forward to the keyboard, out of sight behind him. The right elbow moves with the mouse hand
+  // Fourth round: a T-shirt's short sleeve down to mid upper arm, its hem a line, then bare skin
   const arm = (left: number, lift: number) => {
     for (let y = 22; y <= 46 - lift; y += 1) {
       const x = left + (left < 20 ? -Math.round((y - 22) / 12) : Math.round((y - 22) / 12));
-      canvas
-        .rect(x, y, 6, 1, "k")
-        .set(x, y, "m")
-        .set(x + 5, y, "m");
+      if (y < 31)
+        canvas
+          .rect(x, y, 6, 1, "o")
+          .set(x, y, "l")
+          .set(x + 5, y, "l");
+      else if (y === 31) canvas.rect(x, y, 6, 1, "l");
+      else canvas.rect(x, y, 6, 1, "s").set(left < 20 ? x : x + 5, y, "d");
     }
-    canvas.rect(left + (left < 20 ? -2 : 2), 47 - lift, 6, 1, "m");
+    canvas.rect(left + (left < 20 ? -2 : 2), 47 - lift, 6, 1, "d");
   };
   arm(2, 0);
   arm(32, elbowLift);

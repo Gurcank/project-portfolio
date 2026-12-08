@@ -3,6 +3,9 @@
  * and the pause control; the walker stands on it at the reader's progress (--walk, 0 → 1). Purpose: the
  * reader sees how far through the page they are, carried by a small version of the person. Scroll-driven,
  * never on its own: the position only changes while the reader scrolls.
+ *
+ * v10 fourth round: moved with a transform, which the browser composites without laying the page out
+ * again; Mascot eases --walk every frame, so there is no transition here to fight the scroll.
  */
 .mascot {
   height: 100svh;
@@ -19,9 +22,21 @@
 
 .mascot-walker {
   position: absolute;
+  top: calc(var(--spacing) * 24);
   left: 0;
-  top: calc(
-    var(--spacing) * 24 + var(--walk, 0) * (100svh - var(--spacing) * 48 - var(--spacing) * 8)
-  );
-  transition: top var(--duration-base) var(--ease-out);
+  translate: 0 calc(var(--walk, 0) * (100svh - var(--spacing) * 48 - var(--spacing) * 8));
+  will-change: translate;
+}
+
+/* One frame at a time: the pose, and while stepping, which of the four steps (Mascot sets both) */
+.mascot-frame {
+  display: none;
+}
+
+.mascot[data-pose="stand"] .mascot-frame[data-frame="stand"],
+.mascot[data-pose="wave"] .mascot-frame[data-frame="wave"],
+.mascot[data-pose="step"][data-step="0"] .mascot-frame[data-frame="a"],
+.mascot[data-pose="step"]:is([data-step="1"], [data-step="3"]) .mascot-frame[data-frame="pass"],
+.mascot[data-pose="step"][data-step="2"] .mascot-frame[data-frame="b"] {
+  display: block;
 }

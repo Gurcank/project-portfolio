@@ -75,7 +75,9 @@ const CLICKS_TO_HIRE = 3;
  * little perspective, the monitor glows on the wall, the plant spills over the desk's right end, and an
  * RGB tower stands under the desk with the stickers on its glass. Third round (2026-12-08: "postitleri
  * kaldır, stickerlar kalsın, halıyı masanın altına koy, bacaklarımı oluştur"): no notes, the rug under
- * the desk, and his legs and shoes under the chair.
+ * the desk, and his legs and shoes under the chair. Fourth round (user: "kasa simetrik durmuyor, gerçek
+ * değil, perspektifi yanlış; üstümde beyaz tişört, altımda siyah şort, ayağımda beyaz çorap"): the tower
+ * faces us, symmetric, and he wears a white T-shirt, black shorts and white socks.
  *
  * Small motions keep going (typing, the caret, the thinking star, the vines, a cloud, the RGB): the footer's
  * "pause motion" and reduced motion stop all of them on a still frame. The terminal's lines arrive once.
@@ -117,8 +119,12 @@ export default function DeskScene({ desk }: { desk: SiteCopy["hero"]["desk"] }) 
       <span className="desk-top" />
       <span className="desk-edge" />
 
-      {/* The tower under the desk: glass with the fans and their light, two stickers on the glass */}
+      {/* The tower under the desk, facing us: its top with the power button, the glass front with
+          three fans down the middle, two stickers on the glass, its feet */}
       <div className="desk-case">
+        <span className="desk-case-top">
+          <span className="desk-case-power" />
+        </span>
         <span className="desk-case-glass">
           <span className="desk-rgb" />
           <span className="desk-fans">
@@ -127,19 +133,9 @@ export default function DeskScene({ desk }: { desk: SiteCopy["hero"]["desk"] }) 
             <span className="desk-fan" />
           </span>
         </span>
-        <span className="desk-case-front">
-          <span className="desk-case-power" />
-        </span>
-        <Sticker
-          grid={yinYang}
-          palette={yinYangPalette}
-          className="absolute top-4 left-4 w-8 -rotate-12"
-        />
-        <Sticker
-          grid={peace}
-          palette={peacePalette}
-          className="absolute bottom-6 left-16 w-6 rotate-6"
-        />
+        <span className="desk-case-feet" />
+        <Sticker grid={yinYang} palette={yinYangPalette} className="desk-case-sticker-top" />
+        <Sticker grid={peace} palette={peacePalette} className="desk-case-sticker-bottom" />
       </div>
 
       {/* The plant at the desk's right end, its vines over the front edge */}

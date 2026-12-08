@@ -2,9 +2,9 @@ import { PixelLayer } from "@/components/pixel/PixelSprite";
 import { gridSize, pixelFill, type PixelGrid, type PixelPalette } from "@/components/pixel/pixel";
 import { walkerPalette, walkerStepA, walkerStepB } from "@/components/pixel/sprites/avatar";
 
-/** The shirt rows of the walker take the text colour, so one drawing serves every figure. */
+/** The shirt rows of the walker (white, with its edges) take the text colour, so one drawing serves every figure. */
 const shirt = (grid: PixelGrid): PixelGrid =>
-  grid.map((row, y) => (y >= 7 && y <= 10 ? row.replaceAll("k", "c") : row));
+  grid.map((row, y) => (y >= 7 && y <= 10 ? row.replace(/[wl]/g, "c") : row));
 
 const palette: PixelPalette = { ...walkerPalette, c: pixelFill.current };
 const { width, height } = gridSize(walkerStepA);

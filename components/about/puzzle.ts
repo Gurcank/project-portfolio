@@ -18,7 +18,9 @@ export const NECK = 5;
 export const HEAD = 9;
 export const REACH = 13;
 export const KNOB = 14;
-export const PIECE_HEIGHT = 56;
+// v10 fourth round: taller (was 56), so a tile holds its logo and, under it, the tool's name clear of
+// the sockets cut into its top and bottom edges
+export const PIECE_HEIGHT = 72;
 export const PIECE_WIDTH = { min: 96, max: 128 };
 // How close a piece must come to where it fits next to a neighbour before it snaps in
 export const SNAP = 16;

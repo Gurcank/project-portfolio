@@ -120,16 +120,10 @@ function Piece({
         </g>
         <path className="tool-piece-edge" d={shape} />
       </svg>
-      <span className="tool-piece-face">
-        <span className="tool-piece-tag">
-          <span
-            aria-hidden="true"
-            className="tool-logo size-4 shrink-0"
-            style={{ ["--logo" as string]: `url(/tools/${slug}.svg)` }}
-          />
-          {name}
-        </span>
-      </span>
+      {/* v10 fourth round (user: "puzzle parçalarının üzerindeki araç adlarını kaldır, puzzle'ın içinde
+          yer alsın"): the name is part of the picture now, under the logo (PuzzlePicture); this is the
+          same name for a screen reader, since the picture is hidden from it */}
+      <span className="sr-only">{name}</span>
     </m.li>
   );
 }

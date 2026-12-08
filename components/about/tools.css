@@ -124,17 +124,6 @@
   stroke-width: 3;
 }
 
-.tool-piece-face {
-  position: absolute;
-  inset: calc(var(--spacing) * 3.5);
-  display: flex;
-  /* v10: the name sits small in a corner, the way a label is stuck on a box, so the picture shows */
-  align-items: flex-start;
-  justify-content: flex-start;
-  gap: calc(var(--spacing) * 1.5);
-  pointer-events: none;
-}
-
 [data-brick="1"]:is(.tool-tile, .tool-piece) {
   --brick: var(--color-cassette-mustard);
   --on-brick: var(--color-on-cassette-mustard);
@@ -169,6 +158,11 @@
   height: 100%;
 }
 
+/* The tool's name printed on its tile, in the logo's colour (SVG text takes it as its fill) */
+.pic-name {
+  fill: currentColor;
+}
+
 /* Faint enough that the logos stay the first thing you see */
 .pic-ring {
   fill: none;
@@ -191,19 +185,6 @@
 }
 
 /* The tool's name on a scrap of paper on its piece, so it reads over any part of the picture */
-.tool-piece-tag {
-  rotate: -2deg;
-  box-shadow: 0 var(--hairline) 0
-    color-mix(in oklab, var(--color-ink) 25%, var(--color-transparent));
-  display: inline-flex;
-  align-items: center;
-  gap: calc(var(--spacing) * 1);
-  padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 1.5);
-  border-radius: var(--radius-sm);
-  background-color: color-mix(in oklab, var(--color-paper) 92%, var(--color-transparent));
-  color: var(--color-ink);
-}
-
 /* Where the finished puzzle goes: a dashed chalk outline on the wood */
 .tool-frame {
   position: absolute;

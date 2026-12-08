@@ -110,11 +110,15 @@ test.describe("V6 · About", () => {
     await expect(about.getByRole("heading", { name: "Araçlar" })).toBeVisible();
     const items = about.locator(".tool-mat > li:not(.tool-frame)");
     await expect(items).toHaveCount(9);
-    await expect(items.first()).toHaveText("Jira");
-    // The name tag's logo (v10 third round: the poster draws the logos too, inside its hidden svg)
-    const logos = items.locator(".tool-piece-tag .tool-logo");
-    await expect(logos).toHaveCount(9);
-    for (const logo of await logos.all()) await expect(logo).toHaveAttribute("aria-hidden", "true");
+    // The name is read from the piece (fourth round: the picture with every tile's name is hidden)
+    await expect(items.first().locator(".sr-only")).toHaveText("Jira");
+    // v10 fourth round: no name tags; logo and name are printed in the picture, which is hidden from
+    // assistive tech (each piece draws all nine tiles), and the piece's name is read instead
+    const pictures = items.locator(".tool-piece-shape");
+    await expect(pictures).toHaveCount(9);
+    for (const picture of await pictures.all())
+      await expect(picture).toHaveAttribute("aria-hidden", "true");
+    await expect(items.first().locator(".pic-name")).toHaveCount(9);
     // The mask file is really there: the logo paints, it is not an empty square
     const response = await page.request.get("/tools/nextjs.svg");
     expect(response.ok()).toBe(true);

@@ -93,11 +93,14 @@ test.describe("codes live on cassette labels only", () => {
 });
 
 test.describe("principles", () => {
-  test("each card names when, what I do and the proof", async ({ page }) => {
+  // v10 fourth round (user: "Kanıt ve kaset logosunu kaldır"): the project stays, as a plain chip
+  test("each card names when and what I do, then links its project", async ({ page }) => {
     await page.goto("/");
     const card = page.locator("#principles .principle-card").first();
     await expect(card.locator(".principle-key")).toHaveText(["Ne zaman", "Ne yaparım"]);
-    await expect(card.locator(".principle-proof")).toContainText("Kanıt");
+    await expect(card.locator(".principle-proof")).toHaveCount(0);
+    await expect(card).not.toContainText("Kanıt");
+    await expect(card.locator('a[href^="#"]')).toHaveCount(1);
   });
 });
 
@@ -136,16 +139,41 @@ test.describe("about", () => {
     await expect(mat.locator(".tool-piece .pic-logo")).toHaveCount(81);
   });
 
-  // v10 third round: the notes took the column beside the story; the calendar hangs under the goals
-  test("GitHub is a calendar under the goals, its days hidden from AT", async ({ page }) => {
+  // v10 fourth round (user: "github kısmını araçların yanına koy"): beside the puzzle, under it on a phone
+  for (const width of [1280, 375]) {
+    test(`${width}px: GitHub is a calendar beside the tools, its days hidden from AT`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+      const calendar = page.locator("#about .github-calendar");
+      // Optional by design: with no data at build time it is not there
+      if (!(await calendar.count())) return;
+      await expect(calendar.locator(".github-day")).toHaveCount(30);
+      const mat = (await page.locator("#about .tool-mat").boundingBox())!;
+      const box = (await calendar.boundingBox())!;
+      if (width >= 1024) {
+        expect(box.x).toBeGreaterThan(mat.x + mat.width);
+        expect(box.y).toBeLessThan(mat.y + mat.height);
+      } else {
+        expect(box.y).toBeGreaterThan(mat.y + mat.height);
+      }
+    });
+  }
+
+  // v10 fourth round (user: "hedeflerim kısmı pek içime sinmedi"): a reverse job posting
+  test("goals are a reverse job posting whose apply link goes to Contact", async ({ page }) => {
     await page.goto("/");
-    const calendar = page.locator("#about .github-calendar");
-    // Optional by design: with no data at build time it is not there
-    if (!(await calendar.count())) return;
-    await expect(calendar.locator(".github-day")).toHaveCount(30);
-    const goals = (await page.locator("#about .goals-jcard").boundingBox())!;
-    const box = (await calendar.boundingBox())!;
-    expect(box.y).toBeGreaterThan(goals.y + goals.height);
+    const posting = page.locator("#about .posting");
+    await expect(posting).toContainText("Product intern");
+    await expect(posting.locator("dt")).toHaveText([
+      "Getirdiklerim",
+      "Öğrenmek istediklerim",
+      "Uzun vade",
+    ]);
+    await expect(posting.getByRole("link", { name: /Başvur/ })).toHaveAttribute("href", "#contact");
+    await expect(posting.locator(".posting-strips")).toHaveAttribute("aria-hidden", "true");
+    await expect(page.locator("#about .goals-case, #about .goals-jcard")).toHaveCount(0);
   });
 });
 
@@ -309,15 +337,15 @@ test.describe("third round", () => {
     await expect.poll(async () => (await item.boundingBox())!.width).toBeGreaterThan(40);
   });
 
-  test("a note's arrow beside the story points at its chip's line, not across the text", async ({
-    page,
-  }) => {
+  // Fourth round: the arrow runs in the band above its phrase's line and comes down onto the phrase
+  test("a note's arrow beside the story comes down onto its phrase", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
     const note = page.locator("#about .margin-note").first();
     await note.scrollIntoViewIfNeeded();
-    const story = (await page.locator("#about p").first().boundingBox())!;
-    const chip = (await page.locator('#about a[href="#seeyournextstep"]').boundingBox())!;
+    const line = await page
+      .locator('#about .note-target[data-note="0"]')
+      .evaluate((el) => [...el.getClientRects()].find((rect) => rect.width > 1)!.toJSON());
     const end = () =>
       note
         .locator(".margin-note-arrow path")
@@ -327,8 +355,10 @@ test.describe("third round", () => {
           const point = p.getPointAtLength(p.getTotalLength()).matrixTransform(p.getScreenCTM()!);
           return { x: point.x, y: point.y };
         });
-    await expect.poll(async () => (await end()).x).toBeGreaterThan(story.x + story.width);
-    expect(Math.abs((await end()).y - (chip.y + chip.height / 2))).toBeLessThan(4);
+    await expect.poll(async () => (await end()).x).toBeLessThan(line.right);
+    const tip = await end();
+    expect(tip.x).toBeGreaterThan(line.left);
+    expect(Math.abs(tip.y - line.top)).toBeLessThan(6);
   });
 
   test("the laptop lid has a laptop's shape on wide screens and the MSI mark is decor", async ({
@@ -339,5 +369,63 @@ test.describe("third round", () => {
     const lid = (await page.locator("#about .patch-board").boundingBox())!;
     expect(lid.width / lid.height).toBeGreaterThan(1.4);
     await expect(page.locator("#about .patch-lid-logo")).toHaveAttribute("aria-hidden", "true");
+  });
+});
+
+// v10 fourth round (2026-12-08): a tower facing us, the walker in the desk's outfit and moving smoothly,
+// the puzzle's names inside its picture
+test.describe("fourth round", () => {
+  test("the tower faces us: three fans centred down its front, taller than wide", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    const tower = page.locator("#top .desk-case");
+    await expect(tower).toBeVisible({ timeout: 8000 });
+    const box = (await tower.boundingBox())!;
+    expect(box.height).toBeGreaterThan(box.width * 1.6);
+    const middle = box.x + box.width / 2;
+    for (const fan of await tower.locator(".desk-fan").all()) {
+      const ring = (await fan.boundingBox())!;
+      expect(Math.abs(ring.x + ring.width / 2 - middle)).toBeLessThan(1.5);
+    }
+  });
+
+  test("the walker shows one frame at a time and steps while the page scrolls", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await page.locator("#principles").scrollIntoViewIfNeeded();
+    const walker = page.locator(".mascot");
+    await expect(walker).toBeVisible();
+    await expect(walker.locator(".mascot-frame")).toHaveCount(5);
+    const shown = () =>
+      walker
+        .locator(".mascot-frame")
+        .evaluateAll(
+          (frames) => frames.filter((f) => getComputedStyle(f).display !== "none").length,
+        );
+    expect(await shown()).toBe(1);
+    await page.mouse.wheel(0, 200);
+    await expect(walker).toHaveAttribute("data-pose", "step");
+    expect(await shown()).toBe(1);
+    await expect(walker).toHaveAttribute("data-pose", "stand", { timeout: 2000 });
+  });
+
+  test("each puzzle tile prints its tool's name under the logo", async ({ page }) => {
+    await page.goto("/");
+    const names = page.locator("#about .tool-piece").first().locator(".pic-name");
+    await expect(names).toHaveText([
+      "Jira",
+      "Figma",
+      "Miro",
+      "React",
+      "Next.js",
+      "TypeScript",
+      "Supabase",
+      "Vercel",
+      "Claude",
+    ]);
   });
 });

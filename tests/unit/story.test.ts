@@ -1,14 +1,20 @@
 import { describe, expect, it } from "vitest";
 
 import { checkAboutLinks, checkCredits, checkPrinciples } from "@/lib/content/integrity";
-import { hasMalformedChip, parseStory, storyChipSlugs, storyPlainText } from "@/lib/content/story";
+import {
+  hasMalformedChip,
+  layoutStory,
+  parseStory,
+  storyChipSlugs,
+  storyPlainText,
+} from "@/lib/content/story";
 
 const tapes = [
   { slug: "erasmusmap", respectful: false },
   { slug: "atamap", respectful: true },
 ];
 
-const about = (story: string, notes: { after: string }[] = []) => [
+const about = (story: string, notes: { target: string }[] = []) => [
   { locale: "tr", about: { story, notes } },
 ];
 
@@ -40,28 +46,86 @@ describe("broken chips fail the build", () => {
     expect(() => checkAboutLinks(about("[Ghost](#ghost)"), tapes)).toThrow(/chip #ghost/);
   });
 
-  it("rejects a note after a chip that isn't in the story", () => {
-    expect(() =>
-      checkAboutLinks(about("[ErasmusMap](#erasmusmap)", [{ after: "seeyournextstep" }]), tapes),
-    ).toThrow(/no such chip/);
-  });
-
-  it("rejects a margin note on ATAMap (SPEC §6)", () => {
-    expect(() => checkAboutLinks(about("[ATAMap](#atamap)", [{ after: "atamap" }]), tapes)).toThrow(
-      /no margin note on atamap/,
-    );
-  });
-
-  it("accepts real chips and an end note", () => {
+  it("rejects a note whose phrase isn't in the story's text", () => {
     expect(() =>
       checkAboutLinks(
-        about("[ErasmusMap](#erasmusmap) ve [ATAMap](#atamap).", [
-          { after: "erasmusmap" },
-          { after: "end" },
+        about("Bir harita [ErasmusMap](#erasmusmap).", [{ target: "bir film" }]),
+        tapes,
+      ),
+    ).toThrow(/not in the story's text/);
+    // A chip label is not text a note can point at
+    expect(() =>
+      checkAboutLinks(
+        about("Bir harita [ErasmusMap](#erasmusmap).", [{ target: "ErasmusMap" }]),
+        tapes,
+      ),
+    ).toThrow(/not in the story's text/);
+  });
+
+  it("rejects a margin note on the words leading into ATAMap (SPEC §6)", () => {
+    expect(() =>
+      checkAboutLinks(about("bir başkası [ATAMap](#atamap).", [{ target: "bir başkası" }]), tapes),
+    ).toThrow(/no margin note on atamap/);
+  });
+
+  it("accepts phrases next to other chips", () => {
+    expect(() =>
+      checkAboutLinks(
+        about("Bir harita [ErasmusMap](#erasmusmap) ve [ATAMap](#atamap). Sonra film.", [
+          { target: "Bir harita" },
+          { target: "Sonra film" },
         ]),
         tapes,
       ),
     ).not.toThrow();
+  });
+});
+
+describe("layoutStory", () => {
+  it("marks the phrase and puts the note after the chip and its comma", () => {
+    expect(
+      layoutStory("Bir harita [ErasmusMap](#erasmusmap), sonra.", [
+        { target: "Bir harita", text: "not" },
+      ]),
+    ).toEqual([
+      { kind: "target", text: "Bir harita", order: 0 },
+      { kind: "text", text: " " },
+      { kind: "chip", label: "ErasmusMap", slug: "erasmusmap" },
+      { kind: "text", text: "," },
+      { kind: "note", text: "not", order: 0 },
+      { kind: "text", text: " sonra." },
+    ]);
+  });
+
+  it("puts the note at the end of the sentence when no chip comes first", () => {
+    expect(
+      layoutStory("Önce sessizim. Yürüyüşte değilsem film izlerim. Son.", [
+        { target: "Yürüyüşte değilsem", text: "not" },
+      ]),
+    ).toEqual([
+      { kind: "text", text: "Önce sessizim. " },
+      { kind: "target", text: "Yürüyüşte değilsem", order: 0 },
+      { kind: "text", text: " film izlerim." },
+      { kind: "note", text: "not", order: 0 },
+      { kind: "text", text: " Son." },
+    ]);
+  });
+
+  it("keeps the reading text whole and drops a note with no phrase", () => {
+    const story = "Bir [ErasmusMap](#erasmusmap) harita. İki film.";
+    const items = layoutStory(story, [
+      { target: "İki film", text: "a" },
+      { target: "yok", text: "b" },
+      { target: "Bir", text: "c" },
+    ]);
+    const text = items
+      .map((item) => (item.kind === "chip" ? item.label : item.kind === "note" ? "" : item.text))
+      .join("");
+    expect(text).toBe(storyPlainText(story));
+    expect(items.filter((item) => item.kind === "note").map((item) => item.text)).toEqual([
+      "c",
+      "a",
+    ]);
   });
 });
 

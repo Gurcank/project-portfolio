@@ -20,12 +20,15 @@ import { useEffect } from "react";
  *     the note to the chip, then the head's two wings (about.css);
  *   - points are mapped through the note's own rotation (getScreenCTM), so a tilted note still aims true.
  *
- * A note with no chip (the closing one) points back up at the sentence end.
- *
- * v10 third round: from lg the notes stand in the margin beside the story (about.css), their arrows
- * ending at the story's edge level with the chip, so they never cross the text. There a note can
+ * v10 third round: from lg the notes stand in the margin beside the story (about.css). There a note can
  * land on the one before it when their sentences are close, so each is pushed down (--push, in CSS
  * pixels) until it clears the previous note by a small gap.
+ *
+ * v10 fourth round (user: "metindeki atıf edilen kısmı gösteren oklar"): each note points at its own
+ * phrase of the story (.note-target, matched by data-note), which the pen underlines. In the margin the
+ * arrow leaves the note, runs left along the empty band between the target's line and the line above
+ * (never across a word), and hooks down onto the phrase's end. In the text (phones, tablets) it rises
+ * from beside the note to just under the phrase, which is the line right above the note.
  */
 
 type Point = { x: number; y: number };
@@ -82,6 +85,130 @@ const bodyWidth = (t: number) =>
 // A wing is heaviest at the tip, where the pen turns, and thins out
 const wingWidth = (t: number) => 2.1 - 1.6 * t;
 
+/** The phrase a note is about; null if it is missing, and the note then draws no arrow. */
+const targetOf = (note: HTMLElement) =>
+  document.querySelector<HTMLElement>(`.note-target[data-note="${note.dataset.note}"]`);
+
+/** Margin mode: from the note, over to the story's edge, along the band above the target's line, down. */
+function marginRoute(
+  start: Point,
+  target: HTMLElement,
+  storyRight: number,
+  toLocal: (x: number, y: number) => Point,
+  random: () => number,
+): Point[] {
+  const line =
+    [...target.getClientRects()].find((rect) => rect.width > 1) ?? target.getBoundingClientRect();
+  const leading = parseFloat(getComputedStyle(target).lineHeight) || line.height * 1.6;
+  // The middle of the empty band above the target's line, and the phrase's end
+  const band = line.top - (leading - line.height) / 2;
+  const edge = toLocal(storyRight + 10, band);
+  const end = toLocal(line.right - Math.min(14, line.width / 3), line.top + 1);
+  const run = toLocal(line.right + 6, band);
+  const phase = random() * Math.PI * 2;
+  const toEdge = Array.from({ length: 11 }, (_, step) =>
+    cubic(start, { x: start.x - 6, y: start.y }, { x: edge.x + 14, y: edge.y }, edge, step / 10),
+  );
+  // Along the band the hand barely wavers: the band is only a few pixels high
+  const along = Array.from({ length: 12 }, (_, step) => {
+    const t = (step + 1) / 12;
+    return {
+      x: edge.x + (run.x - edge.x) * t,
+      y: edge.y + (run.y - edge.y) * t + Math.sin(t * Math.PI * 2 + phase) * 0.5,
+    };
+  });
+  // The hook ends going straight down, so the head points onto the phrase, not along the line
+  const hook = Array.from({ length: 8 }, (_, step) => {
+    const t = (step + 1) / 8;
+    const corner = { x: end.x, y: run.y };
+    const u = 1 - t;
+    return {
+      x: u * u * run.x + 2 * u * t * corner.x + t * t * end.x,
+      y: u * u * run.y + 2 * u * t * corner.y + t * t * end.y,
+    };
+  });
+  return [...toEdge, ...along, ...hook];
+}
+
+/**
+ * Text mode, when a line of the story stands between the note and its phrase (the note follows the end of
+ * the sentence): up the gutter left of the story, then right along the band under the phrase's line, and
+ * a short hook up onto it. It never crosses the line in between.
+ */
+function detourRoute(
+  start: Point,
+  line: DOMRect,
+  leading: number,
+  storyLeft: number,
+  toLocal: (x: number, y: number) => Point,
+): Point[] {
+  const band = line.bottom + (leading - line.height) / 2;
+  const gutter = toLocal(storyLeft - 4, band);
+  const end = toLocal(line.left + Math.min(16, line.width / 3), line.bottom - 1);
+  const run = toLocal(line.left + Math.min(16, line.width / 3) - 14, band);
+  const rise = Array.from({ length: 12 }, (_, step) =>
+    cubic(start, { x: gutter.x, y: start.y }, { x: gutter.x, y: gutter.y + 18 }, gutter, step / 11),
+  );
+  const along = Array.from({ length: 6 }, (_, step) => {
+    const t = (step + 1) / 6;
+    return { x: gutter.x + (run.x - gutter.x) * t, y: gutter.y + (run.y - gutter.y) * t };
+  });
+  const hook = Array.from({ length: 8 }, (_, step) => {
+    const t = (step + 1) / 8;
+    const u = 1 - t;
+    const corner = { x: end.x, y: run.y };
+    return {
+      x: u * u * run.x + 2 * u * t * corner.x + t * t * end.x,
+      y: u * u * run.y + 2 * u * t * corner.y + t * t * end.y,
+    };
+  });
+  return [...rise, ...along, ...hook];
+}
+
+/** Where a note in the text begins, less its top margin: the bottom of the line before it. */
+const lineTop = (note: HTMLElement) =>
+  note.getBoundingClientRect().top - (parseFloat(getComputedStyle(note).marginTop) || 0);
+
+/** Text mode: from beside the note's first letter up to just under the phrase's last line. */
+function textRoute(
+  start: Point,
+  target: HTMLElement,
+  noteTop: number,
+  storyLeft: number,
+  toLocal: (x: number, y: number) => Point,
+  random: () => number,
+): Point[] {
+  // A space that wraps leaves an empty box at the next line's start: only boxes with words count
+  const rects = [...target.getClientRects()].filter((rect) => rect.width > 1);
+  const line = rects[rects.length - 1] ?? target.getBoundingClientRect();
+  const leading = parseFloat(getComputedStyle(target).lineHeight) || line.height * 1.6;
+  // noteTop is where the note's line would start: more than one line below the phrase means a line
+  // of the story stands between them
+  if (noteTop - line.bottom > leading) {
+    return detourRoute(start, line, leading, storyLeft, toLocal);
+  }
+  const under = toLocal(line.left + line.width / 2, line.bottom);
+  const end = { x: under.x, y: under.y + GAP };
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  // The pen rises first, beside the note's first letter, then sweeps over the note's top towards the
+  // phrase and comes up under it: it never crosses the note's own words. A hand never draws a straight
+  // line, so the sweep sags a little, more on longer arrows
+  const side = dx >= 0 ? 1 : -1;
+  const sag = Math.min(10, Math.abs(dx) * 0.04) * (0.7 + random() * 0.6);
+  const c1 = { x: start.x - side * (3 + random() * 4), y: start.y + dy * 0.85 };
+  const c2 = { x: end.x - dx * 0.32, y: end.y + Math.min(14, Math.abs(dy) * 0.45) + sag };
+  const phase = random() * Math.PI * 2;
+  const wobble = 0.8 + random() * 0.9;
+  return Array.from({ length: SAMPLES + 1 }, (_, step) => {
+    const t = step / SAMPLES;
+    const point = cubic(start, c1, c2, end, t);
+    // The hand wavers a little in the middle of the stroke, never at its ends
+    const shake = Math.sin(t * Math.PI * 3 + phase) * Math.sin(Math.PI * t) * wobble;
+    return { x: point.x + shake * 0.6, y: point.y + shake };
+  });
+}
+
 function aim(note: HTMLElement, index: number) {
   const svg = note.querySelector<SVGSVGElement>(".margin-note-arrow");
   const text = note.querySelector<HTMLElement>(".margin-note-text");
@@ -95,49 +222,19 @@ function aim(note: HTMLElement, index: number) {
     return { x: point.x, y: point.y };
   };
 
-  // The chip is right before the note, or one step further when punctuation that followed it (a comma)
-  // was kept with it
-  let before = note.previousElementSibling;
-  if (before && !before.matches("a[href^='#']") && (before.textContent?.trim().length ?? 0) <= 2) {
-    before = before.previousElementSibling;
-  }
-  const chip = before?.matches("a[href^='#']") ? before.getBoundingClientRect() : null;
-
+  const target = targetOf(note);
+  const story = note.parentElement?.getBoundingClientRect();
+  if (!target || !story) return;
+  const random = seeded(index + 1);
   // From left of the note's first letter, near its baseline (layout coordinates: the svg's own)
   const start = { x: text.offsetLeft - GAP * 1.6, y: text.offsetTop + 17 };
-  const story = note.parentElement?.getBoundingClientRect();
-  // In the margin the arrow stops at the story's edge, level with the chip: it points at the line
-  // without crossing the words between
-  const end =
-    chip && story && beside(note)
-      ? toLocal(story.right + GAP, chip.top + chip.height / 2)
-      : chip
-        ? (() => {
-            const under = toLocal(chip.left + chip.width / 2, chip.bottom);
-            return { x: under.x, y: under.y + GAP };
-          })()
-        : beside(note)
-          ? { x: start.x - 34, y: start.y - 14 }
-          : { x: start.x + 30, y: start.y - 38 };
-  const dx = end.x - start.x;
-  const dy = end.y - start.y;
-  const random = seeded(index + 1);
-  // The pen rises first, beside the note's first letter, then sweeps over the note's top towards the
-  // chip and comes up under it: it never crosses the note's own words. A hand never draws a straight
-  // line, so the sweep sags a little, more on longer arrows
-  const side = dx >= 0 ? 1 : -1;
-  const sag = Math.min(10, Math.abs(dx) * 0.04) * (0.7 + random() * 0.6);
-  const c1 = { x: start.x - side * (3 + random() * 4), y: start.y + dy * 0.85 };
-  const c2 = { x: end.x - dx * 0.32, y: end.y + Math.min(14, Math.abs(dy) * 0.45) + sag };
-  const phase = random() * Math.PI * 2;
-  const wobble = 0.8 + random() * 0.9;
-  const body = Array.from({ length: SAMPLES + 1 }, (_, step) => {
-    const t = step / SAMPLES;
-    const point = cubic(start, c1, c2, end, t);
-    // The hand wavers a little in the middle of the stroke, never at its ends
-    const shake = Math.sin(t * Math.PI * 3 + phase) * Math.sin(Math.PI * t) * wobble;
-    return { x: point.x + shake * 0.6, y: point.y + shake };
-  });
+  const inMargin = beside(note);
+  const body = inMargin
+    ? marginRoute(start, target, story.right, toLocal, random)
+    : textRoute(start, target, lineTop(note), story.left, toLocal, random);
+  const end = body[body.length - 1]!;
+  // In the margin the head sits in the narrow band above the line: smaller wings
+  const scale = inMargin ? 0.9 : 1;
 
   // The head: one V, the wings at unequal angles and lengths, bending a little as a pen does
   const last = body[body.length - 3]!;
@@ -161,8 +258,8 @@ function aim(note: HTMLElement, index: number) {
     });
   };
   const wings = [
-    wing(0.5 + random() * 0.12, WING[0], 1),
-    wing(-0.42 - random() * 0.1, WING[1], -0.8),
+    wing(0.5 + random() * 0.12, WING[0] * scale, scale),
+    wing(-0.42 - random() * 0.1, WING[1] * scale, -0.8 * scale),
   ];
 
   // Shapes: what is inked. Pens: the centre lines the mask draws along (body, then each wing tip-out)
@@ -212,7 +309,11 @@ export function NoteWriter() {
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
-          (entry.target as HTMLElement).dataset.written = "true";
+          const note = entry.target as HTMLElement;
+          note.dataset.written = "true";
+          // The pen underlines the phrase as it draws the arrow (about.css)
+          const target = targetOf(note);
+          if (target) target.dataset.written = "true";
           observer.unobserve(entry.target);
         }
       },
