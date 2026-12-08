@@ -1,9 +1,9 @@
-## Durum: v11 "Intro" `slice/v11-intro` dalında, yerelde doğrulandı; commit / push / preview kullanıcı onayını bekliyor. Canlıda v10 (`main` = `bd8ac63`). Kullanıcıda: font yükü kararı (preload 638,9 KB); intro'dan sonra kullanılmayan `morningWindow` / `windowPalette` sprite'larının silinmesi.
+## Durum: v11 "Intro" canlıda (`main` = `a0c3f3a`). Kullanıcıda: font yükü kararı (preload 638,9 KB); intro'dan sonra kullanılmayan `morningWindow` / `windowPalette` sprite'larının silinmesi.
 
-**Canlı:** https://gurcankaradag.vercel.app (v10, commit `f666020`; production deploy project-portfolio-eswg1ovuw, READY) · **Repo:** https://github.com/Gurcank/project-portfolio (public) · Vercel projesi `project-portfolio` (takım: gurcanks-projects), production branch `main`, Node 24.x.
-**Branch:** `slice/v10-ui` main'e alındı (turlar `fe47863`, `6d4c1fe`, `0e14f91`, `f666020`; son preview https://project-portfolio-olps0920q-gurcanks-projects.vercel.app). `main` = v10.
+**Canlı:** https://gurcankaradag.vercel.app (v11, commit `a0c3f3a`; production deploy project-portfolio-f18dal97e) · **Repo:** https://github.com/Gurcank/project-portfolio (public) · Vercel projesi `project-portfolio` (takım: gurcanks-projects), production branch `main`, Node 24.x.
+**Branch:** `slice/v11-intro` main'e fast-forward ile alındı (`a0c3f3a`; preview https://project-portfolio-1l4mfog8v-gurcanks-projects.vercel.app). `main` = v11.
 
-### v11 · Intro (dalda)
+### v11 · Intro (canlıda)
 
 - **Kullanıcı isteği (2026-12-08):** "loading landing ekranını … yeniden düzenle". Kararlar (AskUserQuestion): sorunlar hikâyenin anlaşılmaması, karanlık / küçük sahne, siteye kopuk geçiş; konsept kaset → deck; süre 3 sn; telefonda da oynasın; yazı yine yok.
 - **Yeni intro (`components/intro`):** hero'nun sabah kâğıdında tek bir deck. Sitenin kaseti (petrol, karalamalı etiket) sağdan kayar, yuvaya iner, kapak kapanır, PLAY basılır; ışık bir kez yanar, makaralar döner, VU iğneleri sallanır; 2,125 sn'de bandın penceresinden dairesel bir delik (`@property --intro-iris` + `mask-image`) ekranı kaplarken sahne pencereye doğru büyür; 3,0 sn'de biter. Desteklemeyen tarayıcıda çıkış solmayla. Hepsi CSS, HTML'de baştan; tıklama / dokunuş / tuş atlatır.
